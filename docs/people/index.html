@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>People, locks and encryption · GlyphexOS</title>
+<meta name="description" content="Your books are in the folder home/&lt;name&gt; on the card.">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="canonical" href="https://glyphexos.github.io/docs/people/">
+<meta property="og:title" content="People, locks and encryption · GlyphexOS">
+<meta property="og:image" content="https://glyphexos.github.io/img/og.png">
+</head>
+<body>
+<header class="top"><div class="bar wide">
+<a class="brand" href="/"><img src="/img/mark.svg" alt="" width="28" height="28"><span>GlyphexOS</span></a>
+<nav><a href="/docs/install/">Install</a><a href="/docs/" aria-current=page>Guides</a><a href="/apps/">Apps</a><a href="/changelog/">Changelog</a><a href="/docs/making-an-app/">Develop</a><a href="https://github.com/GlyphexOS">GitHub</a></nav>
+</div></header>
+<div class="docs"><nav class="side" aria-label="Guides"><h2>Using it</h2><ul><li><a href="/docs/install/">Install</a></li><li><a href="/docs/first-steps/">First steps</a></li><li><a href="/docs/books/">Books and the library</a></li><li><a href="/docs/files/">Getting files on and off</a></li><li><a href="/docs/apps/">Apps and the App Store</a></li><li><a href="/docs/updates/">Updates</a></li><li><a href="/docs/people/" aria-current=page>People, locks, encryption</a></li><li><a href="/docs/vpn/">VPN</a></li><li><a href="/docs/desktop/">GlyphexOS Desktop</a></li><li><a href="/docs/trouble/">When something goes wrong</a></li><li><a href="/docs/going-back/">Going back</a></li><li><a href="/docs/known-issues/">Known issues</a></li></ul><h2>Writing apps</h2><ul><li><a href="/docs/making-an-app/">Making an app</a></li><li><a href="/docs/sdk/">The SDK at a glance</a></li><li><a href="/docs/tutorial/">Tutorial</a></li><li><a href="/docs/simulator/">The simulator</a></li><li><a href="/docs/packages/">Packages</a></li><li><a href="/docs/ui-toolkit/">The UI toolkit</a></li><li><a href="/docs/lua-api/">Lua API</a></li><li><a href="/docs/translations/">Translations</a></li><li><a href="/docs/notifications/">Notifications</a></li><li><a href="/docs/files-api/">Files</a></li><li><a href="/docs/filesystem/">File system layout</a></li><li><a href="/docs/settings/">Settings</a></li><li><a href="/docs/native/">Native code</a></li><li><a href="/docs/annotations/">Highlights and notes</a></li><li><a href="/docs/grayscale/">Gray pictures</a></li><li><a href="/docs/reading-managers/">Reading managers</a></li><li><a href="/docs/home-managers/">Home managers</a></li><li><a href="/docs/lectern/">Lectern</a></li><li><a href="/docs/atrium/">Atrium</a></li><li><a href="/docs/app-repositories/">App repositories</a></li><li><a href="/docs/your-own-repository/">Your own repository</a></li><li><a href="/docs/browser/">The Browser</a></li><li><a href="/docs/web-engine/">The web engine</a></li><li><a href="/docs/manga-sources/">Manga sources</a></li></ul><h2>Inside the system</h2><ul><li><a href="/docs/overview/">Overview</a></li><li><a href="/docs/architecture/">Architecture</a></li><li><a href="/docs/building/">Building</a></li><li><a href="/docs/system-updates/">How updates work</a></li><li><a href="/docs/display-refresh/">Display refresh</a></li><li><a href="/docs/waveform/">Waveforms</a></li><li><a href="/docs/power/">Power</a></li><li><a href="/docs/wifi/">Wi-Fi, FTP, USB</a></li><li><a href="/docs/storage/">Storage</a></li><li><a href="/docs/encryption/">Encrypted homes</a></li><li><a href="/docs/users/">Users and the lock</a></li><li><a href="/docs/clipboard/">Clipboard</a></li><li><a href="/docs/dictionaries/">Dictionaries</a></li><li><a href="/docs/hardware/">Hardware</a></li></ul><h2>The project</h2><ul><li><a href="/docs/contributing/">Contributing</a></li><li><a href="/docs/contributing-apps/">Contributing apps</a></li><li><a href="/docs/policies/">App policies</a></li><li><a href="/docs/ai/">AI</a></li><li><a href="/docs/security/">Security</a></li><li><a href="/docs/conduct/">Code of conduct</a></li><li><a href="/docs/logo/">The logo</a></li></ul></nav><main class="prose"><p class="crumb"><a href="/docs/">Guides</a> › Using it</p><h1 id="people-locks-and-encryption">People, locks and encryption</h1>
+<h2 id="more-than-one-person">More than one person</h2>
+<p><em>Settings › Users &amp; lock › Users</em> adds somebody. Everybody gets a library, apps, notes and statistics of their
+own. Wi-Fi networks, settings and the system are shared. Tap the round picture in the top bar to change.</p>
+<p>Your books are in the folder <code>home/&lt;name&gt;</code> on the card.</p>
+<h2 id="pin-or-password">PIN or password</h2>
+<p>Set it in the setup or under <em>Users</em>. A PIN has 4 to 12 digits. The reader asks for it when it starts and when it
+wakes up; after a short nap it does not, and you can choose how long that may be. Five wrong tries in a row
+make it wait, longer each time.</p>
+<p>A lock alone keeps curious people out. Somebody who takes the card out can still read the files.</p>
+<h2 id="encryption">Encryption</h2>
+<p>With encryption your books, notes and app data are unreadable without the PIN or password, also with the card in
+a computer. Switch it on in the setup or later; files that are already there are moved one after the other.</p>
+<ul>
+<li><strong>Write down the recovery key</strong> (<em>Users › Recovery key</em>) and keep it away from the reader. If you forget the PIN and
+  have no recovery key, the files are gone. Nobody can open them, we cannot either.</li>
+<li>Four digits are quickly tried by a computer that has a copy of your card. Use six or more, or a password.</li>
+<li>Wallpapers and the pictures of the lock screen are not encrypted, because they are shown before you unlock.</li>
+</ul>
+<p>It is the open format of <a href="https://nuetzlich.net/gocryptfs/">gocryptfs</a>, so you can open your files without
+GlyphexOS: with gocryptfs on Linux and macOS, cppcryptfs on Windows, or GlyphexOS Desktop. The details are in
+<a href="/docs/encryption/">Encrypted home folders</a>.</p>
+<h2 id="i-forgot-my-pin">I forgot my PIN</h2>
+<ul>
+<li><strong>Not encrypted:</strong> put the card into a computer, open it with
+  <a href="https://github.com/GlyphexOS/desktop">GlyphexOS Desktop</a> and take the lock away under <em>Repair and logs</em>.</li>
+<li><strong>Encrypted:</strong> use the recovery key.</li>
+</ul><p class="edit"><a href="https://github.com/GlyphexOS/GlyphexOS/edit/main/docs/guide/people.md">Improve this page on GitHub</a></p></main></div>
+<footer><div class="bar wide">
+<p>GlyphexOS is free software under the GNU GPL v3, made with AI (<a href="/docs/ai/">what that means</a>) and by one person who reads on it every day.
+Not affiliated with Rakuten Kobo, E Ink or NXP. Kobo and Clara are trademarks of Rakuten Kobo Inc.</p>
+<p><a href="https://github.com/GlyphexOS/glyphexos.github.io">Source of this site</a> · no cookies, no tracking, no fonts from elsewhere</p>
+</div></footer>
+</body>
+</html>

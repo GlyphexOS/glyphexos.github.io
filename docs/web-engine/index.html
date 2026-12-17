@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The web engine (require &quot;web&quot;) · GlyphexOS</title>
+<meta name="description" content="The web engine is not part of the system: it is the Browser package&#x27;s native library lib/web.so (sources: src/browser/native/, built by make; how native libraries work: native.md). The Browser&#x27;s Lua code uses it with">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="canonical" href="https://glyphexos.github.io/docs/web-engine/">
+<meta property="og:title" content="The web engine (require &quot;web&quot;) · GlyphexOS">
+<meta property="og:image" content="https://glyphexos.github.io/img/og.png">
+</head>
+<body>
+<header class="top"><div class="bar wide">
+<a class="brand" href="/"><img src="/img/mark.svg" alt="" width="28" height="28"><span>GlyphexOS</span></a>
+<nav><a href="/docs/install/">Install</a><a href="/docs/" aria-current=page>Guides</a><a href="/apps/">Apps</a><a href="/changelog/">Changelog</a><a href="/docs/making-an-app/">Develop</a><a href="https://github.com/GlyphexOS">GitHub</a></nav>
+</div></header>
+<div class="docs"><nav class="side" aria-label="Guides"><h2>Using it</h2><ul><li><a href="/docs/install/">Install</a></li><li><a href="/docs/first-steps/">First steps</a></li><li><a href="/docs/books/">Books and the library</a></li><li><a href="/docs/files/">Getting files on and off</a></li><li><a href="/docs/apps/">Apps and the App Store</a></li><li><a href="/docs/updates/">Updates</a></li><li><a href="/docs/people/">People, locks, encryption</a></li><li><a href="/docs/vpn/">VPN</a></li><li><a href="/docs/desktop/">GlyphexOS Desktop</a></li><li><a href="/docs/trouble/">When something goes wrong</a></li><li><a href="/docs/going-back/">Going back</a></li><li><a href="/docs/known-issues/">Known issues</a></li></ul><h2>Writing apps</h2><ul><li><a href="/docs/making-an-app/">Making an app</a></li><li><a href="/docs/sdk/">The SDK at a glance</a></li><li><a href="/docs/tutorial/">Tutorial</a></li><li><a href="/docs/simulator/">The simulator</a></li><li><a href="/docs/packages/">Packages</a></li><li><a href="/docs/ui-toolkit/">The UI toolkit</a></li><li><a href="/docs/lua-api/">Lua API</a></li><li><a href="/docs/translations/">Translations</a></li><li><a href="/docs/notifications/">Notifications</a></li><li><a href="/docs/files-api/">Files</a></li><li><a href="/docs/filesystem/">File system layout</a></li><li><a href="/docs/settings/">Settings</a></li><li><a href="/docs/native/">Native code</a></li><li><a href="/docs/annotations/">Highlights and notes</a></li><li><a href="/docs/grayscale/">Gray pictures</a></li><li><a href="/docs/reading-managers/">Reading managers</a></li><li><a href="/docs/home-managers/">Home managers</a></li><li><a href="/docs/lectern/">Lectern</a></li><li><a href="/docs/atrium/">Atrium</a></li><li><a href="/docs/app-repositories/">App repositories</a></li><li><a href="/docs/your-own-repository/">Your own repository</a></li><li><a href="/docs/browser/">The Browser</a></li><li><a href="/docs/web-engine/" aria-current=page>The web engine</a></li><li><a href="/docs/manga-sources/">Manga sources</a></li></ul><h2>Inside the system</h2><ul><li><a href="/docs/overview/">Overview</a></li><li><a href="/docs/architecture/">Architecture</a></li><li><a href="/docs/building/">Building</a></li><li><a href="/docs/system-updates/">How updates work</a></li><li><a href="/docs/display-refresh/">Display refresh</a></li><li><a href="/docs/waveform/">Waveforms</a></li><li><a href="/docs/power/">Power</a></li><li><a href="/docs/wifi/">Wi-Fi, FTP, USB</a></li><li><a href="/docs/storage/">Storage</a></li><li><a href="/docs/encryption/">Encrypted homes</a></li><li><a href="/docs/users/">Users and the lock</a></li><li><a href="/docs/clipboard/">Clipboard</a></li><li><a href="/docs/dictionaries/">Dictionaries</a></li><li><a href="/docs/hardware/">Hardware</a></li></ul><h2>The project</h2><ul><li><a href="/docs/contributing/">Contributing</a></li><li><a href="/docs/contributing-apps/">Contributing apps</a></li><li><a href="/docs/policies/">App policies</a></li><li><a href="/docs/ai/">AI</a></li><li><a href="/docs/security/">Security</a></li><li><a href="/docs/conduct/">Code of conduct</a></li><li><a href="/docs/logo/">The logo</a></li></ul></nav><main class="prose"><p class="crumb"><a href="/docs/">Guides</a> › Writing apps</p><h1 id="the-web-engine-require-web">The web engine (require "web")</h1>
+<p>The web engine is not part of the system: it is the Browser package's native
+library <code>lib/web.so</code> (sources: <code>src/browser/native/</code>, built by <code>make</code>;
+how native libraries work: <a href="https://github.com/GlyphexOS/GlyphexOS/blob/main/docs/sdk/native.md">native.md</a>). The Browser's Lua code
+uses it with</p>
+<pre><code class="language-lua">local web = require(&quot;web&quot;)
+</code></pre>
+<p>Another package that wants to show web pages copies <code>lib/web.so</code> into its
+own <code>lib/</code> folder (or builds it from the sources). What the engine supports:
+<a href="/docs/browser/">browser.md</a>.</p>
+<h2 id="pages">Pages</h2>
+<pre><code class="language-lua">local pg = web.open(&quot;https://en.m.wikipedia.org/&quot;, {
+  zoom = 2.5,           -- device pixels per CSS pixel (2.5 is phone-like text)
+  width = 1072, height = 1270,   -- viewport in device pixels
+  reader = false,       -- reader view: the article only, book typography
+  light = false,        -- no page styles, no web fonts
+  images = true,
+  adblock = true,       -- also respects the per-site switch (adblock_site)
+  hide_fixed = true,    -- drop fixed / sticky bars
+  font = 0,             -- 0 the site's, 1 sans, 2 serif
+  method = &quot;POST&quot;, body = &quot;q=x&quot;, content_type = &quot;application/x-www-form-urlencoded&quot;,
+  referer = &quot;https://...&quot;,
+})
+</code></pre>
+<p>The page loads in its own task. <code>web</code> events report progress
+(<code>ev.id == pg:id()</code>):</p>
+<table>
+<thead>
+<tr>
+<th><code>ev.what</code></th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>progress</code></td>
+<td>bytes arrived (redraw a loading screen)</td>
+</tr>
+<tr>
+<td><code>ready</code></td>
+<td>laid out: draw it (pictures may still come)</td>
+</tr>
+<tr>
+<td><code>images</code></td>
+<td>more pictures decoded: redraw</td>
+</tr>
+<tr>
+<td><code>layout</code></td>
+<td>laid out again (pictures without a size arrived): redraw</td>
+</tr>
+<tr>
+<td><code>done</code></td>
+<td>everything loaded</td>
+</tr>
+<tr>
+<td><code>error</code></td>
+<td>failed: see <code>status().error</code></td>
+</tr>
+<tr>
+<td><code>download</code></td>
+<td>not a web page: save it with <code>pg:save(path)</code></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pg:status()</code></td>
+<td><code>{ state = "loading"/"styling"/"ready"/"done"/"download"/"error", url, title, error, content_type, filename, refresh, bytes, size, height, images, images_loaded, blocked, scripts, forms, https, cf_challenge, reader_ok, needs_js, fixed_hidden, cert_error, load_ms }</code></td>
+</tr>
+<tr>
+<td><code>pg:draw(x, y, w, h, scroll)</code></td>
+<td>draw the document area <code>[scroll, scroll + h)</code> at screen <code>(x, y)</code></td>
+</tr>
+<tr>
+<td><code>pg:hit(x, y, [slop])</code></td>
+<td>what is at document point <code>(x, y)</code>: <code>{ kind = "link", url, text }</code>, <code>{ kind = "control", ctl, type, name, text }</code>, <code>{ kind = "image", url }</code> or nil</td>
+</tr>
+<tr>
+<td><code>pg:next_page(y, h)</code> / <code>pg:prev_page(y, h)</code></td>
+<td>the next / previous scroll position; never cuts a line of text</td>
+</tr>
+<tr>
+<td><code>pg:anchor(name)</code></td>
+<td>y of <code>#name</code>, or nil</td>
+</tr>
+<tr>
+<td><code>pg:find(text, [from_y], [backwards])</code></td>
+<td>y of the next match, or nil</td>
+</tr>
+<tr>
+<td><code>pg:form_value(ctl)</code>, <code>pg:form_set(ctl, text)</code>, <code>pg:form_checked(ctl)</code>, <code>pg:form_toggle(ctl)</code>, <code>pg:form_placeholder(ctl)</code></td>
+<td>form controls</td>
+</tr>
+<tr>
+<td><code>pg:form_options(ctl)</code></td>
+<td><code>labels, selected_index</code> (0-based) of a <code>&lt;select&gt;</code>; <code>pg:form_select(ctl, index)</code></td>
+</tr>
+<tr>
+<td><code>pg:submit(ctl)</code></td>
+<td><code>url, method, body</code> of the request the control's form makes: open it with <code>web.open</code></td>
+</tr>
+<tr>
+<td><code>pg:save(path)</code></td>
+<td>write a downloaded file</td>
+</tr>
+<tr>
+<td><code>pg:relayout([zoom], [width], [height])</code></td>
+<td>lay out again (text size)</td>
+</tr>
+<tr>
+<td><code>pg:stop()</code>, <code>pg:close()</code></td>
+<td>stop loading / free the page (also when collected)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="settings-shared-by-all-pages">Settings shared by all pages</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>web.prefs([t])</code></td>
+<td>read (and with a table, change) <code>{ user_agent, do_not_track, block_third_party_cookies, https_upgrade, private_mode, cookies, cookie_count }</code></td>
+</tr>
+<tr>
+<td><code>web.clear_cookies()</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>web.adblock_site(host, [enabled])</code></td>
+<td>is blocking on for this site (and switch it)</td>
+</tr>
+<tr>
+<td><code>web.adblock_reload()</code></td>
+<td>re-read the rule files</td>
+</tr>
+<tr>
+<td><code>web.allow_insecure(host)</code></td>
+<td>accept this host's invalid certificate until restart</td>
+</tr>
+<tr>
+<td><code>web.resolve(base, href)</code>, <code>web.host(url)</code></td>
+<td>URL helpers</td>
+</tr>
+</tbody>
+</table>
+<h2 id="drawing-on-e-ink">Drawing on E Ink</h2>
+<p>Draw the page with <code>pg:draw</code>, then <code>gx.screen.refresh("text")</code> (GL16, no
+flash). After <code>images</code> events, redraw with <code>"text"</code> as well. Use <code>"full"</code>
+only for a new page. The Browser does exactly this.</p><p class="edit"><a href="https://github.com/GlyphexOS/apps/edit/main/docs/web.md">Improve this page on GitHub</a></p></main></div>
+<footer><div class="bar wide">
+<p>GlyphexOS is free software under the GNU GPL v3, made with AI (<a href="/docs/ai/">what that means</a>) and by one person who reads on it every day.
+Not affiliated with Rakuten Kobo, E Ink or NXP. Kobo and Clara are trademarks of Rakuten Kobo Inc.</p>
+<p><a href="https://github.com/GlyphexOS/glyphexos.github.io">Source of this site</a> · no cookies, no tracking, no fonts from elsewhere</p>
+</div></footer>
+</body>
+</html>

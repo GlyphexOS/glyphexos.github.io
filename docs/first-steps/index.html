@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First steps · GlyphexOS</title>
+<meta name="description" content="Lists have pages instead of scrolling, because E Ink does not like things that move.">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="canonical" href="https://glyphexos.github.io/docs/first-steps/">
+<meta property="og:title" content="First steps · GlyphexOS">
+<meta property="og:image" content="https://glyphexos.github.io/img/og.png">
+</head>
+<body>
+<header class="top"><div class="bar wide">
+<a class="brand" href="/"><img src="/img/mark.svg" alt="" width="28" height="28"><span>GlyphexOS</span></a>
+<nav><a href="/docs/install/">Install</a><a href="/docs/" aria-current=page>Guides</a><a href="/apps/">Apps</a><a href="/changelog/">Changelog</a><a href="/docs/making-an-app/">Develop</a><a href="https://github.com/GlyphexOS">GitHub</a></nav>
+</div></header>
+<div class="docs"><nav class="side" aria-label="Guides"><h2>Using it</h2><ul><li><a href="/docs/install/">Install</a></li><li><a href="/docs/first-steps/" aria-current=page>First steps</a></li><li><a href="/docs/books/">Books and the library</a></li><li><a href="/docs/files/">Getting files on and off</a></li><li><a href="/docs/apps/">Apps and the App Store</a></li><li><a href="/docs/updates/">Updates</a></li><li><a href="/docs/people/">People, locks, encryption</a></li><li><a href="/docs/vpn/">VPN</a></li><li><a href="/docs/desktop/">GlyphexOS Desktop</a></li><li><a href="/docs/trouble/">When something goes wrong</a></li><li><a href="/docs/going-back/">Going back</a></li><li><a href="/docs/known-issues/">Known issues</a></li></ul><h2>Writing apps</h2><ul><li><a href="/docs/making-an-app/">Making an app</a></li><li><a href="/docs/sdk/">The SDK at a glance</a></li><li><a href="/docs/tutorial/">Tutorial</a></li><li><a href="/docs/simulator/">The simulator</a></li><li><a href="/docs/packages/">Packages</a></li><li><a href="/docs/ui-toolkit/">The UI toolkit</a></li><li><a href="/docs/lua-api/">Lua API</a></li><li><a href="/docs/translations/">Translations</a></li><li><a href="/docs/notifications/">Notifications</a></li><li><a href="/docs/files-api/">Files</a></li><li><a href="/docs/filesystem/">File system layout</a></li><li><a href="/docs/settings/">Settings</a></li><li><a href="/docs/native/">Native code</a></li><li><a href="/docs/annotations/">Highlights and notes</a></li><li><a href="/docs/grayscale/">Gray pictures</a></li><li><a href="/docs/reading-managers/">Reading managers</a></li><li><a href="/docs/home-managers/">Home managers</a></li><li><a href="/docs/lectern/">Lectern</a></li><li><a href="/docs/atrium/">Atrium</a></li><li><a href="/docs/app-repositories/">App repositories</a></li><li><a href="/docs/your-own-repository/">Your own repository</a></li><li><a href="/docs/browser/">The Browser</a></li><li><a href="/docs/web-engine/">The web engine</a></li><li><a href="/docs/manga-sources/">Manga sources</a></li></ul><h2>Inside the system</h2><ul><li><a href="/docs/overview/">Overview</a></li><li><a href="/docs/architecture/">Architecture</a></li><li><a href="/docs/building/">Building</a></li><li><a href="/docs/system-updates/">How updates work</a></li><li><a href="/docs/display-refresh/">Display refresh</a></li><li><a href="/docs/waveform/">Waveforms</a></li><li><a href="/docs/power/">Power</a></li><li><a href="/docs/wifi/">Wi-Fi, FTP, USB</a></li><li><a href="/docs/storage/">Storage</a></li><li><a href="/docs/encryption/">Encrypted homes</a></li><li><a href="/docs/users/">Users and the lock</a></li><li><a href="/docs/clipboard/">Clipboard</a></li><li><a href="/docs/dictionaries/">Dictionaries</a></li><li><a href="/docs/hardware/">Hardware</a></li></ul><h2>The project</h2><ul><li><a href="/docs/contributing/">Contributing</a></li><li><a href="/docs/contributing-apps/">Contributing apps</a></li><li><a href="/docs/policies/">App policies</a></li><li><a href="/docs/ai/">AI</a></li><li><a href="/docs/security/">Security</a></li><li><a href="/docs/conduct/">Code of conduct</a></li><li><a href="/docs/logo/">The logo</a></li></ul></nav><main class="prose"><p class="crumb"><a href="/docs/">Guides</a> › Using it</p><h1 id="first-steps">First steps</h1>
+<h2 id="the-buttons-and-the-screen">The buttons and the screen</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Press the power button</td>
+<td>sleep, and wake up again</td>
+</tr>
+<tr>
+<td>Hold it for two seconds, then let go</td>
+<td>switch off</td>
+</tr>
+<tr>
+<td>Keep holding it for seven seconds</td>
+<td>restart</td>
+</tr>
+<tr>
+<td>Close a sleep cover</td>
+<td>sleep; open it to wake</td>
+</tr>
+<tr>
+<td>Tap</td>
+<td>open, choose, turn a page</td>
+</tr>
+<tr>
+<td>Hold your finger on something</td>
+<td>more to do with it: a book, an app, a word, a picture</td>
+</tr>
+<tr>
+<td>Swipe left or right</td>
+<td>next or previous page, also in long lists</td>
+</tr>
+</tbody>
+</table>
+<p>Lists have pages instead of scrolling, because E Ink does not like things that move.</p>
+<h2 id="the-bar-at-the-top">The bar at the top</h2>
+<p>It is there in every app, with <em>Back</em> on the left. On the right:</p>
+<ul>
+<li><strong>The sun</strong> opens brightness and warmth. A lower number on the warmth slider is white light for the
+  day, a higher one is amber for the evening.</li>
+<li><strong>The Wi-Fi sign</strong> switches Wi-Fi on and off. Hold it to choose a network. Off saves battery.</li>
+<li><strong>The battery</strong> shows how long it will last, its condition and how far it charges.</li>
+<li><strong>The bell</strong> has the notifications.</li>
+<li><strong>You</strong>, the round picture, changes the person who is reading.</li>
+</ul>
+<p>Tap the time for the calendar. What is in the bar, and in which order, is up to you: <em>Settings ›
+Customize</em>.</p>
+<h2 id="the-home-screen">The home screen</h2>
+<p>Four pages, at the bottom of the screen:</p>
+<ul>
+<li><strong>Library</strong>: what you are reading on top, the rest below.</li>
+<li><strong>Reading</strong>: how much you read, your goals, a calendar of it.</li>
+<li><strong>Apps</strong>: what you have installed, and the App Store.</li>
+<li><strong>Settings</strong>: everything else.</li>
+</ul>
+<h2 id="put-books-on-it">Put books on it</h2>
+<p>The quickest way is the USB cable or Wi-Fi: <a href="/docs/files/">Getting files on and off</a>. Copy your books into the
+folder <code>Books</code>.</p>
+<h2 id="get-some-apps">Get some apps</h2>
+<p>Open <em>Apps › App Store</em>. GlyphexOS brings only the home screen, the reading app and the store, so that
+nothing is on your reader that you did not want. A web browser, a file manager, dictionaries, notes, games and
+more are two taps away. See <a href="/docs/apps/">Apps and the App Store</a>.</p>
+<h2 id="make-it-yours">Make it yours</h2>
+<ul>
+<li><em>Settings › Customize</em>: the top bar, the bottom bar, a wallpaper, and your own pictures and texts for
+  sleeping, switched off and locked.</li>
+<li><em>Settings › Display &amp; light</em>: how often the screen flashes to clean itself while you read.</li>
+<li><em>Settings › Users &amp; lock</em>: more people, a PIN or password, encryption.</li>
+<li>In a book, tap the middle of the page, then <em>Aa</em>: font, size, margins.</li>
+</ul><p class="edit"><a href="https://github.com/GlyphexOS/GlyphexOS/edit/main/docs/guide/first-steps.md">Improve this page on GitHub</a></p></main></div>
+<footer><div class="bar wide">
+<p>GlyphexOS is free software under the GNU GPL v3, made with AI (<a href="/docs/ai/">what that means</a>) and by one person who reads on it every day.
+Not affiliated with Rakuten Kobo, E Ink or NXP. Kobo and Clara are trademarks of Rakuten Kobo Inc.</p>
+<p><a href="https://github.com/GlyphexOS/glyphexos.github.io">Source of this site</a> · no cookies, no tracking, no fonts from elsewhere</p>
+</div></footer>
+</body>
+</html>

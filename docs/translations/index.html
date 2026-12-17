@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Translations · GlyphexOS</title>
+<meta name="description" content="GlyphexOS speaks the language chosen under Settings › Language &amp; time. Texts are written in English in the code; translations are gettext files (.po), which any translation editor opens and which are readable without one.">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="canonical" href="https://glyphexos.github.io/docs/translations/">
+<meta property="og:title" content="Translations · GlyphexOS">
+<meta property="og:image" content="https://glyphexos.github.io/img/og.png">
+</head>
+<body>
+<header class="top"><div class="bar wide">
+<a class="brand" href="/"><img src="/img/mark.svg" alt="" width="28" height="28"><span>GlyphexOS</span></a>
+<nav><a href="/docs/install/">Install</a><a href="/docs/" aria-current=page>Guides</a><a href="/apps/">Apps</a><a href="/changelog/">Changelog</a><a href="/docs/making-an-app/">Develop</a><a href="https://github.com/GlyphexOS">GitHub</a></nav>
+</div></header>
+<div class="docs"><nav class="side" aria-label="Guides"><h2>Using it</h2><ul><li><a href="/docs/install/">Install</a></li><li><a href="/docs/first-steps/">First steps</a></li><li><a href="/docs/books/">Books and the library</a></li><li><a href="/docs/files/">Getting files on and off</a></li><li><a href="/docs/apps/">Apps and the App Store</a></li><li><a href="/docs/updates/">Updates</a></li><li><a href="/docs/people/">People, locks, encryption</a></li><li><a href="/docs/vpn/">VPN</a></li><li><a href="/docs/desktop/">GlyphexOS Desktop</a></li><li><a href="/docs/trouble/">When something goes wrong</a></li><li><a href="/docs/going-back/">Going back</a></li><li><a href="/docs/known-issues/">Known issues</a></li></ul><h2>Writing apps</h2><ul><li><a href="/docs/making-an-app/">Making an app</a></li><li><a href="/docs/sdk/">The SDK at a glance</a></li><li><a href="/docs/tutorial/">Tutorial</a></li><li><a href="/docs/simulator/">The simulator</a></li><li><a href="/docs/packages/">Packages</a></li><li><a href="/docs/ui-toolkit/">The UI toolkit</a></li><li><a href="/docs/lua-api/">Lua API</a></li><li><a href="/docs/translations/" aria-current=page>Translations</a></li><li><a href="/docs/notifications/">Notifications</a></li><li><a href="/docs/files-api/">Files</a></li><li><a href="/docs/filesystem/">File system layout</a></li><li><a href="/docs/settings/">Settings</a></li><li><a href="/docs/native/">Native code</a></li><li><a href="/docs/annotations/">Highlights and notes</a></li><li><a href="/docs/grayscale/">Gray pictures</a></li><li><a href="/docs/reading-managers/">Reading managers</a></li><li><a href="/docs/home-managers/">Home managers</a></li><li><a href="/docs/lectern/">Lectern</a></li><li><a href="/docs/atrium/">Atrium</a></li><li><a href="/docs/app-repositories/">App repositories</a></li><li><a href="/docs/your-own-repository/">Your own repository</a></li><li><a href="/docs/browser/">The Browser</a></li><li><a href="/docs/web-engine/">The web engine</a></li><li><a href="/docs/manga-sources/">Manga sources</a></li></ul><h2>Inside the system</h2><ul><li><a href="/docs/overview/">Overview</a></li><li><a href="/docs/architecture/">Architecture</a></li><li><a href="/docs/building/">Building</a></li><li><a href="/docs/system-updates/">How updates work</a></li><li><a href="/docs/display-refresh/">Display refresh</a></li><li><a href="/docs/waveform/">Waveforms</a></li><li><a href="/docs/power/">Power</a></li><li><a href="/docs/wifi/">Wi-Fi, FTP, USB</a></li><li><a href="/docs/storage/">Storage</a></li><li><a href="/docs/encryption/">Encrypted homes</a></li><li><a href="/docs/users/">Users and the lock</a></li><li><a href="/docs/clipboard/">Clipboard</a></li><li><a href="/docs/dictionaries/">Dictionaries</a></li><li><a href="/docs/hardware/">Hardware</a></li></ul><h2>The project</h2><ul><li><a href="/docs/contributing/">Contributing</a></li><li><a href="/docs/contributing-apps/">Contributing apps</a></li><li><a href="/docs/policies/">App policies</a></li><li><a href="/docs/ai/">AI</a></li><li><a href="/docs/security/">Security</a></li><li><a href="/docs/conduct/">Code of conduct</a></li><li><a href="/docs/logo/">The logo</a></li></ul></nav><main class="prose"><p class="crumb"><a href="/docs/">Guides</a> › Writing apps</p><h1 id="translations">Translations</h1>
+<p>GlyphexOS speaks the language chosen under <em>Settings › Language &amp; time</em>. Texts are written
+in English in the code; translations are gettext files (<code>.po</code>), which any translation
+editor opens and which are readable without one.</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the system, its toolkit and the built-in packages</td>
+<td><code>rootfs/usr/share/glyphex/locale/&lt;language&gt;.po</code></td>
+</tr>
+<tr>
+<td>an app</td>
+<td><code>locale/&lt;language&gt;.po</code> in the package</td>
+</tr>
+<tr>
+<td>your own corrections on the reader</td>
+<td><code>~/.config/glyphex/locale/&lt;language&gt;.po</code> (read last, wins)</td>
+</tr>
+</tbody>
+</table>
+<p>Languages: <code>en ar cs de el es fa fr he hi id it ja ko nl pl pt ru sv th tr uk vi zh</code>.
+A text without a translation appears in English.</p>
+<h2 id="correcting-a-translation">Correcting a translation</h2>
+<p>Open the <code>.po</code> file, search for the wrong text, change the <code>msgstr</code>:</p>
+<pre><code>msgid &quot;Remove %s?&quot;
+msgstr &quot;%s entfernen?&quot;
+</code></pre>
+<p>Keep the <code>%s</code> and <code>%d</code>: names and numbers go there. If your language needs them in another
+order, number them: <code>"%2$s von %1$s"</code>. Texts that depend on a number have one line per
+plural form of the language (<code>msgstr[0]</code>, <code>msgstr[1]</code>, …).</p>
+<p>Short texts and everything since 0.13.1 were written by hand, text by text, with the screen in
+mind. Many longer explanations are older machine translations. Neither was done by people who
+grew up with the language. If you did, an hour of reading through it is worth a lot. Send a pull
+request, or put the file on your reader first to see how it looks.</p>
+<h2 id="in-an-app">In an app</h2>
+<pre><code class="language-lua">tr(&quot;Save&quot;)                                          -- a fixed text
+trf(&quot;Remove %s?&quot;, name)                             -- with something in it, like string.format
+trn(&quot;%d page&quot;, &quot;%d pages&quot;, n)                       -- depends on a number, which is the first value
+trn(&quot;%d page of %s&quot;, &quot;%d pages of %s&quot;, n, title)
+</code></pre>
+<ul>
+<li>Write whole sentences. <code>trf("%d of %d found", a, b)</code>, never <code>a .. tr(" of ") .. b</code>: other
+  languages put the parts elsewhere.</li>
+<li><code>tr</code> needs the text itself, not a variable, or the tool cannot find it. For texts in
+  a table write <code>tr()</code> around each one where it stands. Names that come from C or from data
+  can be listed in <code>locale/extra.txt</code>, one per line.</li>
+<li>Do not translate what is stored or compared: ids, keys, file names.</li>
+<li>Leave room. German and Finnish are long; <code>ui.Button</code>, <code>S.text_ellipsis</code> and lists shorten
+  by themselves.</li>
+</ul>
+<p>Apps that use these functions need <code>api = 8</code> and <code>min_system = 0.13.0</code>.</p>
+<p>In C: <code>T("text")</code> where it is shown, <code>N_("text")</code> in tables.</p>
+<h2 id="the-rule-for-this-project">The rule for this project</h2>
+<p>A text that is added or changed in the system, a built-in package or an app of GlyphexOS/apps is
+translated <strong>in the same change, by hand, into every language</strong>. Not with a translation
+service: short texts need to know where they stand ("Open" a book, or an "Open" network?). Look at
+how the words around it were translated and use the same ones. Contributors are not held to this:
+send the English text, we add the rest before it is released.</p>
+<h2 id="the-tool">The tool</h2>
+<pre><code class="language-bash">tools/i18n.py template ../GlyphexOS-apps/src/notes     # collect the texts into locale/template.pot
+tools/i18n.py update   ../GlyphexOS-apps/src/notes     # bring every .po in step with the code
+tools/i18n.py todo de  ../GlyphexOS-apps/src/notes     # what has no German yet
+tools/i18n.py fill de german.tsv ../GlyphexOS-apps/src/notes   # add &quot;English&lt;TAB&gt;German&quot; lines
+tools/i18n.py stats
+tools/i18n.py missing [DIR ...]                        # fails if any language lacks a text (tools/publish.sh asks it)
+tools/i18n.py mark main.lua                            # wrap the texts of an old app (read the diff!)
+</code></pre>
+<p>Without a folder the commands work on the system itself.</p>
+<h2 id="right-to-left">Right to left</h2>
+<p>In Arabic, Hebrew and Persian the whole screen is mirrored: the Back arrow is on the right
+and points right, lists start on the right, sliders fill from the right. This
+happens below the Lua code, so an app needs no changes: <code>x = 0</code> is simply the other edge.</p>
+<p>What must not be mirrored says so: boards, keyboards, pictures with a left and a right.</p>
+<pre><code class="language-lua">local Board = ui.class(ui.View)
+Board.no_mirror = true
+</code></pre>
+<p><code>gx.i18n.mirrored</code> tells whether the screen is mirrored. A package is only mirrored when it has a
+translation for the language. <code>gx.i18n.is_rtl(text)</code> looks at a single text.</p>
+<h2 id="dates-numbers-the-week">Dates, numbers, the week</h2>
+<p><code>require("dates")</code> writes dates the way the language does. <code>dates.first_day()</code> is the day the
+week starts with.</p>
+<pre><code class="language-lua">local dates = require(&quot;dates&quot;)
+dates.text(gx.time.localtime(), &quot;long&quot;)     -- &quot;Thursday, 17 December 2026&quot;, &quot;Donnerstag, 17. Dezember 2026&quot;
+</code></pre>
+<h2 id="a-new-language">A new language</h2>
+<ol>
+<li>Add it to the table in <code>userspace/system/i18n.c</code> (code, its own name, plural rule, right to left).</li>
+<li>If its script is new, add a Noto font in <code>third_party/fonts</code> and to the fallback list in
+   <code>userspace/lib/ttf.c</code>.</li>
+<li>Create <code>&lt;code&gt;.po</code> with <code>tools/i18n.py update</code> and fill it.</li>
+<li>A keyboard layout goes into <code>rootfs/usr/lib/glyphex/lua/ui_layouts.lua</code>.</li>
+</ol><p class="edit"><a href="https://github.com/GlyphexOS/GlyphexOS/edit/main/docs/sdk/translations.md">Improve this page on GitHub</a></p></main></div>
+<footer><div class="bar wide">
+<p>GlyphexOS is free software under the GNU GPL v3, made with AI (<a href="/docs/ai/">what that means</a>) and by one person who reads on it every day.
+Not affiliated with Rakuten Kobo, E Ink or NXP. Kobo and Clara are trademarks of Rakuten Kobo Inc.</p>
+<p><a href="https://github.com/GlyphexOS/glyphexos.github.io">Source of this site</a> · no cookies, no tracking, no fonts from elsewhere</p>
+</div></footer>
+</body>
+</html>

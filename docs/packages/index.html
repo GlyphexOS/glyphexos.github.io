@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Packages (.gxa) · GlyphexOS</title>
+<meta name="description" content="A package is a ZIP archive with the extension .gxa (GlyphexOS archive). EPUB books and Android APKs use the same container format.">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="canonical" href="https://glyphexos.github.io/docs/packages/">
+<meta property="og:title" content="Packages (.gxa) · GlyphexOS">
+<meta property="og:image" content="https://glyphexos.github.io/img/og.png">
+</head>
+<body>
+<header class="top"><div class="bar wide">
+<a class="brand" href="/"><img src="/img/mark.svg" alt="" width="28" height="28"><span>GlyphexOS</span></a>
+<nav><a href="/docs/install/">Install</a><a href="/docs/" aria-current=page>Guides</a><a href="/apps/">Apps</a><a href="/changelog/">Changelog</a><a href="/docs/making-an-app/">Develop</a><a href="https://github.com/GlyphexOS">GitHub</a></nav>
+</div></header>
+<div class="docs"><nav class="side" aria-label="Guides"><h2>Using it</h2><ul><li><a href="/docs/install/">Install</a></li><li><a href="/docs/first-steps/">First steps</a></li><li><a href="/docs/books/">Books and the library</a></li><li><a href="/docs/files/">Getting files on and off</a></li><li><a href="/docs/apps/">Apps and the App Store</a></li><li><a href="/docs/updates/">Updates</a></li><li><a href="/docs/people/">People, locks, encryption</a></li><li><a href="/docs/vpn/">VPN</a></li><li><a href="/docs/desktop/">GlyphexOS Desktop</a></li><li><a href="/docs/trouble/">When something goes wrong</a></li><li><a href="/docs/going-back/">Going back</a></li><li><a href="/docs/known-issues/">Known issues</a></li></ul><h2>Writing apps</h2><ul><li><a href="/docs/making-an-app/">Making an app</a></li><li><a href="/docs/sdk/">The SDK at a glance</a></li><li><a href="/docs/tutorial/">Tutorial</a></li><li><a href="/docs/simulator/">The simulator</a></li><li><a href="/docs/packages/" aria-current=page>Packages</a></li><li><a href="/docs/ui-toolkit/">The UI toolkit</a></li><li><a href="/docs/lua-api/">Lua API</a></li><li><a href="/docs/translations/">Translations</a></li><li><a href="/docs/notifications/">Notifications</a></li><li><a href="/docs/files-api/">Files</a></li><li><a href="/docs/filesystem/">File system layout</a></li><li><a href="/docs/settings/">Settings</a></li><li><a href="/docs/native/">Native code</a></li><li><a href="/docs/annotations/">Highlights and notes</a></li><li><a href="/docs/grayscale/">Gray pictures</a></li><li><a href="/docs/reading-managers/">Reading managers</a></li><li><a href="/docs/home-managers/">Home managers</a></li><li><a href="/docs/lectern/">Lectern</a></li><li><a href="/docs/atrium/">Atrium</a></li><li><a href="/docs/app-repositories/">App repositories</a></li><li><a href="/docs/your-own-repository/">Your own repository</a></li><li><a href="/docs/browser/">The Browser</a></li><li><a href="/docs/web-engine/">The web engine</a></li><li><a href="/docs/manga-sources/">Manga sources</a></li></ul><h2>Inside the system</h2><ul><li><a href="/docs/overview/">Overview</a></li><li><a href="/docs/architecture/">Architecture</a></li><li><a href="/docs/building/">Building</a></li><li><a href="/docs/system-updates/">How updates work</a></li><li><a href="/docs/display-refresh/">Display refresh</a></li><li><a href="/docs/waveform/">Waveforms</a></li><li><a href="/docs/power/">Power</a></li><li><a href="/docs/wifi/">Wi-Fi, FTP, USB</a></li><li><a href="/docs/storage/">Storage</a></li><li><a href="/docs/encryption/">Encrypted homes</a></li><li><a href="/docs/users/">Users and the lock</a></li><li><a href="/docs/clipboard/">Clipboard</a></li><li><a href="/docs/dictionaries/">Dictionaries</a></li><li><a href="/docs/hardware/">Hardware</a></li></ul><h2>The project</h2><ul><li><a href="/docs/contributing/">Contributing</a></li><li><a href="/docs/contributing-apps/">Contributing apps</a></li><li><a href="/docs/policies/">App policies</a></li><li><a href="/docs/ai/">AI</a></li><li><a href="/docs/security/">Security</a></li><li><a href="/docs/conduct/">Code of conduct</a></li><li><a href="/docs/logo/">The logo</a></li></ul></nav><main class="prose"><p class="crumb"><a href="/docs/">Guides</a> › Writing apps</p><h1 id="packages-gxa">Packages (.gxa)</h1>
+<p>A package is a <strong>ZIP archive</strong> with the extension <code>.gxa</code> (GlyphexOS
+archive). EPUB books and Android APKs use the same container format.</p>
+<pre><code>myapp.gxa
+├── manifest.ini        required: who the package is
+├── main.lua            required: the entry point (name set by 'entry')
+├── icon.png            recommended: shown in launchers (any size; 192x192 is good)
+├── *.lua               more modules: require(&quot;name&quot;) loads name.lua, require(&quot;a.b&quot;) loads a/b.lua
+└── anything else       images, data; read with gx.package.read(&quot;file&quot;) or gx.image.load(&quot;pkg:file&quot;)
+</code></pre>
+<p>Files are read straight from the archive: nothing is unpacked. Compression
+is optional (stored and deflate are supported).</p>
+<h2 id="manifestini">manifest.ini</h2>
+<pre><code class="language-ini">[package]
+id = com.example.myapp          ; required, reverse-DNS, unique, letters/digits/. _ -
+name = My App                   ; required, shown to the user
+type = app                      ; app (~/Apps), home (~/Homes) or reader (~/Readers)
+version = 1.2.0
+api = 1                         ; lowest GlyphexOS API level it needs
+entry = main.lua                ; default main.lua
+icon = icon.png                 ; default icon.png
+author = Your Name
+description = One sentence shown in launchers and the boot menu.
+permissions = files, books      ; informational in API level 1
+formats = epub, pdf             ; reading managers only: the formats they open (reading-managers.md)
+topbar = yes                    ; apps: the system top bar above the app (default yes; no = whole screen)
+category = Games                ; App Store: Reading, Internet, Writing, Drawing, Pictures, Games, Tools
+min_system = 0.9.0              ; App Store: the oldest GlyphexOS it runs on
+background = auto               ; (API 4) start without a screen with every session (see below)
+</code></pre>
+<p><strong>Changelog.</strong> Put a <code>CHANGELOG.md</code> next to the manifest, the newest version first:</p>
+<pre><code class="language-markdown">## 1.2.0 (2026-01-31)
+
+- Tides for the whole week on one screen.
+
+## 1.1.0
+
+- …
+</code></pre>
+<p><code>tools/mkappsrepo.py</code> reads it: the App Store shows the newest entry with an update and all of
+them under <em>All versions</em>. The newest entry must be the <code>version</code> of the manifest. The file itself is
+not packed. (<code>changes = …</code> in the manifest still works for a single line.)</p>
+<p><strong>Starting in the background (API level 4).</strong> An app with
+<code>background = auto</code> (a reading tracker that syncs while you read) is started
+with every session without a screen, with the argument <code>"background"</code>; it
+has timers, the network and events, and is brought to the front like any
+background app when the user opens it. The user can switch this off per app
+(setting <code>apps.background.&lt;id&gt;</code>). At most eight apps run in the background (four before API 8).</p>
+<p><strong>Where packages live.</strong> Built-in packages (Atrium, Lectern, Files, App
+Store, Setup) are in <code>/usr/share/glyphex/packages</code> and are updated with
+GlyphexOS (docs/updates.md). Everything else is installed by the user into
+<code>~/Apps</code>, <code>~/Homes</code> or <code>~/Readers</code>, usually from the App Store
+(docs/sdk/app-repositories.md). A copy in the user's folders with a higher
+<code>version</code> than the built-in one is used instead of it.</p>
+<p><strong>The top bar.</strong> Apps (<code>type = app</code> and <code>files</code>) get the system top bar
+above their screen, the same one the home manager shows: <strong>Back</strong> (closes
+the app), the app's name, clock, notifications, Wi-Fi, front light and
+battery. The app draws below it: <code>y = 0</code> is the first line under the bar
+and <code>ui.H</code> / <code>gx.screen.height()</code> is the height that is left (1344), so
+layouts need no changes. <code>topbar = no</code> gives the app the whole screen; it
+must then offer its own way out (<code>gx.exit()</code>). See ui-toolkit.md.</p>
+<p><code>key = value</code> lines. <code>#</code> and <code>;</code> start comments. <code>[sections]</code> are ignored.
+The device and <code>tools/gxpack.py</code> parse the manifest the same way.</p>
+<p>A package is shown as <strong>unusable</strong> (greyed out, with the reason) when the
+archive is damaged, the manifest has no valid id, the API level is too new,
+the entry file is missing, it is a home manager in <code>Apps</code> or the other way
+round, or another package already uses the same id.</p>
+<h3 id="permissions-declared">Permissions (declared)</h3>
+<p>API level 1 does not enforce permissions: every package can use the whole
+API. Declare what you use anyway (<code>files</code>, <code>books</code>, <code>packages</code>, <code>settings</code>,
+<code>power</code>, <code>light</code>, <code>system</code>). Launchers may show it, and later API levels may
+ask the user.</p>
+<h2 id="icons">Icons</h2>
+<p>PNG (also JPEG, BMP, GIF, PGM). Colour images are converted to gray.
+Transparency is respected. Monochrome icons (black on transparent) look
+best on E Ink and can be tinted by the launcher. <code>tools/mkicons.py</code> shows
+how the bundled icons are drawn.</p>
+<h2 id="building">Building</h2>
+<pre><code class="language-bash">tools/gxpack.py path/to/myapp build/packages/myapp.gxa
+</code></pre>
+<p><code>gxpack</code> checks the manifest like the device does, syntax-checks every
+<code>.lua</code> file with <code>luac</code> (if installed), and writes the archive with the
+manifest first. <code>make packages</code> builds all bundled packages, and <code>make image</code>
+puts them on the card image.</p>
+<h2 id="running">Running</h2>
+<ul>
+<li><strong>On a PC</strong>: <code>build/sim/gxsim</code> (see simulator.md).</li>
+<li><strong>On the device</strong>: copy the <code>.gxa</code> to <code>~/Apps</code> or <code>~/Homes</code>. Apps appear
+  in the launcher; home managers appear in the boot menu.</li>
+<li>From code: <code>gx.packages.launch("com.example.myapp", "optional argument")</code>.
+  The argument arrives as <code>...</code> in the main chunk and as <code>gx.package.arg</code>.</li>
+</ul>
+<h2 id="versioning-and-updates">Versioning and updates</h2>
+<p>Replace the file to update. Data in <code>~/.local/share/&lt;id&gt;</code> survives updates
+and removal (delete it by hand to reset a package).</p><p class="edit"><a href="https://github.com/GlyphexOS/GlyphexOS/edit/main/docs/sdk/packages.md">Improve this page on GitHub</a></p></main></div>
+<footer><div class="bar wide">
+<p>GlyphexOS is free software under the GNU GPL v3, made with AI (<a href="/docs/ai/">what that means</a>) and by one person who reads on it every day.
+Not affiliated with Rakuten Kobo, E Ink or NXP. Kobo and Clara are trademarks of Rakuten Kobo Inc.</p>
+<p><a href="https://github.com/GlyphexOS/glyphexos.github.io">Source of this site</a> · no cookies, no tracking, no fonts from elsewhere</p>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contributing · GlyphexOS</title>
+<meta name="description" content="GlyphexOS is one person&#x27;s reader that others may use too. Help is welcome; please keep in mind that everything that goes in has to be tested on real hardware by somebody.">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="canonical" href="https://glyphexos.github.io/docs/contributing/">
+<meta property="og:title" content="Contributing · GlyphexOS">
+<meta property="og:image" content="https://glyphexos.github.io/img/og.png">
+</head>
+<body>
+<header class="top"><div class="bar wide">
+<a class="brand" href="/"><img src="/img/mark.svg" alt="" width="28" height="28"><span>GlyphexOS</span></a>
+<nav><a href="/docs/install/">Install</a><a href="/docs/" aria-current=page>Guides</a><a href="/apps/">Apps</a><a href="/changelog/">Changelog</a><a href="/docs/making-an-app/">Develop</a><a href="https://github.com/GlyphexOS">GitHub</a></nav>
+</div></header>
+<div class="docs"><nav class="side" aria-label="Guides"><h2>Using it</h2><ul><li><a href="/docs/install/">Install</a></li><li><a href="/docs/first-steps/">First steps</a></li><li><a href="/docs/books/">Books and the library</a></li><li><a href="/docs/files/">Getting files on and off</a></li><li><a href="/docs/apps/">Apps and the App Store</a></li><li><a href="/docs/updates/">Updates</a></li><li><a href="/docs/people/">People, locks, encryption</a></li><li><a href="/docs/vpn/">VPN</a></li><li><a href="/docs/desktop/">GlyphexOS Desktop</a></li><li><a href="/docs/trouble/">When something goes wrong</a></li><li><a href="/docs/going-back/">Going back</a></li><li><a href="/docs/known-issues/">Known issues</a></li></ul><h2>Writing apps</h2><ul><li><a href="/docs/making-an-app/">Making an app</a></li><li><a href="/docs/sdk/">The SDK at a glance</a></li><li><a href="/docs/tutorial/">Tutorial</a></li><li><a href="/docs/simulator/">The simulator</a></li><li><a href="/docs/packages/">Packages</a></li><li><a href="/docs/ui-toolkit/">The UI toolkit</a></li><li><a href="/docs/lua-api/">Lua API</a></li><li><a href="/docs/translations/">Translations</a></li><li><a href="/docs/notifications/">Notifications</a></li><li><a href="/docs/files-api/">Files</a></li><li><a href="/docs/filesystem/">File system layout</a></li><li><a href="/docs/settings/">Settings</a></li><li><a href="/docs/native/">Native code</a></li><li><a href="/docs/annotations/">Highlights and notes</a></li><li><a href="/docs/grayscale/">Gray pictures</a></li><li><a href="/docs/reading-managers/">Reading managers</a></li><li><a href="/docs/home-managers/">Home managers</a></li><li><a href="/docs/lectern/">Lectern</a></li><li><a href="/docs/atrium/">Atrium</a></li><li><a href="/docs/app-repositories/">App repositories</a></li><li><a href="/docs/your-own-repository/">Your own repository</a></li><li><a href="/docs/browser/">The Browser</a></li><li><a href="/docs/web-engine/">The web engine</a></li><li><a href="/docs/manga-sources/">Manga sources</a></li></ul><h2>Inside the system</h2><ul><li><a href="/docs/overview/">Overview</a></li><li><a href="/docs/architecture/">Architecture</a></li><li><a href="/docs/building/">Building</a></li><li><a href="/docs/system-updates/">How updates work</a></li><li><a href="/docs/display-refresh/">Display refresh</a></li><li><a href="/docs/waveform/">Waveforms</a></li><li><a href="/docs/power/">Power</a></li><li><a href="/docs/wifi/">Wi-Fi, FTP, USB</a></li><li><a href="/docs/storage/">Storage</a></li><li><a href="/docs/encryption/">Encrypted homes</a></li><li><a href="/docs/users/">Users and the lock</a></li><li><a href="/docs/clipboard/">Clipboard</a></li><li><a href="/docs/dictionaries/">Dictionaries</a></li><li><a href="/docs/hardware/">Hardware</a></li></ul><h2>The project</h2><ul><li><a href="/docs/contributing/" aria-current=page>Contributing</a></li><li><a href="/docs/contributing-apps/">Contributing apps</a></li><li><a href="/docs/policies/">App policies</a></li><li><a href="/docs/ai/">AI</a></li><li><a href="/docs/security/">Security</a></li><li><a href="/docs/conduct/">Code of conduct</a></li><li><a href="/docs/logo/">The logo</a></li></ul></nav><main class="prose"><p class="crumb"><a href="/docs/">Guides</a> › The project</p><h1 id="contributing">Contributing</h1>
+<p>GlyphexOS is one person's reader that others may use too. Help is welcome; please keep
+in mind that everything that goes in has to be tested on real hardware by somebody.</p>
+<h2 id="what-goes-where">What goes where</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the kernel, drivers, home screen, reading app, App Store, setup</td>
+<td>here</td>
+</tr>
+<tr>
+<td>an app, new or existing</td>
+<td><a href="https://github.com/GlyphexOS/apps/blob/main/CONTRIBUTING.md">GlyphexOS/apps</a>, or a <a href="https://github.com/GlyphexOS/apps/blob/main/docs/your-own-repository.md">repository of your own</a></td>
+</tr>
+<tr>
+<td>the program for the computer</td>
+<td><a href="https://github.com/GlyphexOS/desktop">GlyphexOS/desktop</a></td>
+</tr>
+<tr>
+<td>the website</td>
+<td><a href="https://github.com/GlyphexOS/glyphexos.github.io">GlyphexOS/glyphexos.github.io</a>; its guides are the files in <code>docs/</code> here</td>
+</tr>
+</tbody>
+</table>
+<h2 id="bugs">Bugs</h2>
+<p><a href="https://github.com/GlyphexOS/GlyphexOS/issues/new/choose">Open an issue</a> and attach
+<code>/var/log/latest.log</code>, or the <code>boot-NNNN.log</code> of the start in which it happened (over FTP, or
+<em>Logs</em> in GlyphexOS Desktop). Say what time it was: the log has a time on every line. Look
+through it first, it can contain the names of your Wi-Fi network and your books.</p>
+<p>Security problems go <a href="https://github.com/GlyphexOS/.github/blob/main/SECURITY.md">here</a>.</p>
+<h2 id="translations">Translations</h2>
+<p>Edit <code>rootfs/usr/share/glyphex/locale/&lt;language&gt;.po</code>, in the browser if you like, and send a
+pull request. <a href="/docs/translations/">docs/sdk/translations.md</a> explains the few rules. You can
+try a file on your own reader first, without building anything.</p>
+<h2 id="code">Code</h2>
+<ol>
+<li>Read <a href="/docs/overview/">docs/overview.md</a>, and <a href="/docs/building/">docs/building.md</a> to build it.
+   For the interface you need no Kobo: <code>make sim</code> runs it on your PC.</li>
+<li>For something bigger open an issue first.</li>
+<li>One thing per pull request, against <code>main</code>.</li>
+<li><code>make test</code> has to pass.</li>
+<li>Say in the pull request what you ran it on. A driver change that has never been on a Clara HD
+   is fine to send, but say so.</li>
+</ol>
+<p>How the code is written:</p>
+<ul>
+<li>C for the system, Lua for the interface. Like the code around it, no reformatting.</li>
+<li>Nothing waits for hardware without a timeout, and every timeout and failure is logged with
+  what is needed to understand it from afar.</li>
+<li>Registers and values come from the reference manual or the stock device tree; the comment
+  says where from.</li>
+<li>A driver that keeps the reader awake or a rail on longer than needed is a bug.</li>
+<li>App code never goes into the kernel.</li>
+<li>Texts people see are in <code>tr("…")</code> (Lua) or <code>T("…")</code> (C). Plain English is enough, we add the
+  other languages before the release.</li>
+</ul>
+<p>Never send anything from your Kobo card: boot loader, waveform, calibration and Wi-Fi
+firmware belong to their makers.</p>
+<h2 id="ai">AI</h2>
+<p>Most of GlyphexOS was written with AI, so using it is fine here. The
+<a href="https://github.com/GlyphexOS/apps/blob/main/AI.md">rules</a> are short: say so, understand what you
+send, run it, invent nothing.</p>
+<h2 id="licence">Licence</h2>
+<p>By sending a change you agree that it is published under the <a href="https://github.com/GlyphexOS/GlyphexOS/blob/main/LICENSE">GNU GPL v3</a>, and you
+confirm that you may give it away.</p><p class="edit"><a href="https://github.com/GlyphexOS/GlyphexOS/edit/main/CONTRIBUTING.md">Improve this page on GitHub</a></p></main></div>
+<footer><div class="bar wide">
+<p>GlyphexOS is free software under the GNU GPL v3, made with AI (<a href="/docs/ai/">what that means</a>) and by one person who reads on it every day.
+Not affiliated with Rakuten Kobo, E Ink or NXP. Kobo and Clara are trademarks of Rakuten Kobo Inc.</p>
+<p><a href="https://github.com/GlyphexOS/glyphexos.github.io">Source of this site</a> · no cookies, no tracking, no fonts from elsewhere</p>
+</div></footer>
+</body>
+</html>

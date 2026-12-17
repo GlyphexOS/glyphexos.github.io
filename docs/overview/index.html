@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How GlyphexOS is put together · GlyphexOS</title>
+<meta name="description" content="A tour for people who want to find their way around the code.">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="canonical" href="https://glyphexos.github.io/docs/overview/">
+<meta property="og:title" content="How GlyphexOS is put together · GlyphexOS">
+<meta property="og:image" content="https://glyphexos.github.io/img/og.png">
+</head>
+<body>
+<header class="top"><div class="bar wide">
+<a class="brand" href="/"><img src="/img/mark.svg" alt="" width="28" height="28"><span>GlyphexOS</span></a>
+<nav><a href="/docs/install/">Install</a><a href="/docs/" aria-current=page>Guides</a><a href="/apps/">Apps</a><a href="/changelog/">Changelog</a><a href="/docs/making-an-app/">Develop</a><a href="https://github.com/GlyphexOS">GitHub</a></nav>
+</div></header>
+<div class="docs"><nav class="side" aria-label="Guides"><h2>Using it</h2><ul><li><a href="/docs/install/">Install</a></li><li><a href="/docs/first-steps/">First steps</a></li><li><a href="/docs/books/">Books and the library</a></li><li><a href="/docs/files/">Getting files on and off</a></li><li><a href="/docs/apps/">Apps and the App Store</a></li><li><a href="/docs/updates/">Updates</a></li><li><a href="/docs/people/">People, locks, encryption</a></li><li><a href="/docs/vpn/">VPN</a></li><li><a href="/docs/desktop/">GlyphexOS Desktop</a></li><li><a href="/docs/trouble/">When something goes wrong</a></li><li><a href="/docs/going-back/">Going back</a></li><li><a href="/docs/known-issues/">Known issues</a></li></ul><h2>Writing apps</h2><ul><li><a href="/docs/making-an-app/">Making an app</a></li><li><a href="/docs/sdk/">The SDK at a glance</a></li><li><a href="/docs/tutorial/">Tutorial</a></li><li><a href="/docs/simulator/">The simulator</a></li><li><a href="/docs/packages/">Packages</a></li><li><a href="/docs/ui-toolkit/">The UI toolkit</a></li><li><a href="/docs/lua-api/">Lua API</a></li><li><a href="/docs/translations/">Translations</a></li><li><a href="/docs/notifications/">Notifications</a></li><li><a href="/docs/files-api/">Files</a></li><li><a href="/docs/filesystem/">File system layout</a></li><li><a href="/docs/settings/">Settings</a></li><li><a href="/docs/native/">Native code</a></li><li><a href="/docs/annotations/">Highlights and notes</a></li><li><a href="/docs/grayscale/">Gray pictures</a></li><li><a href="/docs/reading-managers/">Reading managers</a></li><li><a href="/docs/home-managers/">Home managers</a></li><li><a href="/docs/lectern/">Lectern</a></li><li><a href="/docs/atrium/">Atrium</a></li><li><a href="/docs/app-repositories/">App repositories</a></li><li><a href="/docs/your-own-repository/">Your own repository</a></li><li><a href="/docs/browser/">The Browser</a></li><li><a href="/docs/web-engine/">The web engine</a></li><li><a href="/docs/manga-sources/">Manga sources</a></li></ul><h2>Inside the system</h2><ul><li><a href="/docs/overview/" aria-current=page>Overview</a></li><li><a href="/docs/architecture/">Architecture</a></li><li><a href="/docs/building/">Building</a></li><li><a href="/docs/system-updates/">How updates work</a></li><li><a href="/docs/display-refresh/">Display refresh</a></li><li><a href="/docs/waveform/">Waveforms</a></li><li><a href="/docs/power/">Power</a></li><li><a href="/docs/wifi/">Wi-Fi, FTP, USB</a></li><li><a href="/docs/storage/">Storage</a></li><li><a href="/docs/encryption/">Encrypted homes</a></li><li><a href="/docs/users/">Users and the lock</a></li><li><a href="/docs/clipboard/">Clipboard</a></li><li><a href="/docs/dictionaries/">Dictionaries</a></li><li><a href="/docs/hardware/">Hardware</a></li></ul><h2>The project</h2><ul><li><a href="/docs/contributing/">Contributing</a></li><li><a href="/docs/contributing-apps/">Contributing apps</a></li><li><a href="/docs/policies/">App policies</a></li><li><a href="/docs/ai/">AI</a></li><li><a href="/docs/security/">Security</a></li><li><a href="/docs/conduct/">Code of conduct</a></li><li><a href="/docs/logo/">The logo</a></li></ul></nav><main class="prose"><p class="crumb"><a href="/docs/">Guides</a> › Inside the system</p><h1 id="how-glyphexos-is-put-together">How GlyphexOS is put together</h1>
+<p>A tour for people who want to find their way around the code.</p>
+<h2 id="from-the-power-button-to-the-library">From the power button to the library</h2>
+<ol>
+<li>The <strong>boot loader</strong> of the stock firmware (U-Boot, sector 2 of the card) starts
+   as always. It reads 4.5 MiB from sector 2048 and jumps there. In the stock
+   firmware that is Linux; here it is the GlyphexOS kernel, wrapped as an ARM
+   zImage.</li>
+<li><strong><code>boot/</code></strong> sets up the stack, the MMU and the caches and calls <code>kmain</code>.</li>
+<li><strong><code>kernel/core</code></strong> starts the clock, the log, the SD card and the file system, then
+   every driver in turn. Each one writes what it found to the log, and from
+   the first lines on the log is also written straight to the card, so a
+   hang still leaves a trace.</li>
+<li><strong><code>userspace/init.c</code></strong> shows the boot menu or the lock screen and starts the
+   home manager. From then on everything you see is drawn by packages written
+   in Lua; the system itself only draws the boot menu, the lock screen, the
+   update screen and the messages while it goes to sleep.</li>
+</ol>
+<h2 id="the-parts">The parts</h2>
+<p><strong>Kernel.</strong> FreeRTOS schedules tasks; newlib is the C library. Between them and the
+rest sits a small VFS with mount points: ext2 on the card, <code>/dev</code>, <code>/proc</code>.
+Programs use <code>open</code>, <code>read</code>, <code>printf</code>, <code>errno</code> as they would anywhere.</p>
+<p><strong>Display</strong> (<code>drivers/epdc</code>, <a href="/docs/display-refresh/">display-refresh.md</a>). The panel needs a
+waveform: tables that say which voltages to apply, frame by frame, to get a
+pixel from one gray to another at a given temperature. They are made for each
+batch of panels and come from your own card. A refresh policy looks at what
+changed and chooses between fast black-and-white updates, gray ones and
+full flashes, and keeps count of the ghosting that builds up.</p>
+<p><strong>Power</strong> (<a href="/docs/power/">power.md</a>). While you read, the processor stops between page
+turns. When the reader sleeps, the memory refreshes itself and nearly everything
+else loses power. The clock chip can wake it for an alarm.</p>
+<p><strong>Wi-Fi</strong> (<a href="/docs/wifi/">wifi.md</a>). A driver for the RTL8189FS and an 802.11 station with WPA2
+written for it, lwIP for TCP/IP, Mbed TLS for encryption, and a WireGuard tunnel
+(<a href="/docs/vpn/">vpn.md</a>).</p>
+<p><strong>Processes</strong> (<a href="/docs/architecture/">sdk/architecture.md</a>). Every app is a Lua state with
+its own memory limit, event queue and task. An app that crashes or hangs is
+stopped and the one below it comes back. Compiled code in a package is loaded
+like a shared library (<a href="/docs/native/">sdk/native.md</a>).</p>
+<p><strong>Documents.</strong> <code>userspace/doc</code> opens the formats and hands out chapters or rendered pages.
+What they look like is up to the reading manager.</p>
+<p><strong>Text.</strong> HarfBuzz shapes it and SheenBidi orders it, so Arabic, Hebrew or
+Hindi come out right everywhere. Missing characters come from the Noto fonts.</p>
+<p><strong>Built-in packages.</strong> Atrium is the home screen, Lectern the reading app; the App
+Store and the first-start setup complete the set. They use the same API as
+everything else and can be replaced.</p>
+<h2 id="working-on-it">Working on it</h2>
+<p>Most of the interface can be developed on a PC with the simulator
+(<a href="/docs/simulator/">sdk/simulator.md</a>), which runs the same code with the hardware
+replaced. The kernel also boots in QEMU far enough to test the file system,
+crashes and the way into sleep. What is left needs the reader, and the log on
+the card: <a href="/docs/building/">building.md</a> explains where to look.</p><p class="edit"><a href="https://github.com/GlyphexOS/GlyphexOS/edit/main/docs/overview.md">Improve this page on GitHub</a></p></main></div>
+<footer><div class="bar wide">
+<p>GlyphexOS is free software under the GNU GPL v3, made with AI (<a href="/docs/ai/">what that means</a>) and by one person who reads on it every day.
+Not affiliated with Rakuten Kobo, E Ink or NXP. Kobo and Clara are trademarks of Rakuten Kobo Inc.</p>
+<p><a href="https://github.com/GlyphexOS/glyphexos.github.io">Source of this site</a> · no cookies, no tracking, no fonts from elsewhere</p>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Making an app · GlyphexOS</title>
+<meta name="description" content="From nothing to an app in the store. You need a PC with Linux (or WSL), Python 3, a C compiler and Git. You do not need a Kobo to begin: the simulator runs the same code as the reader.">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="canonical" href="https://glyphexos.github.io/docs/making-an-app/">
+<meta property="og:title" content="Making an app · GlyphexOS">
+<meta property="og:image" content="https://glyphexos.github.io/img/og.png">
+</head>
+<body>
+<header class="top"><div class="bar wide">
+<a class="brand" href="/"><img src="/img/mark.svg" alt="" width="28" height="28"><span>GlyphexOS</span></a>
+<nav><a href="/docs/install/">Install</a><a href="/docs/" aria-current=page>Guides</a><a href="/apps/">Apps</a><a href="/changelog/">Changelog</a><a href="/docs/making-an-app/" aria-current=page>Develop</a><a href="https://github.com/GlyphexOS">GitHub</a></nav>
+</div></header>
+<div class="docs"><nav class="side" aria-label="Guides"><h2>Using it</h2><ul><li><a href="/docs/install/">Install</a></li><li><a href="/docs/first-steps/">First steps</a></li><li><a href="/docs/books/">Books and the library</a></li><li><a href="/docs/files/">Getting files on and off</a></li><li><a href="/docs/apps/">Apps and the App Store</a></li><li><a href="/docs/updates/">Updates</a></li><li><a href="/docs/people/">People, locks, encryption</a></li><li><a href="/docs/vpn/">VPN</a></li><li><a href="/docs/desktop/">GlyphexOS Desktop</a></li><li><a href="/docs/trouble/">When something goes wrong</a></li><li><a href="/docs/going-back/">Going back</a></li><li><a href="/docs/known-issues/">Known issues</a></li></ul><h2>Writing apps</h2><ul><li><a href="/docs/making-an-app/" aria-current=page>Making an app</a></li><li><a href="/docs/sdk/">The SDK at a glance</a></li><li><a href="/docs/tutorial/">Tutorial</a></li><li><a href="/docs/simulator/">The simulator</a></li><li><a href="/docs/packages/">Packages</a></li><li><a href="/docs/ui-toolkit/">The UI toolkit</a></li><li><a href="/docs/lua-api/">Lua API</a></li><li><a href="/docs/translations/">Translations</a></li><li><a href="/docs/notifications/">Notifications</a></li><li><a href="/docs/files-api/">Files</a></li><li><a href="/docs/filesystem/">File system layout</a></li><li><a href="/docs/settings/">Settings</a></li><li><a href="/docs/native/">Native code</a></li><li><a href="/docs/annotations/">Highlights and notes</a></li><li><a href="/docs/grayscale/">Gray pictures</a></li><li><a href="/docs/reading-managers/">Reading managers</a></li><li><a href="/docs/home-managers/">Home managers</a></li><li><a href="/docs/lectern/">Lectern</a></li><li><a href="/docs/atrium/">Atrium</a></li><li><a href="/docs/app-repositories/">App repositories</a></li><li><a href="/docs/your-own-repository/">Your own repository</a></li><li><a href="/docs/browser/">The Browser</a></li><li><a href="/docs/web-engine/">The web engine</a></li><li><a href="/docs/manga-sources/">Manga sources</a></li></ul><h2>Inside the system</h2><ul><li><a href="/docs/overview/">Overview</a></li><li><a href="/docs/architecture/">Architecture</a></li><li><a href="/docs/building/">Building</a></li><li><a href="/docs/system-updates/">How updates work</a></li><li><a href="/docs/display-refresh/">Display refresh</a></li><li><a href="/docs/waveform/">Waveforms</a></li><li><a href="/docs/power/">Power</a></li><li><a href="/docs/wifi/">Wi-Fi, FTP, USB</a></li><li><a href="/docs/storage/">Storage</a></li><li><a href="/docs/encryption/">Encrypted homes</a></li><li><a href="/docs/users/">Users and the lock</a></li><li><a href="/docs/clipboard/">Clipboard</a></li><li><a href="/docs/dictionaries/">Dictionaries</a></li><li><a href="/docs/hardware/">Hardware</a></li></ul><h2>The project</h2><ul><li><a href="/docs/contributing/">Contributing</a></li><li><a href="/docs/contributing-apps/">Contributing apps</a></li><li><a href="/docs/policies/">App policies</a></li><li><a href="/docs/ai/">AI</a></li><li><a href="/docs/security/">Security</a></li><li><a href="/docs/conduct/">Code of conduct</a></li><li><a href="/docs/logo/">The logo</a></li></ul></nav><main class="prose"><p class="crumb"><a href="/docs/">Guides</a> › Writing apps</p><h1 id="making-an-app">Making an app</h1>
+<p>From nothing to an app in the store. You need a PC with Linux (or WSL), Python 3,
+a C compiler and Git. You do not need a Kobo to begin: the simulator runs the same
+code as the reader.</p>
+<h2 id="1-get-the-two-repositories">1. Get the two repositories</h2>
+<p>They have to sit next to each other.</p>
+<pre><code class="language-bash">git clone https://github.com/GlyphexOS/GlyphexOS
+git clone https://github.com/GlyphexOS/apps GlyphexOS-apps
+</code></pre>
+<p>If you want to open a pull request later, fork <code>GlyphexOS/apps</code> first and clone your fork.</p>
+<h2 id="2-build-the-simulator-once">2. Build the simulator, once</h2>
+<pre><code class="language-bash">cd GlyphexOS
+make sim
+python3 tools/sim/mksysroot.py build/sim/sysroot
+</code></pre>
+<p>The <a href="/docs/simulator/">simulator guide</a> lists the packages it needs.</p>
+<h2 id="3-make-the-app">3. Make the app</h2>
+<pre><code class="language-bash">cd ../GlyphexOS-apps
+python3 tools/new_app.py &quot;Tide Table&quot; --id org.example.tides --author &quot;Your Name&quot;
+</code></pre>
+<p>This writes <code>src/tides</code> with a small app that already works. The id never changes
+later: use a domain you own, or <code>io.github.&lt;your name&gt;.&lt;app&gt;</code>.</p>
+<h2 id="4-look-at-it">4. Look at it</h2>
+<p>Write down what to do in a text file, one command per line, and run it:</p>
+<pre><code class="language-bash">cat &gt; /tmp/try.txt &lt;&lt;'END'
+wait 500
+shot first
+tap 536 740
+wait 200
+shot tapped
+END
+python3 ../GlyphexOS/tools/gxpack.py src/tides build/tides.gxa
+mkdir -p /tmp/shots
+../GlyphexOS/build/sim/gxsim &quot;$PWD/../GlyphexOS/build/sim/sysroot&quot; &quot;$PWD/build/tides.gxa&quot; /tmp/try.txt /tmp/shots
+</code></pre>
+<p><code>/tmp/shots/first.pgm</code> and <code>tapped.pgm</code> are the screens. Coordinates are pixels of
+the whole screen, 1072 x 1448, the top bar included. Mistakes in your Lua code are
+printed with the line they are in.</p>
+<h2 id="5-try-it-on-the-reader">5. Try it on the reader</h2>
+<p>Copy <code>tides.gxa</code> into the <code>Apps</code> folder of your home folder, over USB or FTP. Open
+<em>Apps</em> on the home screen and it is there. What it logs is in <code>/var/log/latest.log</code>.</p>
+<h2 id="6-make-it-good">6. Make it good</h2>
+<ul>
+<li><strong>Think in E Ink.</strong> Every redraw is visible. Redraw the part that changed
+  (<code>view:redraw("text")</code>), not the screen. Use <code>"fast"</code> only for pure black and white.
+  Nothing may move by itself.</li>
+<li><strong>Draw below the top bar.</strong> It has Back, the clock, light and battery. Your first
+  screen has <code>back = false</code>; only screens you opened inside the app get an arrow.</li>
+<li><strong>Wrap every text in <code>tr("…")</code>.</strong> Whole sentences, no glued pieces
+  (<a href="/docs/translations/">translations</a>). You do not have to
+  translate it yourself: we do that for apps in this repository.</li>
+<li><strong>Save when told.</strong> <code>on_pause</code> and <code>on_quit</code> give you about two seconds.</li>
+<li><strong>Offline is normal.</strong> Say what is missing instead of showing an empty screen.</li>
+</ul>
+<p>The <a href="/docs/ui-toolkit/">toolkit</a> and the
+<a href="/docs/lua-api/">Lua API</a> have everything there is.
+Reading <code>src/sudoku</code> (a game), <code>src/feeds</code> (network and lists) or <code>src/notes</code>
+(files) is the quickest way to see how things are done.</p>
+<h2 id="7-publish-it">7. Publish it</h2>
+<p>You have two ways, and both are fine:</p>
+<ul>
+<li><strong>In this repository</strong>, so that everybody finds it in the App Store:
+  <a href="/docs/contributing-apps/">CONTRIBUTING.md</a>.</li>
+<li><strong>In a repository of your own</strong>, without asking anyone:
+  <a href="/docs/your-own-repository/">your-own-repository.md</a>.</li>
+</ul><p class="edit"><a href="https://github.com/GlyphexOS/apps/edit/main/docs/making-an-app.md">Improve this page on GitHub</a></p></main></div>
+<footer><div class="bar wide">
+<p>GlyphexOS is free software under the GNU GPL v3, made with AI (<a href="/docs/ai/">what that means</a>) and by one person who reads on it every day.
+Not affiliated with Rakuten Kobo, E Ink or NXP. Kobo and Clara are trademarks of Rakuten Kobo Inc.</p>
+<p><a href="https://github.com/GlyphexOS/glyphexos.github.io">Source of this site</a> · no cookies, no tracking, no fonts from elsewhere</p>
+</div></footer>
+</body>
+</html>

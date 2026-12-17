@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power and Battery Monitoring · GlyphexOS</title>
+<meta name="description" content="kernel/core/powermon.c measures battery use continuously and records it. Bring-up happens without a serial console, so everything lands on the SD card.">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="canonical" href="https://glyphexos.github.io/docs/power/">
+<meta property="og:title" content="Power and Battery Monitoring · GlyphexOS">
+<meta property="og:image" content="https://glyphexos.github.io/img/og.png">
+</head>
+<body>
+<header class="top"><div class="bar wide">
+<a class="brand" href="/"><img src="/img/mark.svg" alt="" width="28" height="28"><span>GlyphexOS</span></a>
+<nav><a href="/docs/install/">Install</a><a href="/docs/" aria-current=page>Guides</a><a href="/apps/">Apps</a><a href="/changelog/">Changelog</a><a href="/docs/making-an-app/">Develop</a><a href="https://github.com/GlyphexOS">GitHub</a></nav>
+</div></header>
+<div class="docs"><nav class="side" aria-label="Guides"><h2>Using it</h2><ul><li><a href="/docs/install/">Install</a></li><li><a href="/docs/first-steps/">First steps</a></li><li><a href="/docs/books/">Books and the library</a></li><li><a href="/docs/files/">Getting files on and off</a></li><li><a href="/docs/apps/">Apps and the App Store</a></li><li><a href="/docs/updates/">Updates</a></li><li><a href="/docs/people/">People, locks, encryption</a></li><li><a href="/docs/vpn/">VPN</a></li><li><a href="/docs/desktop/">GlyphexOS Desktop</a></li><li><a href="/docs/trouble/">When something goes wrong</a></li><li><a href="/docs/going-back/">Going back</a></li><li><a href="/docs/known-issues/">Known issues</a></li></ul><h2>Writing apps</h2><ul><li><a href="/docs/making-an-app/">Making an app</a></li><li><a href="/docs/sdk/">The SDK at a glance</a></li><li><a href="/docs/tutorial/">Tutorial</a></li><li><a href="/docs/simulator/">The simulator</a></li><li><a href="/docs/packages/">Packages</a></li><li><a href="/docs/ui-toolkit/">The UI toolkit</a></li><li><a href="/docs/lua-api/">Lua API</a></li><li><a href="/docs/translations/">Translations</a></li><li><a href="/docs/notifications/">Notifications</a></li><li><a href="/docs/files-api/">Files</a></li><li><a href="/docs/filesystem/">File system layout</a></li><li><a href="/docs/settings/">Settings</a></li><li><a href="/docs/native/">Native code</a></li><li><a href="/docs/annotations/">Highlights and notes</a></li><li><a href="/docs/grayscale/">Gray pictures</a></li><li><a href="/docs/reading-managers/">Reading managers</a></li><li><a href="/docs/home-managers/">Home managers</a></li><li><a href="/docs/lectern/">Lectern</a></li><li><a href="/docs/atrium/">Atrium</a></li><li><a href="/docs/app-repositories/">App repositories</a></li><li><a href="/docs/your-own-repository/">Your own repository</a></li><li><a href="/docs/browser/">The Browser</a></li><li><a href="/docs/web-engine/">The web engine</a></li><li><a href="/docs/manga-sources/">Manga sources</a></li></ul><h2>Inside the system</h2><ul><li><a href="/docs/overview/">Overview</a></li><li><a href="/docs/architecture/">Architecture</a></li><li><a href="/docs/building/">Building</a></li><li><a href="/docs/system-updates/">How updates work</a></li><li><a href="/docs/display-refresh/">Display refresh</a></li><li><a href="/docs/waveform/">Waveforms</a></li><li><a href="/docs/power/" aria-current=page>Power</a></li><li><a href="/docs/wifi/">Wi-Fi, FTP, USB</a></li><li><a href="/docs/storage/">Storage</a></li><li><a href="/docs/encryption/">Encrypted homes</a></li><li><a href="/docs/users/">Users and the lock</a></li><li><a href="/docs/clipboard/">Clipboard</a></li><li><a href="/docs/dictionaries/">Dictionaries</a></li><li><a href="/docs/hardware/">Hardware</a></li></ul><h2>The project</h2><ul><li><a href="/docs/contributing/">Contributing</a></li><li><a href="/docs/contributing-apps/">Contributing apps</a></li><li><a href="/docs/policies/">App policies</a></li><li><a href="/docs/ai/">AI</a></li><li><a href="/docs/security/">Security</a></li><li><a href="/docs/conduct/">Code of conduct</a></li><li><a href="/docs/logo/">The logo</a></li></ul></nav><main class="prose"><p class="crumb"><a href="/docs/">Guides</a> › Inside the system</p><h1 id="power-and-battery-monitoring">Power and Battery Monitoring</h1>
+<p><code>kernel/core/powermon.c</code> measures battery use continuously and records it.
+Bring-up happens without a serial console, so everything lands on the SD card.</p>
+<h2 id="where-to-look">Where to look</h2>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Boot screen, top right</td>
+<td>battery %, icon, and "charging" / "charged" / "USB power" / "~N h left"</td>
+</tr>
+<tr>
+<td>Power-off screen</td>
+<td>battery % at shutdown</td>
+</tr>
+<tr>
+<td><code>/var/log/latest.log</code></td>
+<td><code>power report (...)</code> blocks after boot, every 10 min and at shutdown; one <code>sample:</code> line per minute; <code>charger:</code> lines whenever USB is plugged in or out or the charge state changes; <code>battery N% -&gt; M%</code> on every percent change</td>
+</tr>
+<tr>
+<td><code>/var/log/power.log</code></td>
+<td>CSV, one row per minute, kept across boots (rotated to <code>power.log.1</code> at 1 MB) — open it in a spreadsheet</td>
+</tr>
+<tr>
+<td><code>/proc/power</code></td>
+<td>the current full report</td>
+</tr>
+<tr>
+<td><code>/proc/battery</code></td>
+<td>raw fuel-gauge values</td>
+</tr>
+<tr>
+<td><code>/proc/display</code></td>
+<td>display activity (updates, rail time)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="a-power-report">A power report</h2>
+<pre><code>power report (periodic), 2026-12-08 10:15:00, uptime 612 s
+battery: 57% (790/1385 mAh), 3899 mV, -74 mA = 288 mW drawn from battery, charger off, ~10 h 40 min left at this rate
+since power-on: -1%, -6 mAh in 10 min; energy out 48.0 mWh, in 0.000 mWh
+activity over the last 60 s:
+  CPU busy 1.2% at 792 MHz; busiest tasks: powermon 0.4% klogd 0.3% touch 0.2%
+  wakeups: 1006 interrupts/s: tick 1000/s GPIO5 (touch/power key) 4/s ...
+  display: 0 updates, high-voltage rails on 0 ms (0.0% of the time)
+  touch: 0 reports; I2C: 3 transfers/s; front light: warm 0 cold 0; Wi-Fi: off; LED heartbeat: on
+estimated breakdown (model, see docs/power.md):
+  platform idle floor (SoC+DRAM+regulators)   280 mW  96%
+  CPU work                                      2 mW   0%
+  ...
+biggest consumer: platform idle floor (SoC+DRAM+regulators) (~280 mW)
+not optimised yet:
+  - no low-power idle: ...
+</code></pre>
+<h2 id="measured-vs-estimated">Measured vs estimated</h2>
+<p><strong>Measured</strong> (exact, from hardware):</p>
+<ul>
+<li>battery voltage, current, remaining/full capacity, percent, temperature
+  and charger state (RC5T619 fuel gauge); power = voltage × current;</li>
+<li>CPU busy time, total and per task (FreeRTOS run-time statistics with the
+  1 MHz GPT);</li>
+<li>interrupts per second per source (wake-ups);</li>
+<li>time the E Ink high-voltage rails were on, number of display updates;</li>
+<li>touch reports, I2C transfers, front-light level, Wi-Fi power pin, LED state.</li>
+</ul>
+<p><strong>Estimated</strong> (a model, labelled as such everywhere): how the measured
+battery power splits between subsystems. Constants, from datasheet and
+typical values:</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Assumption</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPU work</td>
+<td>200 mW × busy fraction at 792 MHz (scaled with frequency)</td>
+</tr>
+<tr>
+<td>Display</td>
+<td>120 mW while the TPS65185 rails are on</td>
+</tr>
+<tr>
+<td>Front light</td>
+<td>0.5 mW per brightness step per LED bank</td>
+</tr>
+<tr>
+<td>Wi-Fi</td>
+<td>60 mW when the module's power pin is on</td>
+</tr>
+<tr>
+<td>Touch controller</td>
+<td>4 mW (continuous scanning)</td>
+</tr>
+<tr>
+<td>LED heartbeat</td>
+<td>10 mW × duty cycle</td>
+</tr>
+<tr>
+<td><strong>Platform idle floor</strong></td>
+<td>whatever is left: SoC idle (clocks, PLLs), DRAM, regulators, PMIC</td>
+</tr>
+</tbody>
+</table>
+<p>The model only splits the measured total. It does not replace it. When the
+battery is charging the current includes the charge current, so no breakdown
+is computed.</p>
+<h2 id="not-optimised-yet-list">"Not optimised yet" list</h2>
+<p>Each report checks the hardware state and lists what still wastes power,
+biggest first. On 0.1.x this is:</p>
+<ol>
+<li><strong>No low-power idle.</strong> The CPU only executes WFI. The i.MX6 WAIT/STOP modes
+   (clock gating, DRAM self-refresh, PLLs off) are never used. This is most of
+   the ~290 mW idle draw; stock Kobo standby is a few mW.</li>
+<li><strong>1000 Hz scheduler tick.</strong> It wakes the CPU 1000 times a second (no
+   tickless idle).</li>
+<li><strong>All peripheral clock gates on.</strong> U-Boot leaves CCGR0–6 at <code>0xffffffff</code>.</li>
+<li><strong>No DVFS.</strong> The ARM core stays at 792 MHz even when ~99 % idle.</li>
+<li><strong>L2 cache off.</strong></li>
+<li><strong>All PMIC regulators on</strong>, including rails of idle devices.</li>
+<li><strong>E Ink PMIC in standby</strong> between updates instead of sleep.</li>
+<li><strong>Touch controller scans continuously.</strong></li>
+<li><strong>LED heartbeat</strong> (bring-up indicator; <code>led.heartbeat = 0</code> disables it).</li>
+</ol>
+<p>Already done in 0.1.1: display rails off 1 s after the last update, unchanged
+areas never refreshed, log flushes every 2 s after boot instead of every 250 ms
+(warnings and errors still flushed immediately), front light and Wi-Fi off when
+unused.</p>
+<h2 id="csv-columns-varlogpowerlog">CSV columns (<code>/var/log/power.log</code>)</h2>
+<p><code>time, boot, uptime_s, percent, voltage_mv, current_ma, power_mw, remain_mah,
+batt_temp_c, charger, usb, cpu_busy_pct, irq_per_s, epd_updates, epd_rails_ms,
+frontlight_warm, frontlight_cold, wifi, est_floor_mw, minutes_left</code></p>
+<p><code>current_ma</code> and <code>power_mw</code> are negative while discharging.</p>
+<h2 id="deep-sleep-012">Deep sleep (0.12)</h2>
+<p>What the stock firmware does in "suspend", measured by its own kernel as
+0.66 mA on this board (the table in <code>ricoh_suspend_state_sync</code>, PCB 0x4A).
+Sources: the stock kernel, decompressed and disassembled with its symbol
+table; the stock device tree; NXP's <code>pm-imx6.c</code>.</p>
+<p>Four depths (<code>kernel/arch/suspend.c</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Depth</th>
+<th>What stops</th>
+<th>Battery current</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OFF</td>
+<td>as DEEP, and the ARM core loses its power; it comes back through the boot ROM</td>
+<td>stock: 0.66 mA; GlyphexOS: <strong>not measured yet</strong></td>
+</tr>
+<tr>
+<td>DEEP</td>
+<td>24 MHz oscillator and analog regulators off, PMIC at its sleep voltages, DDR in requested self-refresh with its pins off</td>
+<td>not measured yet</td>
+</tr>
+<tr>
+<td>STOP</td>
+<td>clocks and PLLs; oscillator, regulators and voltages stay (all that 0.4–0.11 did)</td>
+<td>15–20 mA (measured)</td>
+</tr>
+<tr>
+<td>WAIT</td>
+<td>only the ARM clock</td>
+<td>about 60 mA (measured)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The order of things going down (DEEP/OFF):</strong> PMIC sleep voltages written and
+read back (<code>rc5t619_sleep_voltages</code>: SoC 0.9 V, or 0.975 V if the SoC's own
+LDOs are in use; ARM 1.15 V; DDR 1.15 V; 1.8 V rail 1.7 V; every rail stays
+on) → CLPCR: STOP, SBYOS, VSTBY, well bias → analog: 2.5 V pull-down,
+FET_ODRIVE, SNVS disconnected → CPU state saved, caches written back, MMU off
+→ jump to OCRAM (0x905200, <code>suspend_low.S</code>) → checksum of the memory → MMDC
+self-refresh (MAPSR bit 21, acknowledged in bit 25) → DDR pads off, CKE and
+RESET held by IOMUXC GPR2 → bypass counter (RBC) so no interrupt comes while
+the regulators fall → WFI. Coming back is the same in reverse; from OFF the
+boot ROM jumps to SRC_GPR1 and the whole CPU and GIC state is restored.</p>
+<p><strong>What keeps a failure harmless:</strong></p>
+<ul>
+<li>The watchdog runs all the time; an alarm services it every 30 s (a few ms
+  awake). A reader that cannot wake restarts after at most 70 s.</li>
+<li>After waking, before anything runs from the DDR, the checksum (all of the
+  kernel's code the first times, samples after that, and one word in every
+  64 KB of the memory) must match. If not, the watchdog resets at once:
+  nothing is written to the card from damaged memory.</li>
+<li><strong>The ladder</strong> (<code>userspace/init.c</code>): <code>/var/lib/glyphex/sleep-level</code> holds
+  the version, the depth and whether it has worked. A new version starts with
+  OFF and tries it for 4 s at the first start ("Checking deep sleep after the
+  update"), with a 20 s watchdog. A depth that fails is replaced by the next
+  safer one (OFF, DEEP, STOP, WAIT) until the next update.</li>
+<li><code>pm_check_last_sleep</code> decides what a failure is, from the watchdog's WRSR,
+  the breadcrumb in SNVS_LPGPR and the PMIC's power-off history. An empty
+  battery is not a failure. Until 0.11 it was, and the reader then used WAIT
+  for good: 79 % to 0 % in 18 hours (logs of 2026-12-15/16).</li>
+</ul>
+<p><strong>Once an hour</strong> the reader comes up for some milliseconds, without screen,
+touch or Wi-Fi, reads the battery and logs <code>asleep for N min: battery P% (X
+mAh, V mV), Y mAh used so far, &lt;depth&gt;</code>. At 2 % or 3.5 V it draws "Battery
+empty" and switches off properly. With a charger connected it goes on in
+light sleep (charging limit, USB).</p>
+<p><strong>What else must be off.</strong> <code>wifi_suspend</code> looks at the module's power, not at
+the Wi-Fi switch: a background update check interrupted by the cover used to
+leave the radio powered for the whole sleep (about 30 mA instead of 18; log of
+2026-12-14). The SDIO pins are released while the module has no power, and the
+USB PHY is powered down before its clock is gated.</p>
+<p><strong>Reading the logs:</strong> <code>deep sleep: trying OFF</code>, <code>deep sleep: OFF works on this
+reader</code>, <code>sleep voltages, as found: ...</code> (the PMIC's defaults), <code>N of M wakes
+came through the boot ROM</code>, the hourly lines, and <code>asleep ... average X mA</code>.
+After a failure: <code>last step reached: ...</code> names the step.</p>
+<p><strong>The lock screen sleeps too</strong> (0.12): closing the cover, the power button, 45 s
+without a touch (15 s under a closed cover). That includes the first one after
+a start and the one after "Lock now".</p>
+<h2 id="deep-sleep-earlier-versions">Deep sleep, earlier versions</h2>
+<p>Sleeping (power button, sleep cover or the auto-sleep timer) first draws the
+sleep screen, then after 3 s switches off the front light, the touch
+controller (HID SET_POWER sleep), Wi-Fi, the LED and the E Ink PMIC, and puts
+the SoC into STOP mode (<code>kernel/arch/suspend.c</code>): the ARM clock stops, DDR
+self-refreshes, only the 32 kHz domain, GPIO wake logic and GPC run. The CCM
+settings copy Linux's i.MX6SL standby (STOP_POWER_ON + the 6SL bypass bits +
+the ERR007265 workaround). Wake sources: power button (GPIO5_IO08 and the
+PMIC's power-key latch on GPIO5_IO11), cover, and an SNVS RTC alarm for the
+automatic power off (<code>power.off_after</code>).</p>
+<p>The stock firmware's suspend-to-RAM also power-gates the ARM core (DSM); that
+needs a resume path through the boot ROM and is a later step. STOP mode
+already removes the ~290 mW idle floor; the expected draw is a few mW
+(weeks of standby). A marker file (<code>/var/lib/glyphex/sleeping</code>) reports a
+sleep that never woke up at the next boot; <code>power.deep_sleep = 0</code> falls back to
+light sleep.</p>
+<p><strong>Waking (0.8.1).</strong> Measured on the device (logs 2026-12-11): STOP works for
+hours (a 4 h 25 min sleep, 397 watchdog guard alarms, ~15 mA average - far
+from the few mW expected: the next power target). But a wake that the code
+could not attribute (no GPIO status bit, button already up: "other") sent
+the reader straight back to sleep, so a press after a long sleep looked like
+nothing happened; people then hold the button and the PMIC cuts the power
+after 10 s (power-off history bit 0), and plugging the charger in powers it
+on again (power-on history bit 2). Since 0.8.1: every wake that is not the
+sleep's own alarm wakes the reader; the power key wakes on both edges; the
+reader does not go to sleep while the key is down; the watchdog guard is
+15 s / 40 s (was 40 s / 90 s); the wake line logs GPIO5_ISR, the key level
+and SNVS_LPSR.</p>
+<p><strong>The real cause (0.8.2).</strong> <code>gpio_irq_request()</code> only programs the edge;
+the mask bit (GPIO5_IMR) is set by <code>gpio_irq_enable()</code>, which the sleep code
+never called for the key and the Hall sensor. So the GPIO5 interrupt could
+not wake the SoC at all: every wake came from the watchdog guard alarm, which
+then found the latched edge or the still-held key. The logs show it exactly:
+"woke up after 360 s" = 24 guard periods of 15 s (0.8.1), 15920 s = 398 x 40 s
+(0.7.0). A press whose edge did not latch while the clocks were stopped was
+lost. Since 0.8.2 the key and the cover are unmasked for the sleep (and
+masked again afterwards; the buttons task polls them while awake), and the
+power key also reaches the SoC through the RC5T619, like the stock kernel's
+<code>ricoh619-pwrkey</code> ("PMU: PWR_KEY Wakeup"): PWRIREN bit 0 + INTEN bit 0 let a
+press latch in PWRIRQ and pull GPIO5_IO11 (the PMIC interrupt, stock DT
+<code>gpios = &lt;&amp;gpio5 11&gt;</code>) low until the flag is cleared over I2C. That line is a
+level wake source and is also checked at every guard alarm, so no press can
+be lost. The wake line says <code>PMIC key pressed / line low / no / not armed</code>;
+"only noticed at a guard alarm" would mean the interrupt path still fails.</p>
+<h2 id="battery-learning-040">Battery learning (0.4.0)</h2>
+<p><code>kernel/core/powermon.c</code> learns what the battery really does:</p>
+<ul>
+<li><code>/var/lib/glyphex/battery.dat</code> (96 bytes, rewritten at most every 15
+  minutes and at sleep/shutdown): decayed totals of mAh and hours while awake
+  and asleep, capacity estimates, lifetime discharge, charge current.</li>
+<li><code>/var/log/battery.log</code> (one line per awake or asleep period, rotated at
+  256 KB): <code>start,kind,seconds,%start,%end,avg mA,% per hour</code>.</li>
+<li><code>/var/log/power.log</code> now gets one row per minute only during the first 30
+  minutes of a boot, then one every 10 minutes.</li>
+</ul>
+<p>Time left uses the learned average drain once 3 hours awake have been seen
+(before that: the smoothed current, marked "learning"). Capacity comes from
+counting the charge (mAh) used over discharges of at least 15 % without
+charging, divided by the fuel gauge's drop; health = capacity / 1500 mAh
+(the Clara HD battery), shown only after 150 % of drops (several
+discharges) were measured — until then the battery panel says
+"Calculating… (n%)". Equivalent charge cycles = mAh out / capacity.</p>
+<h2 id="sleep-power-off-and-the-power-button-060">Sleep, power-off and the power button (0.6.0)</h2>
+<ul>
+<li>(Until 0.11; see "Deep sleep (0.12)".) <strong>Sleep depth</strong> (Settings &gt; Power &gt; Deep sleep mode): <em>stop</em> (the default:
+  clocks stopped, lowest draw) or <em>wait</em> (the core waits, clocks run: more
+  draw, for boards where STOP does not wake). If a STOP sleep ever fails to
+  wake (the next boot sees it), GlyphexOS switches to <em>wait</em> by itself and
+  logs it.</li>
+<li><strong>Breadcrumbs</strong>: every step of going to sleep and waking is written to the
+  SNVS general-purpose register, which survives a reset; the next boot logs
+  where a failed sleep stopped. The register values before STOP are dumped
+  once per boot (<code>before STOP</code>).</li>
+<li><strong>Watchdog guard</strong>: while asleep, WDOG1 is armed (90 s) and the SNVS alarm
+  wakes the CPU every 40 s to service it, so a hang in sleep resets the
+  device instead of leaving it dead.</li>
+<li><strong>Power button while asleep</strong>: a short press wakes. Holding it while
+  asleep also wakes (it never powers off from sleep - too easy by accident);
+  the restart hold (7 s) and the PMIC's emergency power-off (10 s) are
+  unchanged.</li>
+<li><strong>Power-off</strong>: interrupts are cleared and the RC5T619 is told to switch off
+  three times; every attempt is logged. If it is still on, the power button
+  restarts it.</li>
+<li><strong>The reading journal</strong>: going to sleep ends the current reading session
+  (<code>reading_pause</code>), waking starts a new one, so the time asleep never counts
+  as reading (see docs/sdk/reading-managers.md).</li>
+</ul><p class="edit"><a href="https://github.com/GlyphexOS/GlyphexOS/edit/main/docs/power.md">Improve this page on GitHub</a></p></main></div>
+<footer><div class="bar wide">
+<p>GlyphexOS is free software under the GNU GPL v3, made with AI (<a href="/docs/ai/">what that means</a>) and by one person who reads on it every day.
+Not affiliated with Rakuten Kobo, E Ink or NXP. Kobo and Clara are trademarks of Rakuten Kobo Inc.</p>
+<p><a href="https://github.com/GlyphexOS/glyphexos.github.io">Source of this site</a> · no cookies, no tracking, no fonts from elsewhere</p>
+</div></footer>
+</body>
+</html>

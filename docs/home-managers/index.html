@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writing a home manager · GlyphexOS</title>
+<meta name="description" content="A home manager is the package that is the user interface after boot. Android calls it a launcher. It decides what the user sees: library, apps, settings, status bar. GlyphexOS ships Atrium, but a home manager is just a package with type = home, and the user picks one in the boot menu.">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="canonical" href="https://glyphexos.github.io/docs/home-managers/">
+<meta property="og:title" content="Writing a home manager · GlyphexOS">
+<meta property="og:image" content="https://glyphexos.github.io/img/og.png">
+</head>
+<body>
+<header class="top"><div class="bar wide">
+<a class="brand" href="/"><img src="/img/mark.svg" alt="" width="28" height="28"><span>GlyphexOS</span></a>
+<nav><a href="/docs/install/">Install</a><a href="/docs/" aria-current=page>Guides</a><a href="/apps/">Apps</a><a href="/changelog/">Changelog</a><a href="/docs/making-an-app/">Develop</a><a href="https://github.com/GlyphexOS">GitHub</a></nav>
+</div></header>
+<div class="docs"><nav class="side" aria-label="Guides"><h2>Using it</h2><ul><li><a href="/docs/install/">Install</a></li><li><a href="/docs/first-steps/">First steps</a></li><li><a href="/docs/books/">Books and the library</a></li><li><a href="/docs/files/">Getting files on and off</a></li><li><a href="/docs/apps/">Apps and the App Store</a></li><li><a href="/docs/updates/">Updates</a></li><li><a href="/docs/people/">People, locks, encryption</a></li><li><a href="/docs/vpn/">VPN</a></li><li><a href="/docs/desktop/">GlyphexOS Desktop</a></li><li><a href="/docs/trouble/">When something goes wrong</a></li><li><a href="/docs/going-back/">Going back</a></li><li><a href="/docs/known-issues/">Known issues</a></li></ul><h2>Writing apps</h2><ul><li><a href="/docs/making-an-app/">Making an app</a></li><li><a href="/docs/sdk/">The SDK at a glance</a></li><li><a href="/docs/tutorial/">Tutorial</a></li><li><a href="/docs/simulator/">The simulator</a></li><li><a href="/docs/packages/">Packages</a></li><li><a href="/docs/ui-toolkit/">The UI toolkit</a></li><li><a href="/docs/lua-api/">Lua API</a></li><li><a href="/docs/translations/">Translations</a></li><li><a href="/docs/notifications/">Notifications</a></li><li><a href="/docs/files-api/">Files</a></li><li><a href="/docs/filesystem/">File system layout</a></li><li><a href="/docs/settings/">Settings</a></li><li><a href="/docs/native/">Native code</a></li><li><a href="/docs/annotations/">Highlights and notes</a></li><li><a href="/docs/grayscale/">Gray pictures</a></li><li><a href="/docs/reading-managers/">Reading managers</a></li><li><a href="/docs/home-managers/" aria-current=page>Home managers</a></li><li><a href="/docs/lectern/">Lectern</a></li><li><a href="/docs/atrium/">Atrium</a></li><li><a href="/docs/app-repositories/">App repositories</a></li><li><a href="/docs/your-own-repository/">Your own repository</a></li><li><a href="/docs/browser/">The Browser</a></li><li><a href="/docs/web-engine/">The web engine</a></li><li><a href="/docs/manga-sources/">Manga sources</a></li></ul><h2>Inside the system</h2><ul><li><a href="/docs/overview/">Overview</a></li><li><a href="/docs/architecture/">Architecture</a></li><li><a href="/docs/building/">Building</a></li><li><a href="/docs/system-updates/">How updates work</a></li><li><a href="/docs/display-refresh/">Display refresh</a></li><li><a href="/docs/waveform/">Waveforms</a></li><li><a href="/docs/power/">Power</a></li><li><a href="/docs/wifi/">Wi-Fi, FTP, USB</a></li><li><a href="/docs/storage/">Storage</a></li><li><a href="/docs/encryption/">Encrypted homes</a></li><li><a href="/docs/users/">Users and the lock</a></li><li><a href="/docs/clipboard/">Clipboard</a></li><li><a href="/docs/dictionaries/">Dictionaries</a></li><li><a href="/docs/hardware/">Hardware</a></li></ul><h2>The project</h2><ul><li><a href="/docs/contributing/">Contributing</a></li><li><a href="/docs/contributing-apps/">Contributing apps</a></li><li><a href="/docs/policies/">App policies</a></li><li><a href="/docs/ai/">AI</a></li><li><a href="/docs/security/">Security</a></li><li><a href="/docs/conduct/">Code of conduct</a></li><li><a href="/docs/logo/">The logo</a></li></ul></nav><main class="prose"><p class="crumb"><a href="/docs/">Guides</a> › Writing apps</p><h1 id="writing-a-home-manager">Writing a home manager</h1>
+<p>A <strong>home manager</strong> is the package that is the user interface after boot.
+Android calls it a launcher. It decides what the user sees: library, apps,
+settings, status bar. GlyphexOS ships <strong>Atrium</strong>, but a home manager is just
+a package with <code>type = home</code>, and the user picks one in the boot menu.</p>
+<h2 id="what-the-system-expects">What the system expects</h2>
+<ol>
+<li><strong><code>type = home</code></strong> in <code>manifest.ini</code>, installed in <code>/home/reader/Homes</code>.</li>
+<li><strong>Run an event loop</strong> (<code>gx.event.wait()</code> or <code>ui.run</code>) and return to it
+   often. A process busy for 20 s is stopped as "not responding".</li>
+<li><strong>Redraw everything on <code>resume</code>.</strong> You get it after an app closes, after
+   sleep, and after the touch calibration. The screen may show anything at
+   that point.</li>
+<li><strong>Exit on <code>quit</code>.</strong> The system asks before power-off, restart and the
+   boot menu.</li>
+<li><strong>Let the user reach the boot menu</strong>, for example with a settings entry:
+   the <code>system.boot_menu</code> action appears automatically if you render the
+   settings registry, or call <code>gx.system.boot_menu()</code>.</li>
+</ol>
+<p>That is all. If your home manager stops with an error (or exits), the
+system shows the boot menu with the error message, and the user can choose
+another one. A broken home manager can never lock the user out.</p>
+<h2 id="what-you-get-for-free">What you get for free</h2>
+<p>The system handles these, so every home manager behaves the same:</p>
+<ul>
+<li>the power button (sleep/wake, hold to power off), the sleep cover,
+  auto-sleep and auto-off, and the sleep screen;</li>
+<li>gestures (<code>tap</code>, <code>long_press</code>, <code>swipe</code>) from raw touches;</li>
+<li>safe screen refreshes and ghost cleaning;</li>
+<li>crash and hang handling for apps you launch;</li>
+<li>battery monitoring (<code>battery</code> events), and settings changes (<code>setting</code>
+  events) from anywhere.</li>
+</ul>
+<h2 id="the-building-blocks">The building blocks</h2>
+<table>
+<thead>
+<tr>
+<th>You want</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the user's books</td>
+<td><code>gx.books.list()</code>, <code>gx.books.series()</code>, covers: <code>gx.image.cover(path, w, h)</code></td>
+</tr>
+<tr>
+<td>open a book</td>
+<td><code>gx.books.open(path)</code> (the system picks the reading manager; you get <code>pause</code>, then <code>resume</code> when the user closes the book: re-read the list for the new progress). "Open with…": <code>gx.books.readers(path)</code></td>
+</tr>
+<tr>
+<td>installed apps and their icons</td>
+<td><code>gx.packages.list("app")</code>, <code>gx.image.icon(id, size)</code></td>
+</tr>
+<tr>
+<td>start an app</td>
+<td><code>gx.packages.launch(id)</code> (you get <code>pause</code>, then <code>resume</code> with <code>result</code>/<code>failed</code>)</td>
+</tr>
+<tr>
+<td>all system settings</td>
+<td><code>gx.settings.categories()</code>, <code>gx.settings.list(cat)</code>, <code>get</code>, <code>set</code>, <code>action</code> (see settings.md: render them generically and you show every setting, including future ones)</td>
+</tr>
+<tr>
+<td>battery in a status bar</td>
+<td><code>gx.power.battery()</code> + the <code>battery</code> event; <code>ui.draw_battery()</code></td>
+</tr>
+<tr>
+<td>front light controls</td>
+<td><code>gx.light.get/set/preview</code></td>
+</tr>
+<tr>
+<td>clock</td>
+<td><code>gx.time.clock()</code>, redraw each minute (<code>ui.after</code>)</td>
+</tr>
+<tr>
+<td>other home managers</td>
+<td><code>gx.packages.list("home")</code>, <code>gx.system.set_home(id)</code></td>
+</tr>
+<tr>
+<td>hardware status</td>
+<td><code>gx.system.hardware()</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="a-minimal-home-manager">A minimal home manager</h2>
+<pre><code class="language-lua">-- manifest.ini: id = com.example.minihome, type = home, name = Mini Home
+local ui = require(&quot;ui&quot;)
+local S = gx.screen
+
+local root = ui.View{ x = 0, y = 0, w = ui.W, h = ui.H, bg = ui.WHITE }
+
+-- one row per installed app
+local list = root:add(ui.Pager{ x = 0, y = 140, w = ui.W, h = ui.H - 140, item_h = 120,
+  items = gx.packages.list(&quot;app&quot;),
+  draw_item = function(_, app, x, y, w, h)
+    S.fill(x, y, w, h, ui.WHITE)
+    S.text(40, y + 40, app.name, ui.font(32, true))
+  end,
+  on_item = function(_, app) gx.packages.launch(app.id) end })
+
+local title = root:add(ui.Label{ x = 40, y = 40, w = 600, h = 60, text = &quot;Mini Home&quot;,
+                                 font = ui.font(48, true) })
+
+local menu = root:add(ui.Button{ x = ui.W - 300, y = 30, w = 260, h = 80, label = &quot;Boot menu&quot; })
+function menu:on_tap() gx.system.boot_menu() end
+
+ui.run{ root = root }
+</code></pre>
+<p>Package it (<code>tools/gxpack.py minihome build/packages/minihome.gxa</code>), copy
+it into <code>/home/reader/Homes</code>, restart, and pick it in the boot menu.</p>
+<h2 id="tips">Tips</h2>
+<ul>
+<li>Use <code>full</code> refreshes for screen changes and <code>text</code> for everything else.
+  Draw the pressed state with <code>fast</code> before slow work.</li>
+<li>Load book covers and app icons progressively (<code>ui.after(30, ...)</code>) so the
+  screen appears at once. Atrium's <code>library.lua</code> shows how.</li>
+<li>Keep state in <code>gx.package.data_dir</code>, for example the last tab or sort
+  order.</li>
+<li>Respect <code>ui.show_battery_percent</code> and <code>time.24h</code> (the settings are global
+  user preferences, not just Atrium's).</li>
+<li>Study Atrium (<a href="/docs/atrium/">atrium.md</a>): about 900 lines of plain Lua using
+  only this API.</li>
+</ul><p class="edit"><a href="https://github.com/GlyphexOS/GlyphexOS/edit/main/docs/sdk/home-managers.md">Improve this page on GitHub</a></p></main></div>
+<footer><div class="bar wide">
+<p>GlyphexOS is free software under the GNU GPL v3, made with AI (<a href="/docs/ai/">what that means</a>) and by one person who reads on it every day.
+Not affiliated with Rakuten Kobo, E Ink or NXP. Kobo and Clara are trademarks of Rakuten Kobo Inc.</p>
+<p><a href="https://github.com/GlyphexOS/glyphexos.github.io">Source of this site</a> · no cookies, no tracking, no fonts from elsewhere</p>
+</div></footer>
+</body>
+</html>

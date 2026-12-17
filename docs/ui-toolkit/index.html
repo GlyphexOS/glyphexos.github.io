@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The ui toolkit · GlyphexOS</title>
+<meta name="description" content="A small retained-mode widget library written in plain Lua on top of the gx API (read the source, it is meant to be copied and adapted). It is designed for E Ink:">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="canonical" href="https://glyphexos.github.io/docs/ui-toolkit/">
+<meta property="og:title" content="The ui toolkit · GlyphexOS">
+<meta property="og:image" content="https://glyphexos.github.io/img/og.png">
+</head>
+<body>
+<header class="top"><div class="bar wide">
+<a class="brand" href="/"><img src="/img/mark.svg" alt="" width="28" height="28"><span>GlyphexOS</span></a>
+<nav><a href="/docs/install/">Install</a><a href="/docs/" aria-current=page>Guides</a><a href="/apps/">Apps</a><a href="/changelog/">Changelog</a><a href="/docs/making-an-app/">Develop</a><a href="https://github.com/GlyphexOS">GitHub</a></nav>
+</div></header>
+<div class="docs"><nav class="side" aria-label="Guides"><h2>Using it</h2><ul><li><a href="/docs/install/">Install</a></li><li><a href="/docs/first-steps/">First steps</a></li><li><a href="/docs/books/">Books and the library</a></li><li><a href="/docs/files/">Getting files on and off</a></li><li><a href="/docs/apps/">Apps and the App Store</a></li><li><a href="/docs/updates/">Updates</a></li><li><a href="/docs/people/">People, locks, encryption</a></li><li><a href="/docs/vpn/">VPN</a></li><li><a href="/docs/desktop/">GlyphexOS Desktop</a></li><li><a href="/docs/trouble/">When something goes wrong</a></li><li><a href="/docs/going-back/">Going back</a></li><li><a href="/docs/known-issues/">Known issues</a></li></ul><h2>Writing apps</h2><ul><li><a href="/docs/making-an-app/">Making an app</a></li><li><a href="/docs/sdk/">The SDK at a glance</a></li><li><a href="/docs/tutorial/">Tutorial</a></li><li><a href="/docs/simulator/">The simulator</a></li><li><a href="/docs/packages/">Packages</a></li><li><a href="/docs/ui-toolkit/" aria-current=page>The UI toolkit</a></li><li><a href="/docs/lua-api/">Lua API</a></li><li><a href="/docs/translations/">Translations</a></li><li><a href="/docs/notifications/">Notifications</a></li><li><a href="/docs/files-api/">Files</a></li><li><a href="/docs/filesystem/">File system layout</a></li><li><a href="/docs/settings/">Settings</a></li><li><a href="/docs/native/">Native code</a></li><li><a href="/docs/annotations/">Highlights and notes</a></li><li><a href="/docs/grayscale/">Gray pictures</a></li><li><a href="/docs/reading-managers/">Reading managers</a></li><li><a href="/docs/home-managers/">Home managers</a></li><li><a href="/docs/lectern/">Lectern</a></li><li><a href="/docs/atrium/">Atrium</a></li><li><a href="/docs/app-repositories/">App repositories</a></li><li><a href="/docs/your-own-repository/">Your own repository</a></li><li><a href="/docs/browser/">The Browser</a></li><li><a href="/docs/web-engine/">The web engine</a></li><li><a href="/docs/manga-sources/">Manga sources</a></li></ul><h2>Inside the system</h2><ul><li><a href="/docs/overview/">Overview</a></li><li><a href="/docs/architecture/">Architecture</a></li><li><a href="/docs/building/">Building</a></li><li><a href="/docs/system-updates/">How updates work</a></li><li><a href="/docs/display-refresh/">Display refresh</a></li><li><a href="/docs/waveform/">Waveforms</a></li><li><a href="/docs/power/">Power</a></li><li><a href="/docs/wifi/">Wi-Fi, FTP, USB</a></li><li><a href="/docs/storage/">Storage</a></li><li><a href="/docs/encryption/">Encrypted homes</a></li><li><a href="/docs/users/">Users and the lock</a></li><li><a href="/docs/clipboard/">Clipboard</a></li><li><a href="/docs/dictionaries/">Dictionaries</a></li><li><a href="/docs/hardware/">Hardware</a></li></ul><h2>The project</h2><ul><li><a href="/docs/contributing/">Contributing</a></li><li><a href="/docs/contributing-apps/">Contributing apps</a></li><li><a href="/docs/policies/">App policies</a></li><li><a href="/docs/ai/">AI</a></li><li><a href="/docs/security/">Security</a></li><li><a href="/docs/conduct/">Code of conduct</a></li><li><a href="/docs/logo/">The logo</a></li></ul></nav><main class="prose"><p class="crumb"><a href="/docs/">Guides</a> › Writing apps</p><h1 id="the-ui-toolkit">The <code>ui</code> toolkit</h1>
+<pre><code class="language-lua">local ui = require(&quot;ui&quot;)      -- /usr/lib/glyphex/lua/ui.lua
+</code></pre>
+<p>A small retained-mode widget library written in plain Lua on top of the
+<code>gx</code> API (read the source, it is meant to be copied and adapted). It is
+designed for E Ink:</p>
+<ul>
+<li><strong>Pages, not scrolling.</strong> Lists and grids flip whole pages (swipe or
+  footer arrows). Scrolling would need dozens of slow refreshes.</li>
+<li><strong>Every widget paints its own background</strong>, so redrawing one widget never
+  leaves stale pixels.</li>
+<li><strong>The run loop chooses refreshes</strong>: <code>fast</code> for press feedback, <code>text</code> for
+  in-place changes, <code>full</code> for new screens.</li>
+</ul>
+<h2 id="constants">Constants</h2>
+<p><code>ui.W</code>, <code>ui.H</code> (1072 × 1448, or 1072 × 1344 below the app top bar) ·
+<code>ui.BAR_H</code> (104 with the top bar, else 0) · <code>ui.SCREEN_W</code>, <code>ui.SCREEN_H</code> · <code>ui.BLACK</code>, <code>ui.DARK</code>, <code>ui.MID</code>, <code>ui.GRAY</code>,
+<code>ui.LIGHT</code>, <code>ui.WHITE</code> · <code>ui.theme = { margin, pad, radius, line, row }</code> ·
+<code>ui.font(size, bold)</code> (cached <code>gx.font.get</code>).</p>
+<h2 id="classes">Classes</h2>
+<pre><code class="language-lua">local Card = ui.class(ui.View)          -- subclass
+function Card:draw_self() ... end
+local c = Card{ x = 40, y = 200, w = 400, h = 300 }
+</code></pre>
+<p><code>ui.class(base)</code> returns a class. <code>Class{...}</code> creates an instance and calls
+<code>init</code> if defined (call the base <code>init</code> from yours).</p>
+<h2 id="view">View</h2>
+<p>Every widget is a <code>View</code>: <code>x, y, w, h</code>, <code>bg</code> (gray or nil), <code>hidden</code>,
+<code>children</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>view:add(child)</code></td>
+<td>add a child (returns it)</td>
+</tr>
+<tr>
+<td><code>view:clear_children()</code></td>
+<td>remove all children</td>
+</tr>
+<tr>
+<td><code>view:draw()</code></td>
+<td>paint background, <code>draw_self</code>, children (no refresh)</td>
+</tr>
+<tr>
+<td><code>view:redraw(kind="text")</code></td>
+<td>draw and ask the loop for a refresh</td>
+</tr>
+<tr>
+<td><code>view:contains(x, y)</code>, <code>view:find(x, y, handler)</code></td>
+<td>hit testing</td>
+</tr>
+</tbody>
+</table>
+<p>Handlers you can define (on a class or an instance):
+<code>on_tap(self, x, y)</code>, <code>on_long_press(self, x, y)</code>, <code>on_swipe(self, dir)</code>,
+<code>on_drag(self, phase, x, y)</code> with phase <code>"down"</code>, <code>"move"</code>, <code>"up"</code>. The
+deepest visible view under the finger that has the handler gets the event.</p>
+<h2 id="widgets">Widgets</h2>
+<table>
+<thead>
+<tr>
+<th>Widget</th>
+<th>Fields</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ui.Label</code></td>
+<td><code>text, font, gray, align ("left"/"center"/"right"), lines=1, valign, bg (white), transparent</code></td>
+<td>ellipsis or word-wrap</td>
+</tr>
+<tr>
+<td><code>ui.Button</code></td>
+<td><code>label, style ("outline"/"filled"/"flat"), font, icon, radius</code> + your <code>on_tap</code></td>
+<td>shows a pressed state immediately (fast update) before your handler runs</td>
+</tr>
+<tr>
+<td><code>ui.Toggle</code></td>
+<td><code>value, on_change(t, value)</code></td>
+<td>96 × 52 switch</td>
+</tr>
+<tr>
+<td><code>ui.Stepper</code></td>
+<td><code>value, min, max, step, unit, on_change(s, v)</code></td>
+<td>"− value +"</td>
+</tr>
+<tr>
+<td><code>ui.Slider</code></td>
+<td><code>value, min, max, step, on_change(s, v)</code> (on release), <code>on_preview(s, v)</code> (while dragging)</td>
+<td>drag with fast updates</td>
+</tr>
+<tr>
+<td><code>ui.Pager</code></td>
+<td><code>items, item_h, cols=1, draw_item(p, item, x, y, w, h, index), on_item(p, item, index), press_item(...), footer=true</code></td>
+<td>paged list or grid; <code>p:flip(±1)</code>, <code>p:set_items(t)</code>, <code>p:per_page()</code>, <code>p:pages()</code>, <code>p:cell(i)</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="overlays">Overlays</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ui.popover{ anchor = {x,y,w,h}, w, h, draw = fn(rect), views = fn(rect) -&gt; {views}, on_tap = fn(x, y) -&gt; keep_open }</code></td>
+<td>a card with a caret pointing at <code>anchor</code> (below it if there is room). Its <code>views</code> (sliders, toggles, buttons) are interactive. A tap outside closes it</td>
+</tr>
+<tr>
+<td><code>ui.dialog{ title, text, buttons = {{label, on_tap}, ...} }</code></td>
+<td>modal, centred; the last button is filled</td>
+</tr>
+<tr>
+<td><code>ui.toast(text, [ms=2500])</code></td>
+<td>a short message near the bottom</td>
+</tr>
+<tr>
+<td><code>ui.close_overlay(ov)</code></td>
+<td>close one</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-run-loop">The run loop</h2>
+<pre><code class="language-lua">ui.run{
+  root = my_root_view,            -- optional: shown with a full refresh
+  on_battery = function(ev) end,  -- any event type: on_&lt;type&gt;
+  on_setting = function(ev) print(ev.key) end,
+  on_resume  = function(ev) end,  -- after the toolkit redrew everything
+  on_swipe   = function(dir) end, -- swipes nobody else handled
+  on_quit    = function(ev) end,  -- save your state here
+  on_event   = function(ev) end,  -- every event, before the toolkit
+}
+</code></pre>
+<p><code>ui.run</code> returns on <code>quit</code> or <code>ui.quit()</code>. Errors in handlers propagate,
+and the system shows them (boot menu for home managers, a toast in the
+launcher for apps).</p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ui.set_root(view)</code></td>
+<td>replace the whole screen (full refresh)</td>
+</tr>
+<tr>
+<td><code>ui.redraw_all(kind)</code></td>
+<td>redraw root + overlays</td>
+</tr>
+<tr>
+<td><code>ui.request_refresh(kind)</code></td>
+<td>refresh at the end of this event (strongest kind wins)</td>
+</tr>
+<tr>
+<td><code>ui.after(ms, fn)</code>, <code>ui.every(ms, fn)</code>, <code>ui.cancel(id)</code></td>
+<td>timers</td>
+</tr>
+<tr>
+<td><code>ui.press_feedback(view)</code></td>
+<td>show a view's pressed state now</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-top-bar-apps">The top bar (apps)</h2>
+<p>Apps get the system top bar (see packages.md, <code>topbar</code>): Back on the left,
+then the app's name; clock, notifications, Wi-Fi, front light and battery
+on the right, working exactly as on the home screen (tap Wi-Fi: on/off;
+light, battery, bell: their panels). The toolkit draws it and keeps it up to
+date (each minute, <code>battery</code>, <code>setting</code>, <code>wifi</code>, <code>notify</code>, <code>resume</code>); the
+app's own drawing starts below it (<code>gx.screen.set_viewport</code>).</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ui.on_exit = fn()</code></td>
+<td>called when Back is tapped. Return <code>false</code> to stay (ask about unsaved work and call <code>gx.exit()</code> yourself, or keep running with <code>gx.system.background()</code>)</td>
+</tr>
+<tr>
+<td><code>ui.exit_app()</code></td>
+<td>what Back does: <code>ui.on_exit</code>, then the run loop's <code>on_quit</code>, then <code>gx.exit()</code></td>
+</tr>
+<tr>
+<td><code>ui.set_topbar_title(text)</code></td>
+<td>text next to Back (default: the app's name)</td>
+</tr>
+<tr>
+<td><code>ui.topbar</code></td>
+<td>the bar view (screen coordinates), nil without one</td>
+</tr>
+<tr>
+<td><code>ui.draw_unclipped(fn)</code></td>
+<td>run drawing code on the whole screen (outside the app's area)</td>
+</tr>
+</tbody>
+</table>
+<p>Back in the bar closes the app. A <code>ui.Header</code> therefore shows no arrow of its own on the
+app's first screen (it would do the same), only on screens pushed on top of it, where it goes
+one screen back. Do not draw another arrow yourself; <code>back = false</code> hides it.</p>
+<p><code>ui.is_covered(view)</code> (0.13.1) tells whether a menu, dialog or other screen is over the
+view. Ask it before drawing something that arrives late (a picture that has loaded):
+drawing then would paint over the menu. Skip it, the view is drawn again when the menu goes.</p>
+<p><code>ui.tick(cx, cy, r, line width, gray)</code> (0.13.1) draws a check mark that is not
+mirrored in right-to-left languages.</p>
+<p><strong>Full screen</strong> (API level 3, GlyphexOS 0.8): a screen that should look like
+a page of a book (the Bible's reader) is pushed with <code>fullscreen = true</code>:</p>
+<pre><code class="language-lua">local page = ui.View{ x = 0, y = 0, w = ui.SCREEN_W, h = ui.SCREEN_H, fullscreen = true }
+ui.push_screen(page)          -- the bar hides; y = 0 is the screen's top, ui.H the full height
+ui.pop_screen()               -- back to the screen below, with the bar
+</code></pre>
+<p><code>ui.set_fullscreen(on)</code> does the same by hand. While it is on, the app must
+offer its own way back (a menu with Back, like Lectern's).</p>
+<h2 id="whats-new-and-notices-08">What's new and notices (0.8)</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ui.whats_new{ from=, to=, only=, on_close= }</code></td>
+<td>the release notes of every version after <code>from</code> up to <code>to</code> (<code>only = true</code>: just <code>to</code>), page by page</td>
+</tr>
+<tr>
+<td><code>ui.check_whats_new(on_close)</code></td>
+<td>shows it once after GlyphexOS was updated; home managers call it when their first screen is up</td>
+</tr>
+<tr>
+<td><code>ui.show_notices()</code></td>
+<td>important and urgent notices from GlyphexOS that wait for the user, one card at a time (call it at start, on <code>resume</code> and on the <code>setting</code> event <code>system.notice</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="text-input-on-screen-keyboard">Text input (on-screen keyboard)</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ui.edit_text{title, text, placeholder, multiline=true, mask, done_label, hint, max_len, allow_empty, validate=fn(t)-&gt;msg, on_done=fn(text), on_cancel, enter_sends}</code></td>
+<td>a whole screen: Cancel · title · Done, the text, the keyboard. Multi-line: the keyboard's hide key gives the text the whole screen, a tap on the text brings it back. <code>enter_sends = true</code>: Enter is Done/Send (chat messages)</td>
+</tr>
+<tr>
+<td><code>ui.ask_text{...}</code></td>
+<td>the same for one line (names, passwords: <code>mask = true</code> adds Show/Hide)</td>
+</tr>
+<tr>
+<td><code>ui.Keyboard{y, on_text, on_backspace, on_delete_word, on_enter, on_move, enter_label, on_hide}</code></td>
+<td>the keyboard alone (<code>ui.Keyboard.HEIGHT</code>); letters, <code>123</code>, <code>#+=</code> pages, shift (double tap: caps lock), hold a key for accents (é, ñ, ß …), hold backspace to delete a word, ‹ › move the cursor</td>
+</tr>
+<tr>
+<td><code>ui.TextEdit{x, y, w, h, text, font, multiline, mask, placeholder, on_change}</code></td>
+<td>text with a cursor: tap to place it, swipe up/down to scroll; <code>:insert(s)</code>, <code>:backspace()</code>, <code>:move(d)</code>, <code>:set_text(s)</code></td>
+</tr>
+</tbody>
+</table>
+<p>Typing uses the 4-gray <code>"typing"</code> refresh; the text is redrawn crisply 1 s
+after the last key. Keys are pure black and white (no gray backgrounds:
+the fast waveforms turned them into noise). Shift and the <code>123</code>/<code>abc</code>
+pages redraw with <code>"text"</code> so all labels are readable at once, and after
+<code>ui.Keyboard.CLEAN_AFTER</code> (20) key presses the next pause in typing cleans
+the keyboard area with one short <code>"clean"</code> flash, so ghosting never builds
+up however long you type.</p>
+<p>A screen covered by another (<code>ui.push_screen</code>, e.g. the editor) does not
+draw: a web page or chat timeline that updates itself on network events can
+no longer paint over the editor and keyboard. <code>ui.toast</code> replaces the
+message on screen instead of drawing over it.</p>
+<h2 id="screens-and-status">Screens and status</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ui.push_screen(view)</code> / <code>ui.pop_screen()</code></td>
+<td>a whole screen on top of the current one, which comes back exactly as it was</td>
+</tr>
+<tr>
+<td><code>ui.StatusCluster{x, y, w, h, items={"clock","wifi","light","battery"}}</code></td>
+<td>right-aligned status icons; tap Wi-Fi = on/off, light/battery = panels. <code>system = true</code> (0.11): the items and order the user chose (Settings &gt; Customize &gt; Top bar: <code>clock</code>, <code>bell</code>, <code>wifi</code>, <code>light</code>, <code>battery</code>, <code>user</code>); the gaps shrink to fit</td>
+</tr>
+<tr>
+<td><code>ui.topbar_items()</code> (0.11)</td>
+<td>that choice, a list of ids</td>
+</tr>
+<tr>
+<td><code>ui.draw_avatar(user, x, y, size, [ring])</code> (0.11)</td>
+<td>a person's picture (or their initial) as a disc; <code>user</code> from <code>gx.users.current()</code> (nil: the person using the reader)</td>
+</tr>
+<tr>
+<td><code>ui.user_popover(anchor)</code> (0.11)</td>
+<td>the top bar's "you": picture, names, Switch user, Lock now, change or remove the picture</td>
+</tr>
+<tr>
+<td><code>ui.pick_image{title, on_pick=fn(path)}</code> (0.11)</td>
+<td>a page of thumbnails of the pictures in the user's folders (Pictures, Downloads, Sketches, …)</td>
+</tr>
+<tr>
+<td><code>ui.emoji_picker{on_pick=fn(emoji)}</code> (0.11)</td>
+<td>emoji by category, the recently used first; <code>ui.edit_text</code> has a button for it next to Paste</td>
+</tr>
+<tr>
+<td><code>ui.wifi_toggle()</code>, <code>ui.battery_popover(r)</code>, <code>ui.light_popover(r)</code></td>
+<td>the same actions directly</td>
+</tr>
+<tr>
+<td><code>ui.every_minute(fn)</code></td>
+<td>for clocks</td>
+</tr>
+<tr>
+<td><code>ui.icon(name, size)</code>, <code>ui.draw_icon(name, x, y, w, h, size, gray)</code></td>
+<td>system icons from <code>/usr/share/glyphex/icons</code> (back, close, wifi, wifi_off, sun, bookmark, note, highlight, dictionary, search, star, pen, eraser, undo, redo, save, trash, plus, folder, lock, usb, computer, shift, backspace, enter …)</td>
+</tr>
+<tr>
+<td><code>ui.duration_text(sec, with_seconds)</code>, <code>ui.hours_minutes(min)</code></td>
+<td>"1 h 02 min 33 s"</td>
+</tr>
+</tbody>
+</table>
+<h2 id="flowing-text-dates-games-api-8">Flowing text, dates, games (API 8)</h2>
+<p><code>require("flow")</code> sets paragraphs: bold, italics, links, pictures, any script, left to right
+or right to left, broken into lines and pages.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>flow.html(html, { size, family, image = fn(src), base })</code></td>
+<td>a piece of a web page or a book to blocks</td>
+</tr>
+<tr>
+<td><code>flow.inline(html, { font, bold, italic, small })</code></td>
+<td>one paragraph of HTML to runs</td>
+</tr>
+<tr>
+<td><code>flow.plain(html)</code></td>
+<td>its text</td>
+</tr>
+<tr>
+<td><code>flow.screen{ title, blocks, actions, on_link }</code></td>
+<td>a screen to read it, with the usual header</td>
+</tr>
+<tr>
+<td><code>flow.reader{ title, blocks, tools = fn(r), on_end = fn(d), on_hold, on_back }</code></td>
+<td>the whole screen like a page of a book: tap the sides to turn, the middle for a menu with your tools and a page slider; <code>r:set(title, blocks, page)</code> shows something else</td>
+</tr>
+<tr>
+<td><code>flow.View{ x, y, w, h, blocks }</code></td>
+<td>the same as a part of your screen</td>
+</tr>
+</tbody>
+</table>
+<p>A block: <code>{ text or runs, font, gray, align, indent, before, after, leading, keep, rule, img, rtl, data }</code>.
+<code>flow.layout</code> and <code>flow.paginate</code> give lines and pages if you want to draw yourself.</p>
+<p><code>require("dates")</code>: <code>text(day or table, "long"|"day"|"medium"|"short"|"month")</code>, <code>days(y, m, d)</code>,
+<code>civil(days)</code>, <code>weekday</code>, <code>month_days</code>, <code>today</code>, <code>first_day</code>, <code>ago(utc)</code>, names of months and days.</p>
+<p><code>require("game")</code>: <code>game.state(defaults)</code> (a table that is kept, <code>:save()</code>), <code>game.setup{…}</code> (the "new
+game" page), <code>game.bar</code>, <code>game.think(fn)</code>, <code>game.count</code> and <code>game.record</code> (wins and losses), <code>game.over</code>.</p>
+<h2 id="helpers">Helpers</h2>
+<p><code>ui.size_text(bytes)</code> → "1.5 MB" · <code>ui.draw_battery(x, y, w, h, percent, charging)</code>.</p>
+<h2 id="example">Example</h2>
+<pre><code class="language-lua">local ui = require(&quot;ui&quot;)
+local root = ui.View{ x = 0, y = 0, w = ui.W, h = ui.H, bg = ui.WHITE }
+local label = root:add(ui.Label{ x = 40, y = 200, w = ui.W - 80, h = 60, text = &quot;Brightness&quot; })
+local s = root:add(ui.Slider{ x = 40, y = 280, w = ui.W - 80, min = 1, max = 100,
+                              value = gx.light.get().brightness })
+s.on_preview = function(_, v) gx.light.preview(v) end
+s.on_change = function(_, v) gx.light.set{ brightness = v, on = true } end
+local close = root:add(ui.Button{ x = 40, y = 420, w = 300, h = 96, label = &quot;Close&quot; })
+function close:on_tap() gx.exit() end
+ui.run{ root = root }
+</code></pre><p class="edit"><a href="https://github.com/GlyphexOS/GlyphexOS/edit/main/docs/sdk/ui-toolkit.md">Improve this page on GitHub</a></p></main></div>
+<footer><div class="bar wide">
+<p>GlyphexOS is free software under the GNU GPL v3, made with AI (<a href="/docs/ai/">what that means</a>) and by one person who reads on it every day.
+Not affiliated with Rakuten Kobo, E Ink or NXP. Kobo and Clara are trademarks of Rakuten Kobo Inc.</p>
+<p><a href="https://github.com/GlyphexOS/glyphexos.github.io">Source of this site</a> · no cookies, no tracking, no fonts from elsewhere</p>
+</div></footer>
+</body>
+</html>

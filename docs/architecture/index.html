@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture · GlyphexOS</title>
+<meta name="description" content="The boot menu is part of the system (C code in userspace/ui/bootmenu.c). It works even when every package is broken.">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="canonical" href="https://glyphexos.github.io/docs/architecture/">
+<meta property="og:title" content="Architecture · GlyphexOS">
+<meta property="og:image" content="https://glyphexos.github.io/img/og.png">
+</head>
+<body>
+<header class="top"><div class="bar wide">
+<a class="brand" href="/"><img src="/img/mark.svg" alt="" width="28" height="28"><span>GlyphexOS</span></a>
+<nav><a href="/docs/install/">Install</a><a href="/docs/" aria-current=page>Guides</a><a href="/apps/">Apps</a><a href="/changelog/">Changelog</a><a href="/docs/making-an-app/">Develop</a><a href="https://github.com/GlyphexOS">GitHub</a></nav>
+</div></header>
+<div class="docs"><nav class="side" aria-label="Guides"><h2>Using it</h2><ul><li><a href="/docs/install/">Install</a></li><li><a href="/docs/first-steps/">First steps</a></li><li><a href="/docs/books/">Books and the library</a></li><li><a href="/docs/files/">Getting files on and off</a></li><li><a href="/docs/apps/">Apps and the App Store</a></li><li><a href="/docs/updates/">Updates</a></li><li><a href="/docs/people/">People, locks, encryption</a></li><li><a href="/docs/vpn/">VPN</a></li><li><a href="/docs/desktop/">GlyphexOS Desktop</a></li><li><a href="/docs/trouble/">When something goes wrong</a></li><li><a href="/docs/going-back/">Going back</a></li><li><a href="/docs/known-issues/">Known issues</a></li></ul><h2>Writing apps</h2><ul><li><a href="/docs/making-an-app/">Making an app</a></li><li><a href="/docs/sdk/">The SDK at a glance</a></li><li><a href="/docs/tutorial/">Tutorial</a></li><li><a href="/docs/simulator/">The simulator</a></li><li><a href="/docs/packages/">Packages</a></li><li><a href="/docs/ui-toolkit/">The UI toolkit</a></li><li><a href="/docs/lua-api/">Lua API</a></li><li><a href="/docs/translations/">Translations</a></li><li><a href="/docs/notifications/">Notifications</a></li><li><a href="/docs/files-api/">Files</a></li><li><a href="/docs/filesystem/">File system layout</a></li><li><a href="/docs/settings/">Settings</a></li><li><a href="/docs/native/">Native code</a></li><li><a href="/docs/annotations/">Highlights and notes</a></li><li><a href="/docs/grayscale/">Gray pictures</a></li><li><a href="/docs/reading-managers/">Reading managers</a></li><li><a href="/docs/home-managers/">Home managers</a></li><li><a href="/docs/lectern/">Lectern</a></li><li><a href="/docs/atrium/">Atrium</a></li><li><a href="/docs/app-repositories/">App repositories</a></li><li><a href="/docs/your-own-repository/">Your own repository</a></li><li><a href="/docs/browser/">The Browser</a></li><li><a href="/docs/web-engine/">The web engine</a></li><li><a href="/docs/manga-sources/">Manga sources</a></li></ul><h2>Inside the system</h2><ul><li><a href="/docs/overview/">Overview</a></li><li><a href="/docs/architecture/" aria-current=page>Architecture</a></li><li><a href="/docs/building/">Building</a></li><li><a href="/docs/system-updates/">How updates work</a></li><li><a href="/docs/display-refresh/">Display refresh</a></li><li><a href="/docs/waveform/">Waveforms</a></li><li><a href="/docs/power/">Power</a></li><li><a href="/docs/wifi/">Wi-Fi, FTP, USB</a></li><li><a href="/docs/storage/">Storage</a></li><li><a href="/docs/encryption/">Encrypted homes</a></li><li><a href="/docs/users/">Users and the lock</a></li><li><a href="/docs/clipboard/">Clipboard</a></li><li><a href="/docs/dictionaries/">Dictionaries</a></li><li><a href="/docs/hardware/">Hardware</a></li></ul><h2>The project</h2><ul><li><a href="/docs/contributing/">Contributing</a></li><li><a href="/docs/contributing-apps/">Contributing apps</a></li><li><a href="/docs/policies/">App policies</a></li><li><a href="/docs/ai/">AI</a></li><li><a href="/docs/security/">Security</a></li><li><a href="/docs/conduct/">Code of conduct</a></li><li><a href="/docs/logo/">The logo</a></li></ul></nav><main class="prose"><p class="crumb"><a href="/docs/">Guides</a> › Inside the system</p><h1 id="architecture">Architecture</h1>
+<pre><code> power on
+    │
+ U-Boot (stock) ──► GlyphexOS kernel (FreeRTOS + drivers)
+                        │
+                        ├─ hardware bring-up screen (every component: OK / WARN / FAIL)
+                        │
+                        ├─ settings, packages, power monitor start
+                        │
+                        ▼
+                  ┌───────────── boot menu (C, always works) ─────────────┐
+                  │  choose a home manager · hardware status · power off  │
+                  └───────────────┬───────────────────────────────────────┘
+                                  │ start
+                                  ▼
+                  ┌─────────────── session ───────────────┐
+                  │  process stack (top = foreground)      │
+                  │   [2] app (e.g. Sketchpad)   ◄─ input  │
+                  │   [1] app                              │
+                  │   [0] home manager (e.g. Atrium)       │
+                  └───────────────┬───────────────────────┘
+                                  │ home manager stops / crashes /
+                                  │ asks for the boot menu
+                                  └──────► back to the boot menu (with the error)
+</code></pre>
+<h2 id="boot-menu">Boot menu</h2>
+<p>The boot menu is part of the system (C code in <code>userspace/ui/bootmenu.c</code>).
+It works even when every package is broken.</p>
+<ul>
+<li><strong>First boot after flashing</strong>: no home manager has been chosen yet. The
+  menu waits until the user taps one, which then becomes the default
+  (<code>system.home</code>).</li>
+<li><strong>Later boots</strong>: the default home manager starts right away. Touch the screen
+  while the logo shows to get the menu instead. <code>system.boot_menu_timeout</code> brings
+  back a countdown, or makes the menu always wait.</li>
+<li><strong>Hardware status</strong>: the bring-up screen with every component, the
+  battery, and the <strong>touch test</strong>.</li>
+<li><strong>Power off</strong>.</li>
+<li>When the home manager stops with an error, the menu comes back with the
+  error message, and there is no countdown. Packages that cannot be started
+  (bad manifest, missing entry file, too-new API level) are listed with the
+  reason.</li>
+</ul>
+<p>A home manager can return to the boot menu with <code>gx.system.boot_menu()</code>
+(Atrium: <em>Settings → Device → Open boot menu</em>).</p>
+<h3 id="starting-without-flashing">Starting without flashing</h3>
+<p>The last picture before power-off is kept in <code>/var/lib/glyphex/panel.img</code>. E Ink still
+shows it at the next start, so the display engine takes it over (<code>epdc_adopt_image</code>)
+instead of clearing the panel: the logo, the progress and the home screen are drawn
+over it with updates that do not flash (<code>userspace/ui/splash.c</code>, <code>fb_set_calm</code>). Full
+refreshes begin again with the first touch or 15 s after the home screen is up. If the
+file is missing (first start after flashing, a crash, an empty battery), the panel is
+cleared once, as every start used to do. <code>debug.boot_details = 1</code> shows the list of hardware
+checks instead of the logo.</p>
+<h2 id="processes">Processes</h2>
+<p>Every running package is a <strong>process</strong> (<code>userspace/runtime/runtime.c</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Interpreter</td>
+<td>Lua 5.4.7, full standard library except <code>os.exit</code>/<code>os.execute</code> (use <code>gx.exit()</code>)</td>
+</tr>
+<tr>
+<td>Task</td>
+<td>its own FreeRTOS task, 128 KB stack</td>
+</tr>
+<tr>
+<td>Memory limit</td>
+<td>home managers 96 MB, reading managers 112 MB, apps 48 MB. Exceeding it raises a Lua "not enough memory" error, not a crash</td>
+</tr>
+<tr>
+<td>Event queue</td>
+<td>64 events. <code>gx.event.wait()</code> blocks until the next one</td>
+</tr>
+<tr>
+<td>Timers</td>
+<td>16 per process (<code>gx.timer</code>)</td>
+</tr>
+<tr>
+<td>Data folders</td>
+<td><code>~/.local/share/&lt;id&gt;</code> (created automatically), <code>~/.config/&lt;id&gt;</code>, <code>~/.cache/&lt;id&gt;</code></td>
+</tr>
+<tr>
+<td>Modules</td>
+<td><code>require("x")</code> loads <code>x.lua</code> from the package, then from <code>/usr/lib/glyphex/lua</code></td>
+</tr>
+</tbody>
+</table>
+<p>Processes form a <strong>stack</strong>. The home manager is at the bottom. An app
+started with <code>gx.packages.launch()</code> goes on top. The previous top gets a
+<code>pause</code> event. When the app exits, the one below gets <code>resume</code> (with
+<code>result</code>/<code>failed</code>) and must redraw. Only the top process may draw: drawing
+calls from others are ignored and return <code>false</code>. Only the top process gets
+input.</p>
+<h3 id="reading-managers">Reading managers</h3>
+<p>Opening a book (<code>gx.books.open(path)</code>) starts a <strong>reading manager</strong> (a
+package of type <code>reader</code>, chosen by the system: see
+<a href="/docs/reading-managers/">reading-managers.md</a>) on top of the caller, with the
+book's path as its argument. It behaves like an app, with a larger memory
+limit. When it calls <code>gx.reader.open(other)</code> it ends and the system opens
+the other book at once (the next chapter of a manga) without resuming the
+caller in between. The time between opening and closing a book is added to
+the book's reading time.</p>
+<h3 id="ending-and-crashing">Ending and crashing</h3>
+<table>
+<thead>
+<tr>
+<th>What happens</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gx.exit(result)</code> or the main chunk returns</td>
+<td>normal exit. The process below gets <code>resume</code> with <code>result</code></td>
+</tr>
+<tr>
+<td>Lua error not caught</td>
+<td>the process stops; the error and traceback go to the log. An app's parent gets <code>resume</code> with <code>failed = true</code>; a home manager returns the system to the boot menu, which shows the error</td>
+</tr>
+<tr>
+<td>Busy for 20 s without waiting for events (60 s in the background)</td>
+<td>the system stops it ("not responding"), same as an error</td>
+</tr>
+<tr>
+<td>Out of memory (its limit)</td>
+<td>Lua error, same as an error</td>
+</tr>
+<tr>
+<td>System asks it to stop (boot menu, power off, an update of the app)</td>
+<td>it gets a <code>quit</code> event and has 2.5 s to save and return (<code>on_quit</code> of <code>ui.run</code>); then it is stopped. Being stopped this way is never counted as a crash</td>
+</tr>
+</tbody>
+</table>
+<h2 id="events">Events</h2>
+<p><code>gx.event.wait([timeout_ms])</code> returns tables like <code>{ type = "tap", x = 512,
+y = 900 }</code>. The session layer (<code>session_input()</code> in <code>runtime.c</code>) turns raw
+touches into gestures:</p>
+<table>
+<thead>
+<tr>
+<th>type</th>
+<th>fields</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tap</code></td>
+<td>x, y</td>
+<td>touch shorter than 1.5 s that moved &lt; 40 px</td>
+</tr>
+<tr>
+<td><code>long_press</code></td>
+<td>x, y</td>
+<td>finger held still for 600 ms (sent while still down)</td>
+</tr>
+<tr>
+<td><code>swipe</code></td>
+<td>x0, y0, x, y, dir</td>
+<td>movement ≥ 110 px within 1.5 s; dir = left/right/up/down</td>
+</tr>
+<tr>
+<td><code>down</code>, <code>move</code>, <code>up</code></td>
+<td>x, y</td>
+<td>raw touch, for drawing and sliders</td>
+</tr>
+<tr>
+<td><code>resume</code></td>
+<td>result, failed</td>
+<td>the process is in front again (also after sleep): redraw everything</td>
+</tr>
+<tr>
+<td><code>pause</code></td>
+<td>reason</td>
+<td>another process is now in front</td>
+</tr>
+<tr>
+<td><code>timer</code></td>
+<td>id</td>
+<td>a <code>gx.timer</code> expired</td>
+</tr>
+<tr>
+<td><code>battery</code></td>
+<td></td>
+<td>battery level or charging state changed</td>
+</tr>
+<tr>
+<td><code>setting</code></td>
+<td>key</td>
+<td>a setting changed (anyone may have changed it)</td>
+</tr>
+<tr>
+<td><code>packages</code></td>
+<td></td>
+<td>the installed packages were rescanned</td>
+</tr>
+<tr>
+<td><code>sleep</code>, <code>wake</code></td>
+<td></td>
+<td>the device goes to sleep / woke up</td>
+</tr>
+<tr>
+<td><code>quit</code></td>
+<td>reason</td>
+<td>the system asks the process to exit</td>
+</tr>
+</tbody>
+</table>
+<p>Coordinates are portrait: x 0…1071 (left→right), y 0…1447 (top→bottom).</p>
+<h2 id="sleep-and-the-power-button">Sleep and the power button</h2>
+<p>The session handles the power button, the sleep cover and auto-sleep for
+every home manager:</p>
+<ul>
+<li><strong>Short press</strong>: sleep. The system draws the sleep screen
+  (<code>power.sleep_screen</code>) and switches the front light off. Another press
+  wakes, restores the light and sends <code>wake</code> and <code>resume</code>.</li>
+<li><strong>Hold 2 s</strong>: power off (from anywhere, including a hung app).</li>
+<li><strong>Cover</strong>: closing it sleeps and opening it wakes (<code>power.sleep_cover</code>).</li>
+<li><strong>Auto sleep</strong> after <code>power.sleep_after</code> minutes without touches, and
+  <strong>auto power-off</strong> after <code>power.off_after</code> hours asleep.</li>
+</ul>
+<p>Deep sleep (near-zero standby current) is not implemented yet. A sleeping
+GlyphexOS still draws about as much power as idle (see docs/power.md).</p>
+<h2 id="screen-updates">Screen updates</h2>
+<p>Packages draw into the framebuffer with <code>gx.screen</code> and then request a
+refresh. <code>fast</code> means pen strokes and press feedback, <code>text</code> is a normal
+non-flashing update, <code>full</code> is a flashing clean refresh for new screens.
+The system picks the waveform, cleans ghosting automatically, and never
+uses unsafe waveforms for gray content. See docs/display-refresh.md.</p>
+<h2 id="source-map">Source map</h2>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Part</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>userspace/init.c</code></td>
+<td>bring-up, boot menu loop, session loop, shutdown, restart</td>
+</tr>
+<tr>
+<td><code>userspace/ui/bootmenu.c</code></td>
+<td>boot menu, hardware status screen</td>
+</tr>
+<tr>
+<td><code>userspace/runtime/runtime.c</code></td>
+<td>processes, stack, session (gestures, sleep, hang detection)</td>
+</tr>
+<tr>
+<td><code>userspace/runtime/lapi.c</code>, <code>lapi_gfx.c</code></td>
+<td>the <code>gx</code> Lua API</td>
+</tr>
+<tr>
+<td><code>userspace/system/settings.c</code></td>
+<td>settings registry</td>
+</tr>
+<tr>
+<td><code>userspace/system/packages.c</code></td>
+<td>package registry</td>
+</tr>
+<tr>
+<td><code>userspace/system/books.c</code></td>
+<td>library: all formats, metadata, covers, series and numbering</td>
+</tr>
+<tr>
+<td><code>userspace/system/reading.c</code></td>
+<td>reading managers (which one opens a file) and the reading state of every book</td>
+</tr>
+<tr>
+<td><code>userspace/system/timezone.c</code></td>
+<td>time zones (cities, POSIX TZ rules, daylight saving)</td>
+</tr>
+<tr>
+<td><code>userspace/doc/</code></td>
+<td>document engines: EPUB/KEPUB, MOBI/AZW3, FB2, TXT, HTML, RTF, CBZ, CBR, images, <code>pdf/</code> (PDF)</td>
+</tr>
+<tr>
+<td><code>userspace/lib/ttf.c</code></td>
+<td>TrueType/OpenType text (stb_truetype), font registry</td>
+</tr>
+<tr>
+<td><code>userspace/runtime/lapi_doc.c</code></td>
+<td><code>gx.doc</code>, <code>gx.xml</code></td>
+</tr>
+<tr>
+<td><code>packages/lectern</code></td>
+<td>the bundled reading manager (docs/sdk/lectern.md)</td>
+</tr>
+<tr>
+<td><code>userspace/lib/gfx.c</code>, <code>zip.c</code></td>
+<td>fonts, shapes, images; ZIP reader</td>
+</tr>
+<tr>
+<td><code>rootfs/usr/lib/glyphex/lua/ui.lua</code></td>
+<td>the UI toolkit</td>
+</tr>
+<tr>
+<td><code>packages/atrium</code>, <code>packages/lectern</code>, <code>packages/store</code>, <code>packages/setup</code></td>
+<td>built-in packages (apps: GlyphexOS/apps)</td>
+</tr>
+<tr>
+<td><code>third_party/lua</code>, <code>third_party/stb</code>, <code>third_party/fonts</code></td>
+<td>Lua 5.4.7, stb_image, stb_truetype, Noto and Liberation fonts</td>
+</tr>
+</tbody>
+</table><p class="edit"><a href="https://github.com/GlyphexOS/GlyphexOS/edit/main/docs/sdk/architecture.md">Improve this page on GitHub</a></p></main></div>
+<footer><div class="bar wide">
+<p>GlyphexOS is free software under the GNU GPL v3, made with AI (<a href="/docs/ai/">what that means</a>) and by one person who reads on it every day.
+Not affiliated with Rakuten Kobo, E Ink or NXP. Kobo and Clara are trademarks of Rakuten Kobo Inc.</p>
+<p><a href="https://github.com/GlyphexOS/glyphexos.github.io">Source of this site</a> · no cookies, no tracking, no fonts from elsewhere</p>
+</div></footer>
+</body>
+</html>

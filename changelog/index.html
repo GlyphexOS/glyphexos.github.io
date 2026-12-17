@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Changelog · GlyphexOS</title>
+<meta name="description" content="What changed in each version of GlyphexOS.">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="canonical" href="https://glyphexos.github.io/changelog/">
+<meta property="og:title" content="Changelog · GlyphexOS">
+<meta property="og:image" content="https://glyphexos.github.io/img/og.png">
+</head>
+<body>
+<header class="top"><div class="bar">
+<a class="brand" href="/"><img src="/img/mark.svg" alt="" width="28" height="28"><span>GlyphexOS</span></a>
+<nav><a href="/docs/install/">Install</a><a href="/docs/">Guides</a><a href="/apps/">Apps</a><a href="/changelog/" aria-current=page>Changelog</a><a href="/docs/making-an-app/">Develop</a><a href="https://github.com/GlyphexOS">GitHub</a></nav>
+</div></header>
+<main class="narrow prose"><h1>Changelog</h1><p class="lead">What changed in GlyphexOS itself, newest first. Apps have their own notes, on the <a href="/apps/">apps page</a> and in the App Store. Downloads are on <a href="https://github.com/GlyphexOS/GlyphexOS/releases">GitHub</a>, but a reader updates itself.</p><section class="release" id="v0.13.0"><h2><a href="#v0.13.0">0.13.0</a></h2><p>Speaks 24 languages, shows your library as covers side by side, and knows your reading speed in words. New: a calendar and a battery panel in the top bar, folders for apps, a VPN, several apps at once in the App Store, and updates that can go through several versions by themselves. Your files stay as they are.</p>
+<h4 id="languages">Languages</h4>
+<ul>
+<li><strong>24 languages</strong>: Settings &gt; Language &amp; time. The whole system, the home screen, the reading app and the App Store, and the apps that bring translations. Arabic, Hebrew and Persian turn the whole screen around, right to left.</li>
+<li>Arabic, Hebrew, Hindi, Thai and other scripts are now shaped properly, in menus and in books.</li>
+<li>Most translations were made by a machine. Mistakes are easy to fix: put your own file on the card (docs/sdk/translations.md).</li>
+</ul>
+<h4 id="home-screen-and-library">Home screen and library</h4>
+<ul>
+<li><strong>A new library layout</strong>: what you are reading on top, then your books as covers. The list, the grid and the shelves are still there, and you can switch off what you don't need.</li>
+<li><strong>App folders open as a pop-up.</strong> Hold an app to move it: to another place, into a folder or out of one.</li>
+<li><strong>Tap the date</strong> in the top bar for a month calendar, with the events of the Calendar app if you have it.</li>
+<li><strong>Tap the battery</strong> for how long it lasts, what used it, and the charge limit.</li>
+<li>The battery level is gone from pictures that stay on the screen for long, where it was soon wrong.</li>
+</ul>
+<h4 id="reading">Reading</h4>
+<ul>
+<li><strong>Time left is worked out from your words per minute</strong>, not from pages. Pages you skip do not count, and comics are counted on their own.</li>
+</ul>
+<h4 id="updates">Updates</h4>
+<ul>
+<li>The reader also looks for updates after sleep, as soon as Wi-Fi is there, not only after a start.</li>
+<li>Several versions behind? If a version needs another one first, GlyphexOS goes through them by itself. Settings &gt; Updates can also make it take every version in turn.</li>
+<li>"What's new" shows only what changed in the version you are about to install.</li>
+<li>A note when there are new apps in the App Store. It can be switched off.</li>
+</ul>
+<h4 id="app-store">App Store</h4>
+<ul>
+<li><strong>Choose several apps</strong> and install, update or remove them together.</li>
+<li>Search, and Back returns to where you were in the list.</li>
+</ul>
+<h4 id="network">Network</h4>
+<ul>
+<li><strong>VPN (WireGuard)</strong>, for everything or only for the apps you choose: Settings &gt; Wi-Fi &amp; FTP &gt; VPN. Import a <code>.conf</code> file from the card.</li>
+<li>Downloads and pages no longer wait behind pictures.</li>
+</ul>
+<h4 id="first-start">First start</h4>
+<ul>
+<li>Setup asks for the language and how far to charge the battery, and is quicker to get through.</li>
+</ul>
+<h4 id="for-app-writers-api-8">For app writers (API 8)</h4>
+<ul>
+<li><code>http</code>, <code>flow</code> (flowing text and a page reader), <code>game</code>, <code>gx.xml</code>, translations with <code>tr()</code>, up to eight background apps. See docs/sdk.</li>
+</ul></section><section class="release" id="v0.12.0"><h2><a href="#v0.12.0">0.12.0</a></h2><p>Sleep, rebuilt. The reader now uses the same deep sleep states as the original firmware, instead of using up the battery in a few days or less. Closing the cover on the lock screen puts it back to sleep, an empty battery no longer makes later sleeps worse, and it does not switch itself off any more while asleep. After this update the reader checks its new deep sleep for a few seconds and may restart once or twice by itself: that is normal. New in the App Store: Greyscale.</p>
+<h4 id="sleep">Sleep</h4>
+<ul>
+<li><strong>Much deeper sleep.</strong> Until now only the clocks stopped. Now the memory, the power chip and the processor go into the same low-power states as with the original firmware. How long a charge lasts asleep has not been measured on a reader yet; the old sleep used 15 to 20 mA, the original firmware less than 1.</li>
+<li><strong>One empty battery no longer spoils sleep for good.</strong> If the battery ran out while asleep, GlyphexOS took it for a failed wake-up and from then on used its lightest sleep, which empties a full battery in less than a day. An empty battery is now recognised as one, and every update starts again with the deepest sleep.</li>
+<li><strong>Wi-Fi is really off while asleep.</strong> Closing the cover during an automatic update check left the Wi-Fi chip on for the whole sleep.</li>
+<li><strong>If a reader cannot wake from the deepest sleep,</strong> it restarts by itself within about a minute and uses a lighter one. This is tested right after the update ("Checking deep sleep after the update"), so you should never meet it.</li>
+<li><strong>It stays asleep.</strong> "Power off after 1 day asleep" was on by default, so a reader left for a day was off instead of asleep. The default is now "Never" (Settings &gt; Power). With a nearly empty battery it switches off properly and says so on the screen.</li>
+</ul>
+<h4 id="lock-screen">Lock screen</h4>
+<ul>
+<li><strong>The cover works on the lock screen.</strong> If a magnetic cover opens by accident and closes again, the reader goes back to sleep. It used to stay awake.</li>
+<li><strong>Right after a start, and after "Lock now",</strong> the lock screen ignored the cover and the power button, and five minutes later switched the reader off. It now sleeps like everywhere else.</li>
+<li>If the touch screen does not answer after waking, it is restarted, so you can always type your PIN.</li>
+</ul>
+<h4 id="greyscale">Greyscale</h4>
+<ul>
+<li><strong>New app in the App Store: Greyscale.</strong> Makes colour pictures grey, and the pictures inside your EPUB, CBZ and CBR books. Files get smaller and pages open faster. Choose one or many, keep the originals or replace them, shrink oversized pages to the screen, or strengthen the contrast.</li>
+<li><strong>For every app:</strong> the converter is part of the system (<code>gx.gray</code>, docs/sdk/grayscale.md). Your profile picture goes through it already.</li>
+<li><strong>Photos taken with a phone are shown upright</strong> everywhere: profile pictures, wallpapers, the Gallery.</li>
+<li>Pictures of up to 32 megapixels can be opened (was 16).</li>
+</ul></section><section class="release" id="v0.11.0"><h2><a href="#v0.11.0">0.11.0</a></h2><p>Make it yours: a picture for each person (lock screen, top bar, user list), a "you" button in the top bar to switch user or lock, a top bar and home screen bar you arrange yourself, a wallpaper behind your apps, and your own picture and text on the sleep, power-off, restart and lock screens. Emoji now show everywhere (chats, web pages, notifications) and the keyboard has an emoji button. Update notifications are clear and no longer linger, and the PIN pad and notification panel look right again.</p>
+<h4 id="make-it-yours-settings-customize">Make it yours (Settings &gt; Customize)</h4>
+<ul>
+<li><strong>Top bar:</strong> show or hide the clock, notifications, Wi-Fi, front light, battery and "you", and put them in the order you like. Every app's top bar follows.</li>
+<li><strong>Home screen bar:</strong> choose which of Library, Reading and Apps appear at the bottom of the home screen, in which order, and add your favourite apps to it (a tap opens them). Settings always stays, so you can always come back.</li>
+<li><strong>Wallpaper:</strong> a picture behind your apps, lightened so the names stay readable (Darker / Lighter).</li>
+<li><strong>Sleep, power-off, restart and lock screens:</strong> your own picture and text on each. The lock screen shows the picture behind the PIN pad and your text at the bottom (for example "If found, please call …"). These pictures (and people's pictures) are kept by the system so they show before an encrypted home folder is open; that also means they are not encrypted themselves.</li>
+</ul>
+<h4 id="people">People</h4>
+<ul>
+<li><strong>Pictures:</strong> Settings &gt; Users &amp; lock &gt; Users (or the "you" button) adds, changes or removes your picture, picked from your Pictures, Downloads or Sketches folders. It shows on the lock screen, in "Who is reading?", in the top bar and in Settings.</li>
+<li><strong>"You" in the top bar</strong> (far right): your picture; tap it for your name, Switch user, Lock now and your picture. Switching shows the system's "Who is reading?" screen (with Cancel); the other person still needs their PIN or password.</li>
+</ul>
+<h4 id="emoji">Emoji</h4>
+<ul>
+<li><strong>Emoji and symbols are drawn</strong> in every app: chats, web pages, notifications, file names (monochrome, like everything on E Ink). Before, each one was a "?".</li>
+<li><strong>Emoji button</strong> next to Paste above the keyboard: emoji by category, the ones you used recently first.</li>
+</ul>
+<h4 id="updates">Updates</h4>
+<ul>
+<li><strong>"Check now" says what it found:</strong> a dialog tells you a new version is available (with Update…), that you are up to date, or why it could not look, and the notification for a new version comes as well. With Wi-Fi off it waits for the real answer.</li>
+<li><strong>No more stale "ready to install":</strong> once an update is installed (or a newer one replaces it), its "available" and "ready to install" notifications and its home screen banner disappear. Only one update notification at a time.</li>
+<li><strong>Calmer after waking with a PIN:</strong> notifications that arrive while the lock screen is up no longer pop up over it or half-drawn afterwards; the newest one is shown once you are back.</li>
+</ul>
+<h4 id="fixes">Fixes</h4>
+<ul>
+<li><strong>PIN pad:</strong> the tops of 1, 2 and 3 were cut off a little every time a digit was typed (the dots' redraw reached into the first row).</li>
+<li><strong>Notification panel:</strong> its rounded frame lost its corners (the panel painted a square over it); it now looks like the battery and light panels.</li>
+<li>Apps in the background now get the "woke up" event too (chat apps reconnect at once).</li>
+</ul>
+<h4 id="matrix-110-app-store">Matrix 1.1.0 (App Store)</h4>
+<ul>
+<li><strong>Encrypted messages decrypt after you verify.</strong> A message whose key reached this device only from a later point in the conversation was given up on for good; and keys asked for before verifying were never asked for again. Now such keys are requested again (from your other devices and the key backup) as soon as the device is verified or gets the backup key, and every hour after that.</li>
+<li><strong>Verification requests go out again.</strong> A request nobody answered stayed open for as long as the app ran, which in the background means for days: until then no new request was sent and incoming ones were ignored. Now it ends after 10 minutes, and asking again always sends a new one.</li>
+<li><strong>Stays connected:</strong> starts with the reader (Keep running in the background), reconnects right after sleep or when Wi-Fi comes back, restarts itself if a sync stops, and one bad message no longer stops it or loses the keys that came with it. Messages that arrived while it was off come as notifications ("3 new messages").</li>
+<li><strong>Emoji</strong> in messages, reactions and the verification screen (the pictures, not just their names).</li>
+</ul>
+<h4 id="bible-111-app-store">Bible 1.1.1 (App Store)</h4>
+<ul>
+<li>Its top bar shows the items you chose in Settings &gt; Customize.</li>
+</ul></section><section class="release" id="v0.10.0"><h2><a href="#v0.10.0">0.10.0</a></h2><p>Copy and paste, everywhere, and with your computer: GlyphexOS now has a system clipboard with a history, a Paste button in every text field, and the new KDE Connect app in the App Store sends what you copy on your computer to the reader (and back), plus files both ways. Typing is sharp, the PIN screen keeps up with quick fingers, the front-light sliders follow your finger, and the time zone chosen in the setup is kept.</p>
+<h4 id="copy-and-paste">Copy and paste</h4>
+<ul>
+<li><strong>A clipboard for the whole system, with a history.</strong> Everything you copy stays in a list (50 entries by default, pinned ones on top of that), kept in your home folder: encrypted if your home is. Settings &gt; Files &amp; apps &gt; Clipboard turns the history off or changes its size.</li>
+<li><strong>Paste in every text field.</strong> The editor above the keyboard has a Paste button next to Done: a tap inserts what you copied last, holding it offers older entries. Holding the text itself offers Paste, older entries, Copy all and Cut all.</li>
+<li><strong>Copy in more places.</strong> Lectern: select a passage, then the new copy button. Browser: hold a link for "Copy link", or "Copy page address" in the menu. Downloads offers the copied link in one tap when you add a download (long magnet links now fit).</li>
+<li><strong>Clipboard app</strong> (App Store, Tools): the whole history; copy an older entry again, pin, edit, delete, or type something to paste later.</li>
+<li>For the curious: <code>/dev/clipboard</code> reads and writes it, <code>/proc/clipboard</code> lists it, and apps use <code>gx.clipboard</code> (API level 5).</li>
+</ul>
+<h4 id="kde-connect-app-store-tools">KDE Connect (App Store, Tools)</h4>
+<ul>
+<li>The reader becomes a KDE Connect device: KDE Connect on Linux, Windows or macOS, and GSConnect on GNOME, list it when both are on the same Wi-Fi. Pair from the computer or from the app.</li>
+<li><strong>Clipboard sync:</strong> copy on the computer, paste on the reader, and the other way round. Texts and links sent with "Share" land on the clipboard too.</li>
+<li><strong>Files both ways:</strong> books sent from the computer go straight into your library (Books/Received), other files into Downloads; "Send file" sends anything on the reader to the computer's Downloads.</li>
+<li>It starts with the reader and works in the background while the reader is awake. Nothing else of KDE Connect is included, on purpose.</li>
+</ul>
+<h4 id="smoother-on-e-ink">Smoother on E Ink</h4>
+<ul>
+<li><strong>Typed text is sharp.</strong> Letters were drawn with 16 grays but shown with the fast 4-gray waveform, which cannot show the gray edges: text looked fuzzy, and the crisp redraw after a pause was skipped because the system believed the screen was already right. The fast update now shows exactly the four grays it can, and the clean-up after a pause really happens. No extra refreshes, same speed.</li>
+<li><strong>PIN screen:</strong> the dots appear as you touch, with the fastest waveform, even when you type quickly; the keypad is no longer redrawn for every digit, and everything on it is pure black and white so it never needs a slow update. OK turns black once four digits are in. In the password keyboard, Shift and the number keys now type what they show.</li>
+<li><strong>Front-light sliders follow your finger.</strong> Dragging redraws only the slider (no longer the whole panel with its gray text, which made every step a slow update), skips positions the screen could not show in time, and gives the slider one short clean-up when you let go.</li>
+</ul>
+<h4 id="fixes">Fixes</h4>
+<ul>
+<li><strong>The time zone chosen in the first-start setup is kept.</strong> The setup asked for it and then saved nothing (only Settings &gt; Date &amp; time worked).</li>
+<li>More network room for apps that listen (KDE Connect next to FTP and torrent downloads).</li>
+</ul>
+<h4 id="earlier-in-09x">Earlier in 0.9.x</h4>
+<ul>
+<li>0.9.4: the screen comes back after a long sleep (the E-Ink power chip is woken again). 0.9.3: the lock screen no longer takes the wake press for "sleep". 0.9.2: system updates download again. 0.9.1: the cold front light works.</li>
+</ul></section><section class="release" id="v0.9.4"><h2><a href="#v0.9.4">0.9.4</a></h2><p>The screen comes back after a long sleep. Since deep sleep was added, a press of the power button after more than a few seconds asleep switched the light on but the screen never changed again, until the reader was forced off. The cause was the E-Ink power chip: it was put to sleep and never woken up again.</p>
+<h4 id="waking-up">Waking up</h4>
+<ul>
+<li><strong>Fixed: after a long sleep the screen never came back.</strong> Before deep sleep GlyphexOS puts the E-Ink power chip (TI TPS65185) into its sleep mode, but nothing ever woke it again. A sleeping chip ignores the request to switch the panel voltages on, does not answer, and its "power good" signal floats high, so GlyphexOS believed the panel was powered ("rails up in 2 us" in the log instead of the normal ~24 ms) and drew every screen into a panel without voltage. The light came on, the screen stayed as it was. Short sleeps worked because the chip is only put to sleep once the reader is really in deep sleep. 0.9.3's lock screen change was not the cause.</li>
+<li>The chip is now woken right after deep sleep and before any screen update: wake pin up, wait until it answers, put back the settings its sleep mode resets (power sequence, VCOM and voltage if changed). The log says <code>tps65185: woken from SLEEP in ... us</code>.</li>
+<li>Two safety checks: "power good" must be low before the panel is switched on (high means the chip is not really awake: it is woken again), and "power good" in under 1 ms is checked against the chip itself instead of being believed.</li>
+<li><code>make test</code> runs the driver against a model of the chip that behaves like the real one in sleep mode (start, pages, deep sleep, wake, page). The old driver fails it exactly like the reader did.</li>
+</ul>
+<h4 id="earlier-in-09x">Earlier in 0.9.x</h4>
+<ul>
+<li>0.9.3: the lock screen no longer takes the release of the wake press for "sleep"; the reader stays awake during FTP transfers and update downloads.</li>
+<li>0.9.2: system updates download again. 0.9.1: the cold front light works.</li>
+</ul></section><section class="release" id="v0.9.3"><h2><a href="#v0.9.3">0.9.3</a></h2><p>The reader wakes up again after a long sleep when you use a PIN or password: before, the light flashed and it went straight back to sleep. It also stays awake while you copy files over FTP or while an update downloads.</p>
+<h4 id="waking-up">Waking up</h4>
+<ul>
+<li><strong>Fixed: after sleeping for a while, pressing the power button only flashed the light.</strong> From deep sleep the reader wakes while the button is still down and shows the lock screen at once. The lock screen then read the release of that same press as "power button pressed" and sent the reader back to sleep. The next press was also ignored (it was taken for the end of the wake press). Only a 10-second hold, which cuts the power, got it back. Short sleeps were not affected, which is why it only happened "after a while".</li>
+<li>The lock screen now follows the same power-button rules as everything else: the press that wakes the reader only wakes it, a later press puts it back to sleep, and holding 7 seconds restarts it (the lock screen used to swallow that too).</li>
+</ul>
+<h4 id="staying-awake">Staying awake</h4>
+<ul>
+<li><strong>The reader no longer falls asleep in the middle of an FTP transfer.</strong> Every FTP command and every block of a transfer counts as using the reader, so copying a large batch of books is never cut off by the automatic sleep. It falls asleep the usual time (Settings &gt; Power, 10 minutes by default) after the computer's last command.</li>
+<li>A system update that is downloading also keeps the reader awake.</li>
+</ul>
+<h4 id="updates-092">Updates (0.9.2)</h4>
+<ul>
+<li>System updates download again (they stayed on "Downloading" since 0.8.1), and the update screen can no longer hang on "Downloading".</li>
+</ul></section><section class="release" id="v0.9.2"><h2><a href="#v0.9.2">0.9.2</a></h2><p>Updates download again. Since 0.8.1 the automatic download of a new GlyphexOS never started and the update screen showed "Downloading" forever. 0.9.2 fixes that, makes sure the screen can never hang on "Downloading" again, and includes the cold front light fix from 0.9.1.</p>
+<h4 id="updates">Updates</h4>
+<ul>
+<li><strong>Fixed: a new GlyphexOS was never downloaded.</strong> Starting a download marked the update as "downloading" before the download task ran. When the update information was less than 10 minutes old (always the case for the automatic download right after a check, and for Download tapped soon after a check), the task saw "downloading" instead of "available", stopped without a word, and the update screen showed "Downloading" with no progress for good.</li>
+<li><strong>The update screen can no longer get stuck.</strong> When a download or check ends, its state is always "ready" or "failed" with a reason, never "downloading". A watchdog marks a download with no task behind it as failed (Try again works), and a download that receives no data for 2 minutes is retried.</li>
+<li>The log shows every step of a download: when it starts, its progress every 30 s, every retry and how it ended.</li>
+<li>The updater test (<code>make test</code>) now runs check, automatic download and install end to end, with the timing of a real device.</li>
+</ul>
+<h4 id="if-your-reader-is-on-081-to-091">If your reader is on 0.8.1 to 0.9.1</h4>
+<p>Those versions have the bug themselves, so they cannot download 0.9.2 on their own. Restart the reader, wait until Wi-Fi is connected, then open Settings &gt; Updates and tap Download straight away (within about a minute of the restart; do not tap Check now first). Or copy <code>glyphexos-0.9.2.gxu</code> from the release page into <code>/var/lib/glyphex/update/</code> on the card (USB or FTP); the next check then finds it already downloaded.</p>
+<h4 id="front-light-091">Front light (0.9.1)</h4>
+<ul>
+<li>The cold (white) LEDs work: brightness and the warm/cold slider control both colours like the stock Kobo firmware.</li>
+</ul></section><section class="release" id="v0.9.1"><h2><a href="#v0.9.1">0.9.1</a></h2><p>The cold (white) front light works now. Brightness and the warm/cold slider control both LED colours like the stock Kobo firmware: all the way to cold gives cool white light instead of switching the light off.</p>
+<h4 id="front-light">Front light</h4>
+<ul>
+<li><strong>Fixed: only the warm LEDs ever lit up.</strong> GlyphexOS cleared the "feedback enable" bits of the LM3630A light chip's configuration register. That took both LED strings out of the chip's boost regulation: the warm string still glowed, the cold string stayed dark. So the colour slider could only dim the warm light, all the way to cold turned the light off, and brightness only changed the warm LEDs. The stock Kobo kernel leaves these bits switched on (it only changes the PWM bits); GlyphexOS now programs the register the same way.</li>
+<li>The boot log shows the configuration register after setup (<code>frontlight: CONFIG=0x18 ...</code>) and warns if the chip does not accept it.</li>
+</ul>
+<h4 id="other">Other</h4>
+<ul>
+<li>The SD card flasher says clearly when no card reader is connected.</li>
+</ul></section><section class="release" id="v0.9.0"><h2><a href="#v0.9.0">0.9.0</a></h2><p>Your reader can now be shared and locked: each person gets their own books, apps and reading, a PIN or password lock screen at start and after sleep, and, if you want, a home folder encrypted with that PIN or password. The first-start setup asks your name, your lock, encryption, your time zone and how to update. Alarms now ring even from deep sleep, and the App Store has new apps: Clock, Hardcover and seven games.</p>
+<h4 id="users-and-the-lock-screen">Users and the lock screen</h4>
+<ul>
+<li><strong>Several people on one reader.</strong> Each has a home of their own: books, apps from the App Store, notes, highlights, app data and reading statistics. Settings &gt; Users &amp; lock adds people, switches between them and removes them. Switching closes every app and opens the other person's library.</li>
+<li><strong>A lock: none, a PIN or a password.</strong> A PIN uses a pad of big round buttons; a password uses the keyboard (Show reveals it). The lock screen shows your name and the time, can switch to another person, and is drawn by the system, so no app can cover it.</li>
+<li><strong>When it locks:</strong> when the reader starts, and (if you want) when it wakes, right away or only after it slept a while. "Lock now" is in Settings. After five wrong tries the lock waits, a little longer each time.</li>
+<li><strong>Encrypted homes, optional.</strong> Your home folder can be encrypted with your PIN or password, in the open gocryptfs format: there is no other key and no back door. A <strong>recovery key</strong> (shown once, write it down) opens it if you forget the PIN. On a PC the card can be opened with gocryptfs itself or with <code>tools/glyphex-crypt.py</code>. Encrypting and decrypting are done in place, with a progress screen, and are safe to interrupt.</li>
+</ul>
+<h4 id="first-start">First start</h4>
+<ul>
+<li>The setup now asks your name, your lock (PIN, password or none), whether to encrypt your home, your time zone, and on the Wi-Fi page whether to install system and app updates by themselves.</li>
+</ul>
+<h4 id="alarms-and-background-apps">Alarms and background apps</h4>
+<ul>
+<li><strong>Alarms that wake the reader</strong> from deep sleep at the right minute, once or on chosen weekdays. They ring on a screen of their own over whatever is open (Stop or Snooze), can turn the front light up slowly, and a missed alarm becomes a notification. Apps set them with <code>gx.alarm</code>.</li>
+<li>Apps may start in the background with each session (a reading tracker that syncs while you read). Each one can be switched off.</li>
+<li>World time zones for apps (world clocks), and Lectern now keeps a history of its reading timers for the Clock app.</li>
+</ul>
+<h4 id="for-app-makers-api-level-4">For app makers (API level 4)</h4>
+<ul>
+<li><code>gx.alarm</code>, <code>gx.users</code>, <code>gx.time.zones()</code> and <code>gx.time.localtime(utc, zone)</code>, <code>gx.net.request</code> (any method, headers and body; the answer is kept whatever its status), <code>require("json")</code>, <code>ui.ask_secret</code> (PIN pad or password entry), <code>background = auto</code> in the manifest. See docs/sdk/lua-api.md.</li>
+</ul>
+<h4 id="also">Also</h4>
+<ul>
+<li>The App Store has a <strong>Games</strong> category, and its category chips always fit on one line.</li>
+<li>Very deep folders with long names no longer fail on the card's file system.</li>
+</ul>
+<h4 id="new-in-the-app-store-separate-from-this-update">New in the App Store (separate from this update)</h4>
+<ul>
+<li><strong>Clock</strong>: clock and world clocks, alarms, timer, stopwatch, and the history of your reading timers.</li>
+<li><strong>Hardcover</strong>: your hardcover.app account on the reader (sign in with an API token from hardcover.app/account/api, saved as “Hardcover token.txt” in your home folder; signing in on the reader with a code follows): your shelves, search, book pages (status, rating, progress, review, journal, lists), reading goals, and your progress synced from the reader by itself.</li>
+<li><strong>Games</strong>: Chess (a strong engine with Easy, Medium, Hard and a fully adjustable Custom computer), Gomoku (five in a row, with its own levels and Custom computer), Sudoku, Minesweeper, 2048, Snake (made for E Ink) and Hangman.</li>
+</ul></section><section class="release" id="v0.8.2"><h2><a href="#v0.8.2">0.8.2</a></h2><p>The reader now wakes the moment you press the power button, however long it slept. Also new: Settings &gt; Storage shows exactly what uses the card and keeps logs small by itself, a proper picture viewer, a cleaner long-press menu in the library and the apps, and a tidier reading toolbar in Lectern.</p>
+<h4 id="sleep">Sleep</h4>
+<ul>
+<li><strong>Fixed: the reader was slow or hard to wake after sleeping a while.</strong> The power button could not wake the processor directly: its interrupt was never switched on for deep sleep, so a press was only noticed at the next watchdog check (every 15 s), and only if the button was still held or its edge had been recorded. Long sleeps made a miss likely. The button and the sleep cover now wake the reader at once.</li>
+<li><strong>A second, independent wake path, as in the stock Kobo firmware:</strong> the power chip remembers every press of the power button and holds its alarm line until GlyphexOS has seen it, so even a press the processor misses wakes the reader at the next check.</li>
+<li>The wake-up line in the log says which path woke the reader.</li>
+</ul>
+<h4 id="storage">Storage</h4>
+<ul>
+<li><strong>Settings &gt; Storage &gt; What uses the space</strong>: books, comics, documents, notes, pictures, downloads, apps, app data, dictionaries, fonts, reading statistics, caches, logs, downloaded updates and GlyphexOS itself, each with its size, its share of the card and its biggest files (open or delete them). Every app with its own size, data and cache (clear the cache, clear the data, remove it).</li>
+<li><strong>Logs limit themselves:</strong> at most 20 MB, and only the logs of the last 3 starts (whichever comes first, both can be changed). Old logs are removed a little at a time, every few minutes; a single very long session is continued in a new part.</li>
+<li><strong>Reading statistics</strong> are kept forever unless you choose a limit (7 days to 2 years); books keep their progress either way.</li>
+<li>Clear caches, delete old logs, delete a downloaded update, and a warning when the card is almost full (under 200 MB free by default).</li>
+</ul>
+<h4 id="reading-and-apps">Reading and apps</h4>
+<ul>
+<li>Lectern's reading toolbar has five tools with full names (Contents, Notes, Bookmark, Text, Look up) instead of six cut-off boxes; the sleep timer sits between Previous and Next at the bottom.</li>
+<li>A long press on a book, a series, an app or a folder opens a clear sheet from the bottom: the cover or icon with the details, big buttons for what you do most, the rest as a list.</li>
+<li>Pictures open in a real picture viewer (zoom with + or a double tap, drag to move, turn, save to Pictures, details) instead of a one-page book. Apps can use it (<code>ui.image_viewer</code>); a single picture file opens in a picture app when one is installed.</li>
+<li>The Wi-Fi icon sits at the same height as the bell, the light and the battery.</li>
+</ul></section><section class="release" id="v0.8.1"><h2><a href="#v0.8.1">0.8.1</a></h2><p>Updates that work: GlyphexOS 0.7.0 could not download 0.8.0. System updates now have their own screen in the system itself (Settings &gt; Updates &gt; Software update, the boot menu, or the notification), and the reader wakes up reliably after a long sleep.</p>
+<h4 id="updates">Updates</h4>
+<ul>
+<li><strong>Fixed: the update could not be downloaded</strong> ("answered 618"). The reader built the download address from GitHub's redirected, signed address for the update information, which does not work for another file. The address now comes from the release itself, or next to the address that was asked for; before every download the reader looks at the release again, and a failed download is tried three times, looking for a new address in between.</li>
+<li><strong>Software update is part of the system</strong>, drawn by GlyphexOS like the boot menu, so it works whatever home manager or apps are installed, even when they are broken: check, download with progress, install. Open it from Settings &gt; Updates, from an update notification, or from the boot menu (Update). The App Store only manages apps; its Updates tab has one row that opens the system's screen.</li>
+<li>"Download" works with Wi-Fi off: Wi-Fi is switched on for it and off again afterwards.</li>
+<li>Longer download addresses are handled (signed addresses are already 920 characters).</li>
+</ul>
+<h4 id="sleep">Sleep</h4>
+<ul>
+<li><strong>Fixed: the reader looked dead after a long sleep.</strong> A button press after hours of deep sleep could wake the processor without leaving a trace of the button, and the reader went straight back to sleep. Every wake that is not the sleep's own timer now wakes the reader.</li>
+<li>The reader no longer falls asleep while the power button is being pressed (a held button could never wake it, and holding it 10 s makes the power chip switch everything off).</li>
+<li>The power button wakes on pressing and on releasing.</li>
+<li>If the processor ever fails to come back from deep sleep, the watchdog restarts it after 40 s instead of 90 s.</li>
+<li>The wake-up line in the log records what woke the reader.</li>
+<li>Holding the power button until the reader switched off during sleep was taken for a failed deep sleep, and the reader switched to the weaker sleep mode for good. The power chip's own record now tells the two apart, and readers that were switched that way try the deep sleep again.</li>
+</ul>
+<h4 id="look">Look</h4>
+<ul>
+<li>The Wi-Fi icon in the top bars (home screen, apps, Lectern) is as big as the bell and the battery.</li>
+</ul></section><section class="release" id="v0.8.0"><h2><a href="#v0.8.0">0.8.0</a></h2><p>A library and an Apps page you arrange yourself, updates that look after themselves (checks every hour and after waking up, switching Wi-Fi on just for the check), notices and a "What's new" screen, and logs you can always reach over USB or Wi-Fi, even after a crash.</p>
+<h4 id="library">Library</h4>
+<ul>
+<li><strong>Collections</strong>: sections you name yourself ("To read", "Classics", ...). Add a book or a whole series by holding it, or select several at once. Rename, reorder and delete them under Manage collections; inside a collection, put the books in your own order.</li>
+<li><strong>Favourites</strong>, and sections for Books, Comics, Reading now, Not started and Finished.</li>
+<li><strong>Layouts</strong>: List, Grid or Shelves (a row of covers for Continue reading, Favourites, every collection and Recently added). Three cover sizes. Series as one entry or every book on its own; progress bars and the author line can be switched off.</li>
+<li><strong>Hold a book</strong> for: open, open with, favourite, add to a collection, mark as read, details, select several, delete (with a confirmation; notes and highlights are kept).</li>
+<li>More sort orders: Recently added and Progress.</li>
+</ul>
+<h4 id="apps">Apps</h4>
+<ul>
+<li>Put apps in any order (hold an app &gt; Move, then tap the place) and into <strong>folders</strong> like on a phone (hold &gt; Add to folder; drop an app on a folder while moving it).</li>
+<li>Three icon sizes (3, 4 or 5 per row) and names on or off.</li>
+<li>Hold an app to remove it, keeping or deleting its data.</li>
+</ul>
+<h4 id="updates">Updates</h4>
+<ul>
+<li><strong>Settings &gt; Updates</strong>: check every hour (or every 3 or 6 hours, daily, weekly) while the reader is in use and when it wakes up; switch Wi-Fi on for the check and off again; not below a battery level; include apps; install app updates automatically; download new GlyphexOS versions in the background (installing always waits for you). "Check now" works with Wi-Fi off too.</li>
+<li><strong>What's new</strong>: after an update the home screen shows the changes of every version since the one you had.</li>
+<li><strong>Notices from GlyphexOS</strong>: news and warnings (for example a release to skip, or to back up first) reach the reader with the update check. Important ones wait on the home screen until you tap OK. Releases can be marked recommended or critical and ask for a backup first.</li>
+<li>App Store: what is new in each app version, apps an app needs are installed with it, apps that need a newer GlyphexOS say so, and "updated" notifications.</li>
+</ul>
+<h4 id="logs-and-crashes">Logs and crashes</h4>
+<ul>
+<li>The <strong>boot menu</strong> shares the card over USB ("Connect to computer") and switches Wi-Fi with FTP on, showing the address: the logs in /var/log are reachable without opening the reader.</li>
+<li>After a crash the reader always restarts by itself. If it crashes twice in a row while starting, it starts in <strong>safe mode</strong>: Wi-Fi stays off, nothing starts by itself, and the boot menu waits with USB access to the logs.</li>
+</ul>
+<h4 id="fixed-and-changed">Fixed and changed</h4>
+<ul>
+<li>The card image no longer contains any apps: only Atrium, Lectern, the App Store and the first-start setup are part of GlyphexOS. Files and every other app come from the App Store. Apps that the 0.7.0 image put on your card stay until you remove them (hold an app &gt; Remove).</li>
+<li>An app installed twice (the 0.7.0 App Store saved updates next to the card image's copy) is no longer shown as "duplicate id": the newer copy is used and the older one deleted.</li>
+<li>Apps live in their own repository (GlyphexOS/apps) with their own build; the kernel's export list for native libraries is fixed so store apps keep loading.</li>
+<li>Background Wi-Fi checks never start FTP and never pop up "Connected" messages.</li>
+</ul></section><section class="release" id="v0.7.0"><h2><a href="#v0.7.0">0.7.0</a></h2><p>An App Store with apps from any number of sources, updates of GlyphexOS over Wi-Fi, a first-start setup, and a system that recovers by itself when an app misbehaves.</p>
+<h4 id="new">New</h4>
+<ul>
+<li><strong>App Store</strong> (built in): browse by category, install, update and remove apps; GlyphexOS updates on its Updates tab. Add your own app repositories under Sources (docs/sdk/app-repositories.md).</li>
+<li><strong>System updates</strong>: a daily check over Wi-Fi, a notification, a verified download and a journaled install that survives a power cut. Books, apps and settings are kept.</li>
+<li><strong>First-start setup</strong>: front light, your name (the home folder), Wi-Fi.</li>
+<li>Apps are no longer part of the system image: they come from the App Store. Built in: Atrium, Lectern, Files, App Store, Setup.</li>
+<li>A system HTTPS client for packages (<code>gx.net</code>).</li>
+</ul>
+<h4 id="fixed">Fixed</h4>
+<ul>
+<li>Bible: opening a Bible took minutes on the Kobo (an O(n²) parse) and froze the device; imports now run in the background.</li>
+<li>Kernel panic after typing into a web page (a leaked JavaScript object tripped a check when the page closed).</li>
+<li>A crash in an app's native code no longer stops the system; an app stuck in native code is removed after a few seconds; an app that keeps failing can be reset; after a kernel panic in normal use the reader restarts by itself.</li>
+<li>Browser: taps on buttons inside inline blocks went to the wrong element; DDoS-Guard's picture CAPTCHA (Anna's Archive) can be solved in the page.</li>
+<li>The boot no longer flashes the front light (the test is on the hardware status screen).</li>
+</ul></section></main>
+<footer><div class="bar">
+<p>GlyphexOS is free software under the GNU GPL v3, made with AI (<a href="/docs/ai/">what that means</a>) and by one person who reads on it every day.
+Not affiliated with Rakuten Kobo, E Ink or NXP. Kobo and Clara are trademarks of Rakuten Kobo Inc.</p>
+<p><a href="https://github.com/GlyphexOS/glyphexos.github.io">Source of this site</a> · no cookies, no tracking, no fonts from elsewhere</p>
+</div></footer>
+</body>
+</html>
