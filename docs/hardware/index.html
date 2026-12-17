@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hardware Reference — Kobo Clara HD N249 (GlyphexOS) · GlyphexOS</title>
+<meta name="description" content="Everything here was verified against this device&#x27;s own stock firmware (the device tree U-Boot passes to the kernel, the decompressed stock kernel and the raw boot area — see stock-firmware/README.md) and agrees with mainline imx6sll-kobo-clarahd.dts / e60k02.dtsi.">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="canonical" href="https://glyphexos.github.io/docs/hardware/">
+<meta property="og:title" content="Hardware Reference — Kobo Clara HD N249 (GlyphexOS) · GlyphexOS">
+<meta property="og:image" content="https://glyphexos.github.io/img/og.png">
+</head>
+<body>
+<header class="top"><div class="bar wide">
+<a class="brand" href="/"><img src="/img/mark.svg" alt="" width="28" height="28"><span>GlyphexOS</span></a>
+<nav><a href="/docs/install/">Install</a><a href="/docs/" aria-current=page>Guides</a><a href="/apps/">Apps</a><a href="/changelog/">Changelog</a><a href="/docs/making-an-app/">Develop</a><a href="https://github.com/GlyphexOS">GitHub</a></nav>
+</div></header>
+<div class="docs"><nav class="side" aria-label="Guides"><h2>Using it</h2><ul><li><a href="/docs/install/">Install</a></li><li><a href="/docs/first-steps/">First steps</a></li><li><a href="/docs/books/">Books and the library</a></li><li><a href="/docs/files/">Getting files on and off</a></li><li><a href="/docs/apps/">Apps and the App Store</a></li><li><a href="/docs/updates/">Updates</a></li><li><a href="/docs/people/">People, locks, encryption</a></li><li><a href="/docs/vpn/">VPN</a></li><li><a href="/docs/desktop/">GlyphexOS Desktop</a></li><li><a href="/docs/trouble/">When something goes wrong</a></li><li><a href="/docs/going-back/">Going back</a></li><li><a href="/docs/known-issues/">Known issues</a></li></ul><h2>Writing apps</h2><ul><li><a href="/docs/making-an-app/">Making an app</a></li><li><a href="/docs/sdk/">The SDK at a glance</a></li><li><a href="/docs/tutorial/">Tutorial</a></li><li><a href="/docs/simulator/">The simulator</a></li><li><a href="/docs/packages/">Packages</a></li><li><a href="/docs/ui-toolkit/">The UI toolkit</a></li><li><a href="/docs/lua-api/">Lua API</a></li><li><a href="/docs/translations/">Translations</a></li><li><a href="/docs/notifications/">Notifications</a></li><li><a href="/docs/files-api/">Files</a></li><li><a href="/docs/filesystem/">File system layout</a></li><li><a href="/docs/settings/">Settings</a></li><li><a href="/docs/native/">Native code</a></li><li><a href="/docs/annotations/">Highlights and notes</a></li><li><a href="/docs/grayscale/">Gray pictures</a></li><li><a href="/docs/reading-managers/">Reading managers</a></li><li><a href="/docs/home-managers/">Home managers</a></li><li><a href="/docs/lectern/">Lectern</a></li><li><a href="/docs/atrium/">Atrium</a></li><li><a href="/docs/app-repositories/">App repositories</a></li><li><a href="/docs/your-own-repository/">Your own repository</a></li><li><a href="/docs/browser/">The Browser</a></li><li><a href="/docs/web-engine/">The web engine</a></li><li><a href="/docs/manga-sources/">Manga sources</a></li></ul><h2>Inside the system</h2><ul><li><a href="/docs/overview/">Overview</a></li><li><a href="/docs/architecture/">Architecture</a></li><li><a href="/docs/building/">Building</a></li><li><a href="/docs/system-updates/">How updates work</a></li><li><a href="/docs/display-refresh/">Display refresh</a></li><li><a href="/docs/waveform/">Waveforms</a></li><li><a href="/docs/power/">Power</a></li><li><a href="/docs/wifi/">Wi-Fi, FTP, USB</a></li><li><a href="/docs/storage/">Storage</a></li><li><a href="/docs/encryption/">Encrypted homes</a></li><li><a href="/docs/users/">Users and the lock</a></li><li><a href="/docs/clipboard/">Clipboard</a></li><li><a href="/docs/dictionaries/">Dictionaries</a></li><li><a href="/docs/hardware/" aria-current=page>Hardware</a></li></ul><h2>The project</h2><ul><li><a href="/docs/contributing/">Contributing</a></li><li><a href="/docs/contributing-apps/">Contributing apps</a></li><li><a href="/docs/policies/">App policies</a></li><li><a href="/docs/ai/">AI</a></li><li><a href="/docs/security/">Security</a></li><li><a href="/docs/conduct/">Code of conduct</a></li><li><a href="/docs/logo/">The logo</a></li></ul></nav><main class="prose"><p class="crumb"><a href="/docs/">Guides</a> › Inside the system</p><h1 id="hardware-reference-kobo-clara-hd-n249-glyphexos">Hardware Reference — Kobo Clara HD N249 (GlyphexOS)</h1>
+<p>Everything here was verified against this device's own stock firmware (the
+device tree U-Boot passes to the kernel, the decompressed stock kernel and the
+raw boot area — see <code>stock-firmware/README.md</code>) and agrees with mainline
+<code>imx6sll-kobo-clarahd.dts</code> / <code>e60k02.dtsi</code>.</p>
+<h2 id="soc">SoC</h2>
+<ul>
+<li>NXP i.MX6SLL, 1× Cortex-A9 (r0p?, VFPv3-D32 + NEON), up to 1 GHz</li>
+<li>GIC (PL390) at 0x00A01000 (distributor) / 0x00A00100 (CPU interface)</li>
+<li>PL310 L2 cache at 0x00A02000 (GlyphexOS keeps it disabled for now)</li>
+</ul>
+<h2 id="memory-map-used-by-glyphexos">Memory map (used by GlyphexOS)</h2>
+<table>
+<thead>
+<tr>
+<th>Range</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0x80000000–0x807FFFFF</td>
+<td>free (U-Boot area at boot)</td>
+</tr>
+<tr>
+<td>0x80800000–</td>
+<td>kernel image (U-Boot <code>loadaddr</code>), then .bss, stacks, heap</td>
+</tr>
+<tr>
+<td>0x83000000</td>
+<td>U-Boot's device tree at entry (parsed before the heap grows)</td>
+</tr>
+<tr>
+<td>heap – 0x9BFFFFFF</td>
+<td>newlib heap (≈440 MB)</td>
+</tr>
+<tr>
+<td>0x9C000000–0x9FFFFFFF</td>
+<td>uncached DMA region (waveform, EPDC buffers)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="peripherals-and-addresses">Peripherals and addresses</h2>
+<table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Base</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UART1</td>
+<td>0x02020000</td>
+<td>console, 115200 8N1 (J4)</td>
+</tr>
+<tr>
+<td>GPT</td>
+<td>0x02098000</td>
+<td>1 MHz free-running from the 24 MHz crystal: uptime + RTOS tick</td>
+</tr>
+<tr>
+<td>GPIO1–6</td>
+<td>0x0209C000 + n·0x4000</td>
+<td></td>
+</tr>
+<tr>
+<td>WDOG1</td>
+<td>0x020BC000</td>
+<td>serviced if U-Boot enabled it</td>
+</tr>
+<tr>
+<td>CCM / ANATOP</td>
+<td>0x020C4000 / 0x020C8000</td>
+<td></td>
+</tr>
+<tr>
+<td>USBPHY1</td>
+<td>0x020C9000</td>
+<td></td>
+</tr>
+<tr>
+<td>SRC</td>
+<td>0x020D8000</td>
+<td>reset reason (SRSR)</td>
+</tr>
+<tr>
+<td>IOMUXC</td>
+<td>0x020E0000</td>
+<td></td>
+</tr>
+<tr>
+<td>PXP</td>
+<td>0x020F0000</td>
+<td>waveform engine (WFE-B, "V3P") builds the EPDC working buffer (<code>drivers/epdc/pxp.c</code>)</td>
+</tr>
+<tr>
+<td>EPDC</td>
+<td>0x020F4000</td>
+<td>IRQ 129</td>
+</tr>
+<tr>
+<td>USB OTG1</td>
+<td>0x02184000</td>
+<td></td>
+</tr>
+<tr>
+<td>uSDHC2</td>
+<td>0x02194000</td>
+<td>internal microSD (boot + root)</td>
+</tr>
+<tr>
+<td>uSDHC3</td>
+<td>0x02198000</td>
+<td>Wi-Fi (SDIO)</td>
+</tr>
+<tr>
+<td>I2C1/2/3</td>
+<td>0x021A0000 / 0x021A4000 / 0x021A8000</td>
+<td>100 kHz</td>
+</tr>
+<tr>
+<td>OCOTP</td>
+<td>0x021BC000</td>
+<td>unique ID, thermal calibration</td>
+</tr>
+</tbody>
+</table>
+<h2 id="board-devices">Board devices</h2>
+<table>
+<thead>
+<tr>
+<th>Device</th>
+<th>Bus / pins</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ricoh RC5T619 PMIC</td>
+<td>I2C3 @ 0x32, IRQ GPIO5_11</td>
+<td>regulators, charger, fuel gauge, RTC, power-off</td>
+</tr>
+<tr>
+<td>TI TPS65185 E-Ink PMIC</td>
+<td>I2C2 @ 0x68</td>
+<td>PWRALL GPIO2_14, WAKEUP GPIO2_7, PWRUP GPIO2_8, VCOM_CTRL GPIO2_3, PWRGOOD GPIO2_13, nINT GPIO2_9</td>
+</tr>
+<tr>
+<td>Cypress TT21000 touch (cyttsp5)</td>
+<td>I2C2 @ 0x24</td>
+<td>IRQ GPIO5_6 (low = report pending), reset GPIO5_13 (active low). Some E60K02 boards have a FocalTech @ 0x38 instead</td>
+</tr>
+<tr>
+<td>TI LM3630A front light</td>
+<td>I2C1 @ 0x36</td>
+<td>enable GPIO2_10; bank A = warm, bank B = cold. <strong>No MSP430 on this board.</strong></td>
+</tr>
+<tr>
+<td>Realtek RTL8189FS Wi-Fi</td>
+<td>uSDHC3 (SDIO)</td>
+<td>power GPIO4_29 (high), reset GPIO5_0 (low)</td>
+</tr>
+<tr>
+<td>Power button</td>
+<td>GPIO5_8</td>
+<td>active low</td>
+</tr>
+<tr>
+<td>Hall (cover) sensor</td>
+<td>GPIO5_12</td>
+<td>active low = cover closed</td>
+</tr>
+<tr>
+<td>White LED</td>
+<td>GPIO5_7</td>
+<td>active low</td>
+</tr>
+</tbody>
+</table>
+<h2 id="display">Display</h2>
+<ul>
+<li>E Ink Carta 6", 1448×1072 native scan order (the long side is the scan line), 16 gray levels</li>
+<li>Stock panel mode "PENG060D" (recovered from the stock kernel's EPDC mode table):
+  85 Hz, pixel clock 80 MHz (PLL3 480 MHz ÷ 6), left/right margin 16/102, upper/lower 4/4,
+  hsync 28, vsync 2; TCE: vscan holdoff 4, SDOED 10/20, SDOEZ 10/20, GDCLK_HP 562,
+  GDSP 662, GDOE 0, GDCLK 225, 3 source-driver chip enables</li>
+<li>Waveform: see <code>docs/waveform.md</code></li>
+<li>VCOM: kept as stored in the TPS65185 (the stock kernel only overrides it from HW CONFIG,
+  whose VCOM bytes are 0 on this board)</li>
+<li>TPS65185 sleep: WAKEUP (GPIO2_7) low = SLEEP. In SLEEP the chip does not answer on I2C,
+  ignores PWRUP, resets its registers, and releases PWRGOOD, which then <strong>reads high</strong>.
+  After deep sleep WAKEUP must go high again and the power sequence be rewritten before
+  the next update (<code>tps65185_wake()</code>); up to 0.9.3 it never was, and the screen stayed
+  dead after every long sleep while the log said "rails up in 2 us". Real rails take ~24 ms.</li>
+<li>Orientation: the stock UI rotates in software; GlyphexOS uses <code>display.rotation</code> in
+  <code>/etc/glyphex.conf</code> (portrait <code>cw</code> by default)</li>
+</ul>
+<h2 id="sd-card-layout-stock-and-glyphexos">SD card layout (stock and GlyphexOS)</h2>
+<table>
+<thead>
+<tr>
+<th>Sector</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>MBR</td>
+</tr>
+<tr>
+<td>2</td>
+<td>U-Boot (i.MX IVT image)</td>
+</tr>
+<tr>
+<td>1023/1024</td>
+<td>NTX header / HW CONFIG v3.0 (board description, 110 bytes)</td>
+</tr>
+<tr>
+<td>1029/1030</td>
+<td>NTX header / MCU firmware blob (unused on this board)</td>
+</tr>
+<tr>
+<td>1285/1286</td>
+<td>NTX header / device tree U-Boot passes to the kernel</td>
+</tr>
+<tr>
+<td>1536</td>
+<td>U-Boot environment (<code>bootcmd</code> → <code>load_ntxkernel</code>, <code>bootz 0x80800000</code>)</td>
+</tr>
+<tr>
+<td>2048</td>
+<td>kernel (plain ARM zImage; GlyphexOS puts its image here)</td>
+</tr>
+<tr>
+<td>14335/14336</td>
+<td>NTX header / E-Ink waveform (2.6 MB)</td>
+</tr>
+<tr>
+<td>49152</td>
+<td>partition 1 (stock: ext4 rootfs; GlyphexOS: ext2 root, 256 MiB)</td>
+</tr>
+</tbody>
+</table>
+<p>The "NTX header" is the last 16 bytes of the preceding sector: magic
+<code>ff f5 af ff 78 56 34 12</code> followed by the 32-bit little-endian payload size.</p>
+<h2 id="debug">Debug</h2>
+<ul>
+<li>UART1 115200 8N1 on J4 (see <code>hardware/serial-console.md</code>)</li>
+<li>Without serial: the log on the SD card (<code>/var/log/latest.log</code>) and the white LED
+  (solid = kernel started but hung early; double blink every 2 s = running)</li>
+</ul><p class="edit"><a href="https://github.com/GlyphexOS/GlyphexOS/edit/main/docs/hardware.md">Improve this page on GitHub</a></p></main></div>
+<footer><div class="bar wide">
+<p>GlyphexOS is free software under the GNU GPL v3, made with AI (<a href="/docs/ai/">what that means</a>) and by one person who reads on it every day.
+Not affiliated with Rakuten Kobo, E Ink or NXP. Kobo and Clara are trademarks of Rakuten Kobo Inc.</p>
+<p><a href="https://github.com/GlyphexOS/glyphexos.github.io">Source of this site</a> · no cookies, no tracking, no fonts from elsewhere</p>
+</div></footer>
+</body>
+</html>

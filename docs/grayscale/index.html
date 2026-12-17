@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Greyscale: gx.gray (API level 7, GlyphexOS 0.12) · GlyphexOS</title>
+<meta name="description" content="The screen shows 16 levels of grey. Colour in a picture file is only weight: more to store and, above all, more to decode every time the picture is shown. gx.gray is the system&#x27;s converter (userspace/lib/grayscale.c). Use it when your app keeps pictures: downloads, covers, avatars, wallpapers. The Greyscale app in the App Store is a screen on top of it.">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="canonical" href="https://glyphexos.github.io/docs/grayscale/">
+<meta property="og:title" content="Greyscale: gx.gray (API level 7, GlyphexOS 0.12) · GlyphexOS">
+<meta property="og:image" content="https://glyphexos.github.io/img/og.png">
+</head>
+<body>
+<header class="top"><div class="bar wide">
+<a class="brand" href="/"><img src="/img/mark.svg" alt="" width="28" height="28"><span>GlyphexOS</span></a>
+<nav><a href="/docs/install/">Install</a><a href="/docs/" aria-current=page>Guides</a><a href="/apps/">Apps</a><a href="/changelog/">Changelog</a><a href="/docs/making-an-app/">Develop</a><a href="https://github.com/GlyphexOS">GitHub</a></nav>
+</div></header>
+<div class="docs"><nav class="side" aria-label="Guides"><h2>Using it</h2><ul><li><a href="/docs/install/">Install</a></li><li><a href="/docs/first-steps/">First steps</a></li><li><a href="/docs/books/">Books and the library</a></li><li><a href="/docs/files/">Getting files on and off</a></li><li><a href="/docs/apps/">Apps and the App Store</a></li><li><a href="/docs/updates/">Updates</a></li><li><a href="/docs/people/">People, locks, encryption</a></li><li><a href="/docs/vpn/">VPN</a></li><li><a href="/docs/desktop/">GlyphexOS Desktop</a></li><li><a href="/docs/trouble/">When something goes wrong</a></li><li><a href="/docs/going-back/">Going back</a></li><li><a href="/docs/known-issues/">Known issues</a></li></ul><h2>Writing apps</h2><ul><li><a href="/docs/making-an-app/">Making an app</a></li><li><a href="/docs/sdk/">The SDK at a glance</a></li><li><a href="/docs/tutorial/">Tutorial</a></li><li><a href="/docs/simulator/">The simulator</a></li><li><a href="/docs/packages/">Packages</a></li><li><a href="/docs/ui-toolkit/">The UI toolkit</a></li><li><a href="/docs/lua-api/">Lua API</a></li><li><a href="/docs/translations/">Translations</a></li><li><a href="/docs/notifications/">Notifications</a></li><li><a href="/docs/files-api/">Files</a></li><li><a href="/docs/filesystem/">File system layout</a></li><li><a href="/docs/settings/">Settings</a></li><li><a href="/docs/native/">Native code</a></li><li><a href="/docs/annotations/">Highlights and notes</a></li><li><a href="/docs/grayscale/" aria-current=page>Gray pictures</a></li><li><a href="/docs/reading-managers/">Reading managers</a></li><li><a href="/docs/home-managers/">Home managers</a></li><li><a href="/docs/lectern/">Lectern</a></li><li><a href="/docs/atrium/">Atrium</a></li><li><a href="/docs/app-repositories/">App repositories</a></li><li><a href="/docs/your-own-repository/">Your own repository</a></li><li><a href="/docs/browser/">The Browser</a></li><li><a href="/docs/web-engine/">The web engine</a></li><li><a href="/docs/manga-sources/">Manga sources</a></li></ul><h2>Inside the system</h2><ul><li><a href="/docs/overview/">Overview</a></li><li><a href="/docs/architecture/">Architecture</a></li><li><a href="/docs/building/">Building</a></li><li><a href="/docs/system-updates/">How updates work</a></li><li><a href="/docs/display-refresh/">Display refresh</a></li><li><a href="/docs/waveform/">Waveforms</a></li><li><a href="/docs/power/">Power</a></li><li><a href="/docs/wifi/">Wi-Fi, FTP, USB</a></li><li><a href="/docs/storage/">Storage</a></li><li><a href="/docs/encryption/">Encrypted homes</a></li><li><a href="/docs/users/">Users and the lock</a></li><li><a href="/docs/clipboard/">Clipboard</a></li><li><a href="/docs/dictionaries/">Dictionaries</a></li><li><a href="/docs/hardware/">Hardware</a></li></ul><h2>The project</h2><ul><li><a href="/docs/contributing/">Contributing</a></li><li><a href="/docs/contributing-apps/">Contributing apps</a></li><li><a href="/docs/policies/">App policies</a></li><li><a href="/docs/ai/">AI</a></li><li><a href="/docs/security/">Security</a></li><li><a href="/docs/conduct/">Code of conduct</a></li><li><a href="/docs/logo/">The logo</a></li></ul></nav><main class="prose"><p class="crumb"><a href="/docs/">Guides</a> › Writing apps</p><h1 id="greyscale-gxgray-api-level-7-glyphexos-012">Greyscale: <code>gx.gray</code> (API level 7, GlyphexOS 0.12)</h1>
+<p>The screen shows 16 levels of grey. Colour in a picture file is only weight:
+more to store and, above all, more to decode every time the picture is
+shown. <code>gx.gray</code> is the system's converter (<code>userspace/lib/grayscale.c</code>). Use
+it when your app keeps pictures: downloads, covers, avatars, wallpapers.
+The <strong>Greyscale</strong> app in the App Store is a screen on top of it.</p>
+<p>You never need it just to <em>show</em> a picture: <code>gx.image.load</code> already decodes
+straight to grey.</p>
+<h2 id="pictures">Pictures</h2>
+<pre><code class="language-lua">local r, err = gx.gray.convert(src, dst, { max_w = 1072, max_h = 1448 })
+if r then print(r.path, r.w, r.h, r.bytes_in, r.bytes_out, r.already) end
+</code></pre>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gx.gray.convert(src, dst, [opts])</code></td>
+<td>read <code>src</code> (anything the system can decode), write a grey copy to <code>dst</code>. <code>src</code> and <code>dst</code> may be the same file</td>
+</tr>
+<tr>
+<td><code>gx.gray.info(path)</code></td>
+<td><code>{ w, h, gray }</code> without decoding the picture, or <code>nil, err</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>JPEG stays JPEG (one component instead of three), PNG stays PNG (8-bit
+  grey, transparency kept). Everything else (WebP, GIF, BMP, …) becomes a
+  JPEG, or a PNG if it has transparency.</li>
+<li>The result always has the extension of what it is: <code>photo.webp</code> becomes
+  <code>photo.jpg</code>, and a <code>dst</code> without an extension gets one. <strong>Use <code>r.path</code></strong>,
+  not <code>dst</code>. If you replace a file and the name changed, remove the old one.</li>
+<li>Phone photos are turned upright (EXIF orientation).</li>
+<li><code>r.already = true</code>: the picture was grey and small enough. <code>dst</code> is then a
+  plain copy (nothing is written when it is the same file).</li>
+</ul>
+<p><code>opts</code> (all optional):</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>max_w</code>, <code>max_h</code></td>
+<td>shrink to fit, aspect kept; never enlarges</td>
+</tr>
+<tr>
+<td><code>quality</code></td>
+<td>JPEG 1–100, default 85</td>
+</tr>
+<tr>
+<td><code>contrast</code></td>
+<td><code>true</code>: stretch the levels so the darkest grey becomes black and the lightest white</td>
+</tr>
+</tbody>
+</table>
+<h2 id="books-and-comics">Books and comics</h2>
+<pre><code class="language-lua">local job, err = gx.gray.book(src, dst, opts)
+local function step()
+  local p, e = job:step()              -- one picture (or other file of the book)
+  if not p then fail(e)
+  elseif p.finished then done(p)
+  else show(p.done, p.total); ui.after(10, step) end
+end
+</code></pre>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gx.gray.is_book(path)</code></td>
+<td>EPUB, KEPUB, CBZ or CBR</td>
+</tr>
+<tr>
+<td><code>gx.gray.book(src, dst, [opts])</code></td>
+<td>a job, or <code>nil, err</code> (damaged, copy-protected, no space)</td>
+</tr>
+<tr>
+<td><code>job:step()</code></td>
+<td><code>{ done, total, name, converted, already, kept, bytes_in, bytes_out, finished }</code>, or <code>nil, err</code>. The counts and bytes are those of the pictures so far; <code>kept</code>: pictures left as they are</td>
+</tr>
+<tr>
+<td><code>job:cancel()</code></td>
+<td>stop; nothing is left behind. Also happens when the job is collected</td>
+</tr>
+</tbody>
+</table>
+<p>Only the pictures change. Text, styles, fonts and metadata are copied byte
+for byte, still compressed. Inside an EPUB every file keeps its name and type
+(the book lists them), so a WebP or GIF picture there stays in colour; in a
+comic it becomes a JPEG. A CBR becomes a CBZ, so give <code>dst</code> the extension
+<code>.cbz</code>. PDF and MOBI cannot be changed.</p>
+<p>Call <code>step</code> from a timer, as above, so your app can answer taps in between.
+While a conversion runs, the reader does not fall asleep by itself.</p>
+<h2 id="safety">Safety</h2>
+<p>The result is written to <code>&lt;dst&gt;.part</code> and takes the name of <code>dst</code> only when
+it is complete. Stopping, sleep, an error or an empty battery never leaves a
+damaged picture or book.</p>
+<h2 id="from-c">From C</h2>
+<p><code>include/glyphex/grayscale.h</code>: <code>gray_convert_file</code>, <code>gray_convert_mem</code>,
+<code>gray_book_open/step/close</code> and <code>jpeg_encode_gray</code> (a baseline encoder that
+writes a single component; <code>stb_image_write</code> always writes three). Tests:
+<code>make -C tools/tests gray</code> compares every result with Pillow.</p><p class="edit"><a href="https://github.com/GlyphexOS/GlyphexOS/edit/main/docs/sdk/grayscale.md">Improve this page on GitHub</a></p></main></div>
+<footer><div class="bar wide">
+<p>GlyphexOS is free software under the GNU GPL v3, made with AI (<a href="/docs/ai/">what that means</a>) and by one person who reads on it every day.
+Not affiliated with Rakuten Kobo, E Ink or NXP. Kobo and Clara are trademarks of Rakuten Kobo Inc.</p>
+<p><a href="https://github.com/GlyphexOS/glyphexos.github.io">Source of this site</a> · no cookies, no tracking, no fonts from elsewhere</p>
+</div></footer>
+</body>
+</html>

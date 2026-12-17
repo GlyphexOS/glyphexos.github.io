@@ -1,0 +1,89 @@
+<!-- title: GlyphexOS | desc: An operating system for the Kobo Clara HD, written from scratch: its own kernel, drivers, reading app and App Store. -->
+<main>
+<section class="hero bar">
+  <div class="hero-text">
+    <h1>A new operating system for the Kobo Clara&nbsp;HD.</h1>
+    <p class="lead">GlyphexOS replaces the software of the reader with one written from scratch: its own kernel,
+    its own drivers for the E&nbsp;Ink screen, the light and Wi-Fi, a library that understands series, and an App Store.
+    It is not Linux.</p>
+    <p class="cta"><a class="button" href="/docs/install/">Install it</a>
+    <a href="https://github.com/GlyphexOS/GlyphexOS">Source code</a></p>
+    <p class="small">Version {{version}} · free software (GPL v3) · <a href="/changelog/">what is new</a></p>
+  </div>
+  <figure class="device hero-device"><img src="/img/page.png" alt="A page of Pride and Prejudice on the reader" width="1072" height="1448"></figure>
+</section>
+
+<section class="bar note">
+  <p><strong>Before you go on.</strong> This is made with AI: most of the code was written with Claude, by Anthropic,
+  for one person's reader, and then tested on it every day. It is shared because somebody else might want their Kobo
+  to work this way too. If you have a problem with AI, that is fine: simply don't use it.
+  <a href="/docs/ai/">More about that.</a></p>
+</section>
+
+<section class="bar shots">
+  <figure><div class="device"><img src="/img/library.png" alt="The library: books being read on top, the others below" width="1072" height="1448" loading="lazy"></div>
+    <figcaption><strong>The library.</strong> What you are reading on top. Numbered folders become series, manga chapters included.</figcaption></figure>
+  <figure><div class="device"><img src="/img/menu.png" alt="The menu while reading" width="1072" height="1448" loading="lazy"></div>
+    <figcaption><strong>Reading.</strong> Tap the middle for the menu. Time left comes from your own speed, not from a guess.</figcaption></figure>
+  <figure><div class="device"><img src="/img/light.png" alt="Brightness and colour temperature" width="1072" height="1448" loading="lazy"></div>
+    <figcaption><strong>The light.</strong> Brightness and warmth apart, down to levels that do not wake anyone.</figcaption></figure>
+</section>
+
+<section class="bar two">
+  <div class="prose">
+    <h2>What it does</h2>
+    <dl class="facts">
+      <dt>Books</dt><dd>EPUB, KEPUB, MOBI, AZW3, FB2, PDF, CBZ, CBR, TXT, HTML, RTF. Fonts, margins, hyphenation,
+      highlights, notes, dictionaries. Books with copy protection do not open.</dd>
+      <dt>The screen</dt><dd>Driven directly with the waveform of your own panel. Every change gets the refresh
+      that suits it, ghosting is tracked and cleaned up, and switching on does not flash.</dd>
+      <dt>Updates</dt><dd>Over Wi-Fi, for the system and for apps. A power cut in the middle leaves the old version
+      or the new one, never half of each.</dd>
+      <dt>Files</dt><dd>USB, FTP over Wi-Fi, KDE Connect, or the card in a computer with GlyphexOS Desktop.</dd>
+      <dt>People</dt><dd>Several readers with a PIN or password, and homes encrypted in the open gocryptfs format.</dd>
+      <dt>Network</dt><dd>WireGuard VPN for everything or for the apps you choose.</dd>
+      <dt>Apps</dt><dd>{{apps}} in the store: a browser, Matrix chat, Hardcover and AniList, feeds, catalogues of free
+      books and calibre servers, the Bible, the Quran, Sefaria, a calendar, chess, go. <a href="/apps/">All of them.</a></dd>
+    </dl>
+  </div>
+  <div class="prose">
+    <h2>What it is not</h2>
+    <ul>
+      <li>It runs on <strong>the Kobo Clara HD only</strong> (model N249). Not on the Clara 2E, BW or Colour, and not on
+      other e-readers.</li>
+      <li>It is not finished. The <a href="/docs/known-issues/">list of known issues</a> is honest.</li>
+      <li>There is no Kobo store and no OverDrive. Your Kobo account is not used.</li>
+      <li>Nothing is sent anywhere. No account, no statistics, no advertising.</li>
+    </ul>
+    <h2>Unix inside</h2>
+    <p>One file tree on an ext2 card, <code>/dev</code>, <code>/proc</code>, settings as text in <code>/etc</code>,
+    logs in <code>/var/log</code>. Apps are Lua, with C where it has to be fast, and a simulator runs them on your PC
+    exactly as on the reader. <a href="/docs/making-an-app/">Write one.</a></p>
+  </div>
+</section>
+
+<section class="bar two lang">
+  <figure><div class="device small"><img src="/img/ar.png" alt="The library in Arabic, mirrored from right to left" width="1072" height="1448" loading="lazy"></div></figure>
+  <div class="prose">
+    <h2>24 languages</h2>
+    <p>Arabic, Chinese, Czech, Dutch, English, French, German, Greek, Hebrew, Hindi, Indonesian, Italian, Japanese,
+    Korean, Persian, Polish, Portuguese, Russian, Spanish, Swedish, Thai, Turkish, Ukrainian and Vietnamese.</p>
+    <p>In Arabic, Hebrew and Persian the whole screen turns around, except what must not: chess boards, clocks and the
+    keyboard. The first question after switching on is the language, with the question asked in each of them.</p>
+    <p>The translations were made with AI and are certainly not perfect.
+    <a href="/docs/translations/">Correcting one</a> is a matter of minutes.</p>
+  </div>
+</section>
+
+<section class="bar start">
+  <h2>Getting it</h2>
+  <ol class="steps">
+    <li><strong>Open the reader</strong> and take out its memory card. It is held by clips.</li>
+    <li><strong>Copy the card</strong> with <a href="https://github.com/GlyphexOS/desktop/releases">GlyphexOS Desktop</a>
+    for Windows, macOS or Linux. That copy is your way back.</li>
+    <li><strong>Install</strong> GlyphexOS on that card or, better, on a second one.</li>
+    <li><strong>Switch on</strong> and answer a few questions. From then on it updates itself.</li>
+  </ol>
+  <p><a class="button" href="/docs/install/">The full guide</a></p>
+</section>
+</main>

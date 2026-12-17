@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building, Testing, Flashing and Reading Logs · GlyphexOS</title>
+<meta name="description" content="make image puts the built-in packages on the card. Apps come from the App Store. See sdk/README.md.">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="canonical" href="https://glyphexos.github.io/docs/building/">
+<meta property="og:title" content="Building, Testing, Flashing and Reading Logs · GlyphexOS">
+<meta property="og:image" content="https://glyphexos.github.io/img/og.png">
+</head>
+<body>
+<header class="top"><div class="bar wide">
+<a class="brand" href="/"><img src="/img/mark.svg" alt="" width="28" height="28"><span>GlyphexOS</span></a>
+<nav><a href="/docs/install/">Install</a><a href="/docs/" aria-current=page>Guides</a><a href="/apps/">Apps</a><a href="/changelog/">Changelog</a><a href="/docs/making-an-app/">Develop</a><a href="https://github.com/GlyphexOS">GitHub</a></nav>
+</div></header>
+<div class="docs"><nav class="side" aria-label="Guides"><h2>Using it</h2><ul><li><a href="/docs/install/">Install</a></li><li><a href="/docs/first-steps/">First steps</a></li><li><a href="/docs/books/">Books and the library</a></li><li><a href="/docs/files/">Getting files on and off</a></li><li><a href="/docs/apps/">Apps and the App Store</a></li><li><a href="/docs/updates/">Updates</a></li><li><a href="/docs/people/">People, locks, encryption</a></li><li><a href="/docs/vpn/">VPN</a></li><li><a href="/docs/desktop/">GlyphexOS Desktop</a></li><li><a href="/docs/trouble/">When something goes wrong</a></li><li><a href="/docs/going-back/">Going back</a></li><li><a href="/docs/known-issues/">Known issues</a></li></ul><h2>Writing apps</h2><ul><li><a href="/docs/making-an-app/">Making an app</a></li><li><a href="/docs/sdk/">The SDK at a glance</a></li><li><a href="/docs/tutorial/">Tutorial</a></li><li><a href="/docs/simulator/">The simulator</a></li><li><a href="/docs/packages/">Packages</a></li><li><a href="/docs/ui-toolkit/">The UI toolkit</a></li><li><a href="/docs/lua-api/">Lua API</a></li><li><a href="/docs/translations/">Translations</a></li><li><a href="/docs/notifications/">Notifications</a></li><li><a href="/docs/files-api/">Files</a></li><li><a href="/docs/filesystem/">File system layout</a></li><li><a href="/docs/settings/">Settings</a></li><li><a href="/docs/native/">Native code</a></li><li><a href="/docs/annotations/">Highlights and notes</a></li><li><a href="/docs/grayscale/">Gray pictures</a></li><li><a href="/docs/reading-managers/">Reading managers</a></li><li><a href="/docs/home-managers/">Home managers</a></li><li><a href="/docs/lectern/">Lectern</a></li><li><a href="/docs/atrium/">Atrium</a></li><li><a href="/docs/app-repositories/">App repositories</a></li><li><a href="/docs/your-own-repository/">Your own repository</a></li><li><a href="/docs/browser/">The Browser</a></li><li><a href="/docs/web-engine/">The web engine</a></li><li><a href="/docs/manga-sources/">Manga sources</a></li></ul><h2>Inside the system</h2><ul><li><a href="/docs/overview/">Overview</a></li><li><a href="/docs/architecture/">Architecture</a></li><li><a href="/docs/building/" aria-current=page>Building</a></li><li><a href="/docs/system-updates/">How updates work</a></li><li><a href="/docs/display-refresh/">Display refresh</a></li><li><a href="/docs/waveform/">Waveforms</a></li><li><a href="/docs/power/">Power</a></li><li><a href="/docs/wifi/">Wi-Fi, FTP, USB</a></li><li><a href="/docs/storage/">Storage</a></li><li><a href="/docs/encryption/">Encrypted homes</a></li><li><a href="/docs/users/">Users and the lock</a></li><li><a href="/docs/clipboard/">Clipboard</a></li><li><a href="/docs/dictionaries/">Dictionaries</a></li><li><a href="/docs/hardware/">Hardware</a></li></ul><h2>The project</h2><ul><li><a href="/docs/contributing/">Contributing</a></li><li><a href="/docs/contributing-apps/">Contributing apps</a></li><li><a href="/docs/policies/">App policies</a></li><li><a href="/docs/ai/">AI</a></li><li><a href="/docs/security/">Security</a></li><li><a href="/docs/conduct/">Code of conduct</a></li><li><a href="/docs/logo/">The logo</a></li></ul></nav><main class="prose"><p class="crumb"><a href="/docs/">Guides</a> › Inside the system</p><h1 id="building-testing-flashing-and-reading-logs">Building, Testing, Flashing and Reading Logs</h1>
+<h2 id="requirements-host">Requirements (host)</h2>
+<ul>
+<li><code>arm-none-eabi-gcc</code> + <code>arm-none-eabi-newlib</code> (Arch: <code>arm-none-eabi-gcc arm-none-eabi-newlib</code>)</li>
+<li><code>python3</code> with Pillow (font generation), <code>e2fsprogs</code> (<code>mke2fs</code>, <code>e2fsck</code>, <code>debugfs</code>), <code>dtc</code></li>
+<li>Optional: <code>qemu-system-arm</code> for <code>make qemu</code> / the regression test</li>
+<li><code>stock-firmware/raw/boot-area.img</code> — the raw start of the original Kobo card
+  (<code>tools/dump-stock-raw.sh</code>); it provides U-Boot, HW CONFIG, the device tree and the waveform</li>
+</ul>
+<h2 id="make-targets">Make targets</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>make</code></td>
+<td><code>build/glyphex.bin</code> — the kernel (an ARM zImage the stock U-Boot boots)</td>
+</tr>
+<tr>
+<td><code>make image</code></td>
+<td><code>build/glyphex-sdcard.img</code> — full SD card image (280 MiB)</td>
+</tr>
+<tr>
+<td><code>make QEMU=1</code></td>
+<td>QEMU variant in <code>build/qemu/</code> (root SD on uSDHC4, which is where QEMU attaches it)</td>
+</tr>
+<tr>
+<td><code>make qemu</code></td>
+<td>build the QEMU variant and boot it (<code>tools/run-qemu.sh</code>)</td>
+</tr>
+<tr>
+<td><code>make test</code></td>
+<td>host tests: ext2/VFS against <code>e2fsck</code>/<code>debugfs</code></td>
+</tr>
+<tr>
+<td><code>tools/tests/qemu_regress.sh</code></td>
+<td>three QEMU boots: normal, deliberate crash, crash report recovery</td>
+</tr>
+</tbody>
+</table>
+<h2 id="packages-and-the-simulator">Packages and the simulator</h2>
+<pre><code class="language-bash">make packages                      # build/packages/*.gxa, the built-in ones
+make sim                           # build/sim/gxsim: run packages on the PC
+</code></pre>
+<p><code>make image</code> puts the built-in packages on the card. Apps come from the App Store.
+See <a href="/docs/sdk/">sdk/README.md</a>.</p>
+<h2 id="flashing-the-card">Flashing the card</h2>
+<p>Put the microSD card in a USB card reader, find its device name (<code>lsblk</code>),
+then run from the repository:</p>
+<pre><code class="language-bash">sudo tools/flash-sd.sh /dev/sdX
+</code></pre>
+<p>The script refuses non-removable disks and the system disk, asks you to type
+<code>YES</code>, writes the image and reads it back to verify it.</p>
+<p>Flashing replaces the whole root partition, including <code>/var/log</code>. Copy the
+logs off first if you still need them (<code>/var/log/*.log</code>, <code>power.log</code>).</p>
+<h2 id="what-you-should-see-on-the-kobo">What you should see on the Kobo</h2>
+<ol>
+<li>Press the power button. The stock U-Boot starts GlyphexOS (a few seconds).</li>
+<li>The white LED turns on as soon as the GlyphexOS kernel runs.</li>
+<li>On the very first start the screen is cleared to white once (it flashes), then the
+   logo appears with a line that fills up. Later starts do not flash at all: the logo is
+   drawn over whatever the screen showed when the reader was switched off.
+   <code>debug.boot_details = 1</code> in <code>/etc/glyphex.conf</code> shows a list instead, one line per
+   hardware component: <code>OK</code>, <code>WARN</code>, <code>FAIL</code> or <code>SKIP</code>.</li>
+<li>The front light briefly ramps warm, then cold (self test), then turns off.</li>
+<li>On the first start the setup asks for the language, the light, your name and
+   Wi-Fi. After that the home screen comes up by itself. The <strong>boot menu</strong>, with the
+   hardware status and the touch test, is under <em>Settings › Device</em>; it also appears
+   when you touch the screen during the logo, and when a home manager crashes.</li>
+<li>Press the power button briefly to sleep and again to wake.</li>
+<li>Hold the power button for 2 seconds to power off (clean shutdown, "Powered off"
+   screen stays on the panel). If a home manager crashes, the boot menu comes
+   back and shows the error.</li>
+</ol>
+<p><strong>Kernel signature:</strong> right after U-Boot hands over, the LED goes dark for about a second,
+flashes 3 times quickly, then stays on. That pattern only comes from the GlyphexOS kernel;
+if it never appears, U-Boot did not start GlyphexOS.</p>
+<p>LED meaning afterwards: <strong>solid on</strong> = the kernel started but stopped early (before the
+LED step); then, repeating every 3 seconds:</p>
+<table>
+<thead>
+<tr>
+<th>Blinks</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>everything needed for diagnosis works (SD card log + display)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>display works, but the SD card / log could not be used (see the screen)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>SD card log works, but the display failed (read <code>/var/log/latest.log</code>)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>neither SD card nor display works</td>
+</tr>
+</tbody>
+</table>
+<p>No light at all after pressing the power button means the GlyphexOS kernel never started.</p>
+<p>If the SD card fails, the display still works: the kernel uses the copy of the
+waveform the stock U-Boot already loaded into RAM, and the boot screen lists the
+last error messages at the bottom.</p>
+<p><strong>Kernel size limit.</strong> The stock U-Boot (<code>load_ntxkernel</code>) reads exactly 9216
+sectors (4.5 MiB = 4718592 bytes) from sector 2048, whatever the NTX header at
+sector 2047 says. A bigger kernel boots cut off. <code>make</code> and <code>mksdimage.py</code> refuse
+such a kernel, and at boot the kernel checks a marker in its last 8 bytes
+(<code>kernel image: N bytes, loaded completely</code> in the log; otherwise it stops with
+"kernel image incomplete"). App code belongs in packages (docs/sdk/native.md),
+not in the kernel.</p>
+<p>If text never appears but a grid of squares does, the display's text path failed and
+GlyphexOS is showing status squares instead: black = OK, dark gray = warning,
+light gray = failure, small square = skipped (one square per component, left to
+right, top to bottom, in the order of the boot screen).</p>
+<h2 id="reading-the-logs-on-a-pc">Reading the logs on a PC</h2>
+<p>Partition 1 of the card is plain ext2; Linux mounts it automatically
+(label <code>glyphex-root</code>). Files:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/var/log/early.log</code></td>
+<td>the first part of the last boot's log, written straight to the card's sectors from the first lines of the kernel (before the filesystem or SD driver exist) - read this first if <code>latest.log</code> is missing</td>
+</tr>
+<tr>
+<td><code>/var/log/latest.log</code></td>
+<td>kernel log of the last boot (symlink to <code>boot-NNNN.log</code>)</td>
+</tr>
+<tr>
+<td><code>/var/log/boot-NNNN.log</code></td>
+<td>log of boot number NNNN (last 50 kept)</td>
+</tr>
+<tr>
+<td><code>/var/log/hardware.txt</code></td>
+<td>one-line-per-component summary of the last boot</td>
+</tr>
+<tr>
+<td><code>/var/log/panic.log</code></td>
+<td>report of the last crash (starts with <code>GLYPHEXOS PANIC</code>)</td>
+</tr>
+<tr>
+<td><code>/var/log/crash-NNNN.log</code></td>
+<td>crash report of boot NNNN, saved on the following boot</td>
+</tr>
+<tr>
+<td><code>/etc/glyphex.conf</code></td>
+<td>settings (rotation, touch calibration, serial console)</td>
+</tr>
+</tbody>
+</table>
+<p>Crash addresses (<code>pc=0x808…</code>) can be resolved with
+<code>arm-none-eabi-addr2line -e build/glyphex.elf -f 0x808…</code> using the ELF of the same build.</p>
+<h2 id="settings-etcglyphexconf">Settings (<code>/etc/glyphex.conf</code>)</h2>
+<pre><code>display.rotation = cw      # cw, ccw, 0, 180 - flip cw/ccw if the screen is upside down
+touch.swap_xy = 1          # set by the touch test calibration
+touch.invert_x = 1
+touch.invert_y = 0
+console.uart = 1           # mirror the log to UART1
+debug.crash_test = 0       # 1 = deliberately crash after bring-up (tests crash reports)
+</code></pre>
+<h2 id="images-apps-and-releases-080">Images, apps and releases (0.8.0)</h2>
+<ul>
+<li><code>make image</code> builds a card with the system and the built-in packages
+  (Atrium, Lectern, App Store, Setup). Never apps: they come from the App
+  Store.</li>
+<li>Apps live in their own repository, GlyphexOS/apps, cloned next to this
+  one (<code>../GlyphexOS-apps</code>): sources in <code>src/&lt;app&gt;</code>, QuickJS and libolm in
+  its <code>third_party/</code>. <code>make</code> there builds the native libraries against this
+  checkout (headers, mbedTLS, <code>build/gen/ksyms.c</code>) and checks every symbol
+  with <code>tools/check-native-syms.py</code>; <code>make repo</code> regenerates the catalogue
+  devices read (<code>index.ini</code>, <code>apps/</code>, <code>icons/</code>) with <code>tools/mkappsrepo.py</code>.</li>
+<li><code>make release</code> builds a system update (<code>build/release/</code>, see
+  docs/updates.md). <code>tools/publish.sh</code> does both and commits the apps
+  repository.</li>
+<li><code>make test</code> includes the updater test (<code>tools/tests/update_test.c</code>).</li>
+</ul><p class="edit"><a href="https://github.com/GlyphexOS/GlyphexOS/edit/main/docs/building.md">Improve this page on GitHub</a></p></main></div>
+<footer><div class="bar wide">
+<p>GlyphexOS is free software under the GNU GPL v3, made with AI (<a href="/docs/ai/">what that means</a>) and by one person who reads on it every day.
+Not affiliated with Rakuten Kobo, E Ink or NXP. Kobo and Clara are trademarks of Rakuten Kobo Inc.</p>
+<p><a href="https://github.com/GlyphexOS/glyphexos.github.io">Source of this site</a> · no cookies, no tracking, no fonts from elsewhere</p>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notifications · GlyphexOS</title>
+<meta name="description" content="A small system service (userspace/system/notify.c): a fixed ring of the last 50 notifications in RAM, saved to /var/lib/glyphex/notifications a few seconds after a change and before sleep or shutdown, readable as /proc/notifications. It has no task of its own and costs nothing while nobody posts.">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="canonical" href="https://glyphexos.github.io/docs/notifications/">
+<meta property="og:title" content="Notifications · GlyphexOS">
+<meta property="og:image" content="https://glyphexos.github.io/img/og.png">
+</head>
+<body>
+<header class="top"><div class="bar wide">
+<a class="brand" href="/"><img src="/img/mark.svg" alt="" width="28" height="28"><span>GlyphexOS</span></a>
+<nav><a href="/docs/install/">Install</a><a href="/docs/" aria-current=page>Guides</a><a href="/apps/">Apps</a><a href="/changelog/">Changelog</a><a href="/docs/making-an-app/">Develop</a><a href="https://github.com/GlyphexOS">GitHub</a></nav>
+</div></header>
+<div class="docs"><nav class="side" aria-label="Guides"><h2>Using it</h2><ul><li><a href="/docs/install/">Install</a></li><li><a href="/docs/first-steps/">First steps</a></li><li><a href="/docs/books/">Books and the library</a></li><li><a href="/docs/files/">Getting files on and off</a></li><li><a href="/docs/apps/">Apps and the App Store</a></li><li><a href="/docs/updates/">Updates</a></li><li><a href="/docs/people/">People, locks, encryption</a></li><li><a href="/docs/vpn/">VPN</a></li><li><a href="/docs/desktop/">GlyphexOS Desktop</a></li><li><a href="/docs/trouble/">When something goes wrong</a></li><li><a href="/docs/going-back/">Going back</a></li><li><a href="/docs/known-issues/">Known issues</a></li></ul><h2>Writing apps</h2><ul><li><a href="/docs/making-an-app/">Making an app</a></li><li><a href="/docs/sdk/">The SDK at a glance</a></li><li><a href="/docs/tutorial/">Tutorial</a></li><li><a href="/docs/simulator/">The simulator</a></li><li><a href="/docs/packages/">Packages</a></li><li><a href="/docs/ui-toolkit/">The UI toolkit</a></li><li><a href="/docs/lua-api/">Lua API</a></li><li><a href="/docs/translations/">Translations</a></li><li><a href="/docs/notifications/" aria-current=page>Notifications</a></li><li><a href="/docs/files-api/">Files</a></li><li><a href="/docs/filesystem/">File system layout</a></li><li><a href="/docs/settings/">Settings</a></li><li><a href="/docs/native/">Native code</a></li><li><a href="/docs/annotations/">Highlights and notes</a></li><li><a href="/docs/grayscale/">Gray pictures</a></li><li><a href="/docs/reading-managers/">Reading managers</a></li><li><a href="/docs/home-managers/">Home managers</a></li><li><a href="/docs/lectern/">Lectern</a></li><li><a href="/docs/atrium/">Atrium</a></li><li><a href="/docs/app-repositories/">App repositories</a></li><li><a href="/docs/your-own-repository/">Your own repository</a></li><li><a href="/docs/browser/">The Browser</a></li><li><a href="/docs/web-engine/">The web engine</a></li><li><a href="/docs/manga-sources/">Manga sources</a></li></ul><h2>Inside the system</h2><ul><li><a href="/docs/overview/">Overview</a></li><li><a href="/docs/architecture/">Architecture</a></li><li><a href="/docs/building/">Building</a></li><li><a href="/docs/system-updates/">How updates work</a></li><li><a href="/docs/display-refresh/">Display refresh</a></li><li><a href="/docs/waveform/">Waveforms</a></li><li><a href="/docs/power/">Power</a></li><li><a href="/docs/wifi/">Wi-Fi, FTP, USB</a></li><li><a href="/docs/storage/">Storage</a></li><li><a href="/docs/encryption/">Encrypted homes</a></li><li><a href="/docs/users/">Users and the lock</a></li><li><a href="/docs/clipboard/">Clipboard</a></li><li><a href="/docs/dictionaries/">Dictionaries</a></li><li><a href="/docs/hardware/">Hardware</a></li></ul><h2>The project</h2><ul><li><a href="/docs/contributing/">Contributing</a></li><li><a href="/docs/contributing-apps/">Contributing apps</a></li><li><a href="/docs/policies/">App policies</a></li><li><a href="/docs/ai/">AI</a></li><li><a href="/docs/security/">Security</a></li><li><a href="/docs/conduct/">Code of conduct</a></li><li><a href="/docs/logo/">The logo</a></li></ul></nav><main class="prose"><p class="crumb"><a href="/docs/">Guides</a> › Writing apps</p><h1 id="notifications">Notifications</h1>
+<p>A small system service (<code>userspace/system/notify.c</code>): a fixed ring of the
+last 50 notifications in RAM, saved to <code>/var/lib/glyphex/notifications</code> a few
+seconds after a change and before sleep or shutdown, readable as
+<code>/proc/notifications</code>. It has no task of its own and costs nothing while
+nobody posts.</p>
+<p>The user can turn it off completely (<strong>Settings &gt; Files &amp; apps &gt;
+Notifications</strong>); posts are then dropped. The same page has <strong>Send a test
+notification</strong>.</p>
+<h2 id="posting">Posting</h2>
+<pre><code class="language-lua">local id, err = gx.notify.send{
+  title = &quot;Download complete&quot;,
+  body = &quot;Dune.epub is in Books/Downloads&quot;,
+  action = &quot;app:org.glyphex.files /home/reader/Books/Downloads/Dune.epub&quot;,   -- optional
+}
+</code></pre>
+<p><code>action</code> says what tapping the notification does: <code>app:&lt;package id&gt;
+&lt;argument&gt;</code> starts that app with the argument (or brings it back from the
+background). The sending app's name is added by the system.</p>
+<h2 id="what-the-user-sees">What the user sees</h2>
+<p>Every app that uses <code>ui.run</code> gets this without doing anything:</p>
+<ul>
+<li>a <strong>banner</strong> below the top bar for 4.5 seconds when a notification arrives
+  (<code>ui.banner_y</code> moves it, <code>ui.no_banners = true</code> silences it);</li>
+<li>the <strong>bell</strong> in <code>ui.StatusCluster</code> (<code>items = { "clock", "bell", ... }</code>, as
+  in Atrium and Lectern) with the number of unread ones;</li>
+<li>tapping the bell or a banner opens the <strong>list</strong>: newest first, a ✕ for each,
+  <strong>Clear all</strong>; the ones shown count as read.</li>
+</ul>
+<h2 id="reading-the-list">Reading the list</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gx.notify.list()</code></td>
+<td><code>{ {id, time, read, app, app_name, title, body, action}, ... }</code> newest first</td>
+</tr>
+<tr>
+<td><code>gx.notify.get(id)</code>, <code>gx.notify.unread()</code>, <code>gx.notify.enabled()</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>gx.notify.read({ids})</code> / <code>gx.notify.read()</code></td>
+<td>mark some / all read</td>
+</tr>
+<tr>
+<td><code>gx.notify.clear(id)</code> / <code>gx.notify.clear()</code></td>
+<td>remove one / all</td>
+</tr>
+</tbody>
+</table>
+<p>Every change sends a <code>notify</code> event (<code>ev.key</code> = <code>"new"</code> with <code>ev.id</code>,
+<code>"read"</code> or <code>"cleared"</code>).</p>
+<h2 id="apps-in-the-background">Apps in the background</h2>
+<p>An app can keep running behind the home manager with
+<code>gx.system.background()</code> (no screen, no input; timers, network and events
+continue) — the Matrix client uses it to notify about new messages. Starting
+the app again brings it back; it gets a <code>resume</code> event with
+<code>ev.result = "launch:&lt;argument&gt;"</code>.</p><p class="edit"><a href="https://github.com/GlyphexOS/GlyphexOS/edit/main/docs/sdk/notifications.md">Improve this page on GitHub</a></p></main></div>
+<footer><div class="bar wide">
+<p>GlyphexOS is free software under the GNU GPL v3, made with AI (<a href="/docs/ai/">what that means</a>) and by one person who reads on it every day.
+Not affiliated with Rakuten Kobo, E Ink or NXP. Kobo and Clara are trademarks of Rakuten Kobo Inc.</p>
+<p><a href="https://github.com/GlyphexOS/glyphexos.github.io">Source of this site</a> · no cookies, no tracking, no fonts from elsewhere</p>
+</div></footer>
+</body>
+</html>

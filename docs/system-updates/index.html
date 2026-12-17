@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System updates · GlyphexOS</title>
+<meta name="description" content="GlyphexOS updates itself over Wi-Fi from the releases of GlyphexOS/GlyphexOS. Code: userspace/system/update.c (device), tools/mkrelease.py (release), tools/tests/updatetest.c (host test with a power cut).">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="canonical" href="https://glyphexos.github.io/docs/system-updates/">
+<meta property="og:title" content="System updates · GlyphexOS">
+<meta property="og:image" content="https://glyphexos.github.io/img/og.png">
+</head>
+<body>
+<header class="top"><div class="bar wide">
+<a class="brand" href="/"><img src="/img/mark.svg" alt="" width="28" height="28"><span>GlyphexOS</span></a>
+<nav><a href="/docs/install/">Install</a><a href="/docs/" aria-current=page>Guides</a><a href="/apps/">Apps</a><a href="/changelog/">Changelog</a><a href="/docs/making-an-app/">Develop</a><a href="https://github.com/GlyphexOS">GitHub</a></nav>
+</div></header>
+<div class="docs"><nav class="side" aria-label="Guides"><h2>Using it</h2><ul><li><a href="/docs/install/">Install</a></li><li><a href="/docs/first-steps/">First steps</a></li><li><a href="/docs/books/">Books and the library</a></li><li><a href="/docs/files/">Getting files on and off</a></li><li><a href="/docs/apps/">Apps and the App Store</a></li><li><a href="/docs/updates/">Updates</a></li><li><a href="/docs/people/">People, locks, encryption</a></li><li><a href="/docs/vpn/">VPN</a></li><li><a href="/docs/desktop/">GlyphexOS Desktop</a></li><li><a href="/docs/trouble/">When something goes wrong</a></li><li><a href="/docs/going-back/">Going back</a></li><li><a href="/docs/known-issues/">Known issues</a></li></ul><h2>Writing apps</h2><ul><li><a href="/docs/making-an-app/">Making an app</a></li><li><a href="/docs/sdk/">The SDK at a glance</a></li><li><a href="/docs/tutorial/">Tutorial</a></li><li><a href="/docs/simulator/">The simulator</a></li><li><a href="/docs/packages/">Packages</a></li><li><a href="/docs/ui-toolkit/">The UI toolkit</a></li><li><a href="/docs/lua-api/">Lua API</a></li><li><a href="/docs/translations/">Translations</a></li><li><a href="/docs/notifications/">Notifications</a></li><li><a href="/docs/files-api/">Files</a></li><li><a href="/docs/filesystem/">File system layout</a></li><li><a href="/docs/settings/">Settings</a></li><li><a href="/docs/native/">Native code</a></li><li><a href="/docs/annotations/">Highlights and notes</a></li><li><a href="/docs/grayscale/">Gray pictures</a></li><li><a href="/docs/reading-managers/">Reading managers</a></li><li><a href="/docs/home-managers/">Home managers</a></li><li><a href="/docs/lectern/">Lectern</a></li><li><a href="/docs/atrium/">Atrium</a></li><li><a href="/docs/app-repositories/">App repositories</a></li><li><a href="/docs/your-own-repository/">Your own repository</a></li><li><a href="/docs/browser/">The Browser</a></li><li><a href="/docs/web-engine/">The web engine</a></li><li><a href="/docs/manga-sources/">Manga sources</a></li></ul><h2>Inside the system</h2><ul><li><a href="/docs/overview/">Overview</a></li><li><a href="/docs/architecture/">Architecture</a></li><li><a href="/docs/building/">Building</a></li><li><a href="/docs/system-updates/" aria-current=page>How updates work</a></li><li><a href="/docs/display-refresh/">Display refresh</a></li><li><a href="/docs/waveform/">Waveforms</a></li><li><a href="/docs/power/">Power</a></li><li><a href="/docs/wifi/">Wi-Fi, FTP, USB</a></li><li><a href="/docs/storage/">Storage</a></li><li><a href="/docs/encryption/">Encrypted homes</a></li><li><a href="/docs/users/">Users and the lock</a></li><li><a href="/docs/clipboard/">Clipboard</a></li><li><a href="/docs/dictionaries/">Dictionaries</a></li><li><a href="/docs/hardware/">Hardware</a></li></ul><h2>The project</h2><ul><li><a href="/docs/contributing/">Contributing</a></li><li><a href="/docs/contributing-apps/">Contributing apps</a></li><li><a href="/docs/policies/">App policies</a></li><li><a href="/docs/ai/">AI</a></li><li><a href="/docs/security/">Security</a></li><li><a href="/docs/conduct/">Code of conduct</a></li><li><a href="/docs/logo/">The logo</a></li></ul></nav><main class="prose"><p class="crumb"><a href="/docs/">Guides</a> › Inside the system</p><h1 id="system-updates">System updates</h1>
+<p>GlyphexOS updates itself over Wi-Fi from the releases of
+<a href="https://github.com/GlyphexOS/GlyphexOS/releases">GlyphexOS/GlyphexOS</a>. Code:
+<code>userspace/system/update.c</code> (device), <code>tools/mkrelease.py</code> (release),
+<code>tools/tests/update_test.c</code> (host test with a power cut).</p>
+<h2 id="what-is-the-system-and-what-is-yours">What is "the system" and what is yours</h2>
+<table>
+<thead>
+<tr>
+<th>Replaced by updates</th>
+<th>Never touched</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/boot/glyphex.bin</code> and the kernel at sector 2048</td>
+<td><code>/home/&lt;user&gt;/…</code> (books, apps, notes, data of every app)</td>
+</tr>
+<tr>
+<td><code>/usr/…</code> (Lua toolkit, icons, fonts, dictionary)</td>
+<td><code>/etc/glyphex.conf</code> (settings), <code>/etc/hostname</code>, <code>/etc/fstab</code></td>
+</tr>
+<tr>
+<td><code>/usr/share/glyphex/packages/</code> (built-in: Atrium, Lectern, App Store, Setup)</td>
+<td><code>/var/…</code> (logs, state, saved Wi-Fi networks)</td>
+</tr>
+<tr>
+<td><code>/etc/os-release</code>, <code>/etc/ssl/…</code></td>
+<td><code>/lib/firmware</code> (Wi-Fi firmware from the stock card)</td>
+</tr>
+</tbody>
+</table>
+<p>Apps are not part of the system: they come from the App Store
+(docs/sdk/app-repositories.md) into <code>~/Apps</code> and are updated there. A user
+copy of a built-in package that is newer than the built-in one wins
+(<code>packages.c</code>), so a home manager or reading manager can also be updated
+from a store.</p>
+<p><code>/usr/share/glyphex/system-files.txt</code> lists the files of the installed
+system; files of the old list that the new system no longer has are deleted.</p>
+<h2 id="on-the-device">On the device</h2>
+<p>System updates are the system's job, not an app's (0.8.1): the
+<strong>Software update</strong> screen is drawn by GlyphexOS itself
+(<code>userspace/ui/updatescreen.c</code>, like the boot menu), so it works with any home
+manager and even when packages are broken. It opens from <em>Settings › Updates
+› Software update</em> (setting action <code>update.open</code>), from the update
+notifications (action <code>system:update</code>, <code>ui.software_update()</code>), and from the
+boot menu's <em>Update</em> button. The App Store only manages apps.</p>
+<ol>
+<li><strong>Check</strong> (automatic, see below; or <em>Settings › Updates › Check now</em>, or
+   the Software update screen): fetch
+   <code>https://github.com/GlyphexOS/GlyphexOS/releases/latest/download/glyphexos-update.ini</code>
+   (<code>update.url</code> in glyphex.conf overrides it). A newer <code>version</code> posts a
+   notification; tapping it opens the Software update screen. The same check looks
+   at the App Store's sources (app updates: a notification, or installed
+   right away) and fetches the notices (below).</li>
+<li><strong>Download</strong> (by the user, or in the background: setting
+   <code>update.download</code>): the <code>.gxu</code> into <code>/var/lib/glyphex/update/</code>, checked
+   against the <code>sha256</code> of the <code>.ini</code>. Needs three times its size free.
+   The address is the <code>.ini</code>'s <code>url =</code> (tools/mkrelease.py always writes the
+   versioned release address), else the file next to the address that was
+   asked for - <strong>never</strong> derived from where the <code>.ini</code> request was
+   redirected (GitHub's signed per-file addresses: 0.7.0 failed exactly so,
+   <code>update_resolve_url</code>, tested in tools/tests/update_test.c). Information
+   older than 10 minutes is fetched again first; a failed download is tried
+   three times, fetching the information again in between.
+   <strong>The state is never left on "downloading" or "checking"</strong> without a task
+   behind it (0.8.1-0.9.1 did exactly that: <code>update_download()</code> set
+   "downloading" and the task, with fresh information, took that for "nothing
+   to do" and ended silently). Every end of the download task leaves "ready"
+   or "failed" with a reason; <code>update_tick()</code> has a watchdog for a state with
+   no task and cancels and retries an attempt that gets no data for 120 s.
+   <code>make test</code> runs check -&gt; automatic download -&gt; install against a fake
+   server with a device's timing (tools/tests/update_test.c, mode
+   <code>download</code>); keep it passing.</li>
+<li><strong>Install</strong> (asked by the user; battery ≥ 20 % or charging): every package
+   stops, a progress screen shows, and
+   - each file is read from the <code>.gxu</code>, checked against <code>manifest.txt</code>
+     (SHA-256 and size), and written next to its target as <code>&lt;file&gt;.gxnew</code>;
+     paths under <code>home/</code>, <code>var/</code> and the user's files in <code>etc/</code> are refused;
+   - the new kernel is checked and staged;
+   - the journal <code>/var/lib/glyphex/update/journal</code> gets <code>commit</code>;
+   - the staged files are renamed into place, removed files deleted;
+   - the kernel is written last and read back (3 attempts);
+   - the journal is deleted and the reader restarts. The next start shows
+     "GlyphexOS was updated to …".</li>
+</ol>
+<p>A power cut before the commit leaves the old system (staged files are
+removed at the next start); after it, the next start finishes the install
+from the journal. Only a cut during the kernel write itself (about a second)
+can leave the card unbootable: flash it again from a computer
+(<code>tools/flash-sd.sh</code>), the user's files on the card are not affected by that.</p>
+<h2 id="automatic-checks-08">Automatic checks (0.8)</h2>
+<p><em>Settings › Updates</em> (category <code>updates</code>, <code>userspace/system/update.c</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>system.update_auto</code></td>
+<td>on</td>
+<td>check at all</td>
+</tr>
+<tr>
+<td><code>update.interval</code></td>
+<td>1</td>
+<td>hours between checks while the reader is in use (1, 3, 6, 24, 168)</td>
+</tr>
+<tr>
+<td><code>update.on_wake</code></td>
+<td>on</td>
+<td>also after waking up, if the last check is 30 minutes old</td>
+</tr>
+<tr>
+<td><code>update.wifi</code></td>
+<td><code>auto</code></td>
+<td>Wi-Fi off: switch it on for the check and off again (<code>connected</code>: skip)</td>
+</tr>
+<tr>
+<td><code>update.min_battery</code></td>
+<td>15</td>
+<td>no automatic checks below this level unless charging</td>
+</tr>
+<tr>
+<td><code>update.apps</code></td>
+<td>on</td>
+<td>check the App Store's sources too</td>
+</tr>
+<tr>
+<td><code>update.apps_install</code></td>
+<td><code>ask</code></td>
+<td><code>auto</code>: install app updates at once (not apps that are open)</td>
+</tr>
+<tr>
+<td><code>update.download</code></td>
+<td><code>connected</code></td>
+<td>fetch a new GlyphexOS in the background when Wi-Fi is on anyway; <code>always</code>; <code>ask</code></td>
+</tr>
+<tr>
+<td><code>update.whats_new</code></td>
+<td>on</td>
+<td>the "What's new" screen after an update</td>
+</tr>
+<tr>
+<td><code>update.notices</code></td>
+<td><code>all</code></td>
+<td>which notices to show: <code>all</code>, <code>important</code>, <code>urgent</code></td>
+</tr>
+</tbody>
+</table>
+<p>The job runs from the session loop (<code>update_tick</code>) and never blocks it:
+Wi-Fi on (<code>wifi_background_on</code>: the user's switch stays off, FTP does not
+start, the UI shows no Wi-Fi messages) → online within 75 s → check (own
+task) → maybe download → Wi-Fi off again. Going to sleep stops it. A sleeping
+reader never checks (deep sleep wakes only for the power button and the
+cover). The first check after power-on comes about 90 s after the start.</p>
+<p>After sleep the check waits until Wi-Fi is connected again, and it also runs
+while the lock screen is up. New notifications are counted there.</p>
+<h2 id="several-versions-behind">Several versions behind</h2>
+<p><code>update.path</code> decides what happens on a reader that missed releases:</p>
+<ul>
+<li><code>newest</code> (the default) goes straight to the latest version.</li>
+<li><code>each</code> installs every version in between, one after the other. Between the steps the
+  reader restarts and goes on by itself; the update screen shows the steps and can stop
+  after the current one.</li>
+</ul>
+<p>The list of versions is <code>releases.ini</code> in the root of this repository, written by
+<code>tools/mkrelease.py</code> (version, address, size, checksum, and <code>needs =</code> when a version
+cannot be skipped: a step that is needed is taken even with <code>newest</code>). It has to be
+committed and pushed with every release. The plan survives restarts in
+<code>/var/lib/glyphex/update/continue</code>.</p>
+<h2 id="new-apps">New apps</h2>
+<p>With <code>update.new_apps</code> on (the default) the check also looks whether the App Store got
+an app that was not there before, and says so once. The known ids are in
+<code>/var/lib/glyphex/update/known-apps</code>; a reader that just got a new source is not told about
+everything in it.</p>
+<h2 id="whats-new">What's new</h2>
+<p>The system ships its release notes in
+<code>/usr/share/glyphex/release-notes/&lt;version&gt;.md</code>. After an update the first
+start writes <code>/var/lib/glyphex/update/whats-new</code> (<code>from</code>, <code>to</code>); the home
+manager shows the notes of the version that was installed (<code>ui.check_whats_new</code>,
+<code>rootfs/usr/lib/glyphex/lua/ui_whatsnew.lua</code>) and marks them seen. The
+notification "GlyphexOS was updated to …" opens the same screen.</p>
+<h2 id="notices">Notices</h2>
+<p><code>notices.ini</code> in the root of this repository (read from
+<code>https://raw.githubusercontent.com/GlyphexOS/GlyphexOS/main/notices.ini</code>,
+<code>update.notices_url</code> overrides it) carries news and warnings without a
+release, for example "skip 0.9.1" or "back up before 0.9.0":</p>
+<pre><code class="language-ini">[2027-01-05-skip-091]          ; a unique id: each notice is shown once
+level = urgent                 ; info | important | urgent
+title = Do not install GlyphexOS 0.9.1
+body = It can lose highlights on some cards. 0.9.2 follows this week.\nYour reader is fine as it is.
+versions = 0.9.0, &lt;0.9.1       ; which systems it is for: *, 0.9.0, 0.8.0-0.8.9, &lt;0.9.1, &gt;=0.9.0
+expires = 2027-02-01           ; optional
+action = app:org.glyphex.store updates   ; optional: what &quot;Details&quot; opens
+</code></pre>
+<p>Every notice becomes a notification; important and urgent ones also wait
+on the home screen as a card until the user taps OK (<code>gx.update.notices</code>,
+<code>gx.update.ack</code>). Notices already seen are listed in
+<code>/var/lib/glyphex/update/notices-seen</code>.</p>
+<p>A release can say how much it matters: an HTML comment in its release
+notes (tools/mkrelease.py copies it into <code>glyphexos-update.ini</code>):</p>
+<pre><code>&lt;!--
+importance: recommended        ; normal | recommended | critical
+backup: yes                    ; ask people to back up before installing
+notice: One paragraph shown with the update notification and on the Updates page.
+--&gt;
+</code></pre>
+<p>Critical releases, and those with a notice or a backup request, also show a
+card on the home screen.</p>
+<h2 id="making-a-release">Making a release</h2>
+<pre><code class="language-bash"># 1. version: include/glyphex/kernel.h (GLYPHEX_VERSION), rootfs/etc/os-release
+# 2. notes: docs/release-notes/&lt;version&gt;.md (first paragraph = the text devices show;
+#    optional &lt;!-- importance / backup / notice --&gt; comment, see above). Only the system and the
+#    built-in packages: apps have their own notes in the App Store (CHANGELOG.md next to their manifest)
+make release
+# 3. commit releases.ini with it
+</code></pre>
+<p><code>build/release/</code> then has <code>glyphexos-&lt;version&gt;.gxu</code>, <code>glyphexos-update.ini</code>
+and <code>release-notes.md</code>. Create a GitHub release tagged <code>v&lt;version&gt;</code>, paste
+the notes, attach both <code>glyphexos-*</code> files and publish it as the latest
+release. The App Store's content is the GlyphexOS/apps repository
+(<code>make repo</code> there; <code>tools/publish.sh</code> runs it and commits).</p>
+<p>The update contains only files built from this repository: never the Wi-Fi
+firmware, the waveform or anything else from the stock card.</p><p class="edit"><a href="https://github.com/GlyphexOS/GlyphexOS/edit/main/docs/updates.md">Improve this page on GitHub</a></p></main></div>
+<footer><div class="bar wide">
+<p>GlyphexOS is free software under the GNU GPL v3, made with AI (<a href="/docs/ai/">what that means</a>) and by one person who reads on it every day.
+Not affiliated with Rakuten Kobo, E Ink or NXP. Kobo and Clara are trademarks of Rakuten Kobo Inc.</p>
+<p><a href="https://github.com/GlyphexOS/glyphexos.github.io">Source of this site</a> · no cookies, no tracking, no fonts from elsewhere</p>
+</div></footer>
+</body>
+</html>

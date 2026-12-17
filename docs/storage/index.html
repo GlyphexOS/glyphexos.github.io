@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storage, logs and statistics · GlyphexOS</title>
+<meta name="description" content="userspace/system/storage.c, Settings &gt; Storage, gx.storage (docs/sdk/lua-api.md).">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="canonical" href="https://glyphexos.github.io/docs/storage/">
+<meta property="og:title" content="Storage, logs and statistics · GlyphexOS">
+<meta property="og:image" content="https://glyphexos.github.io/img/og.png">
+</head>
+<body>
+<header class="top"><div class="bar wide">
+<a class="brand" href="/"><img src="/img/mark.svg" alt="" width="28" height="28"><span>GlyphexOS</span></a>
+<nav><a href="/docs/install/">Install</a><a href="/docs/" aria-current=page>Guides</a><a href="/apps/">Apps</a><a href="/changelog/">Changelog</a><a href="/docs/making-an-app/">Develop</a><a href="https://github.com/GlyphexOS">GitHub</a></nav>
+</div></header>
+<div class="docs"><nav class="side" aria-label="Guides"><h2>Using it</h2><ul><li><a href="/docs/install/">Install</a></li><li><a href="/docs/first-steps/">First steps</a></li><li><a href="/docs/books/">Books and the library</a></li><li><a href="/docs/files/">Getting files on and off</a></li><li><a href="/docs/apps/">Apps and the App Store</a></li><li><a href="/docs/updates/">Updates</a></li><li><a href="/docs/people/">People, locks, encryption</a></li><li><a href="/docs/vpn/">VPN</a></li><li><a href="/docs/desktop/">GlyphexOS Desktop</a></li><li><a href="/docs/trouble/">When something goes wrong</a></li><li><a href="/docs/going-back/">Going back</a></li><li><a href="/docs/known-issues/">Known issues</a></li></ul><h2>Writing apps</h2><ul><li><a href="/docs/making-an-app/">Making an app</a></li><li><a href="/docs/sdk/">The SDK at a glance</a></li><li><a href="/docs/tutorial/">Tutorial</a></li><li><a href="/docs/simulator/">The simulator</a></li><li><a href="/docs/packages/">Packages</a></li><li><a href="/docs/ui-toolkit/">The UI toolkit</a></li><li><a href="/docs/lua-api/">Lua API</a></li><li><a href="/docs/translations/">Translations</a></li><li><a href="/docs/notifications/">Notifications</a></li><li><a href="/docs/files-api/">Files</a></li><li><a href="/docs/filesystem/">File system layout</a></li><li><a href="/docs/settings/">Settings</a></li><li><a href="/docs/native/">Native code</a></li><li><a href="/docs/annotations/">Highlights and notes</a></li><li><a href="/docs/grayscale/">Gray pictures</a></li><li><a href="/docs/reading-managers/">Reading managers</a></li><li><a href="/docs/home-managers/">Home managers</a></li><li><a href="/docs/lectern/">Lectern</a></li><li><a href="/docs/atrium/">Atrium</a></li><li><a href="/docs/app-repositories/">App repositories</a></li><li><a href="/docs/your-own-repository/">Your own repository</a></li><li><a href="/docs/browser/">The Browser</a></li><li><a href="/docs/web-engine/">The web engine</a></li><li><a href="/docs/manga-sources/">Manga sources</a></li></ul><h2>Inside the system</h2><ul><li><a href="/docs/overview/">Overview</a></li><li><a href="/docs/architecture/">Architecture</a></li><li><a href="/docs/building/">Building</a></li><li><a href="/docs/system-updates/">How updates work</a></li><li><a href="/docs/display-refresh/">Display refresh</a></li><li><a href="/docs/waveform/">Waveforms</a></li><li><a href="/docs/power/">Power</a></li><li><a href="/docs/wifi/">Wi-Fi, FTP, USB</a></li><li><a href="/docs/storage/" aria-current=page>Storage</a></li><li><a href="/docs/encryption/">Encrypted homes</a></li><li><a href="/docs/users/">Users and the lock</a></li><li><a href="/docs/clipboard/">Clipboard</a></li><li><a href="/docs/dictionaries/">Dictionaries</a></li><li><a href="/docs/hardware/">Hardware</a></li></ul><h2>The project</h2><ul><li><a href="/docs/contributing/">Contributing</a></li><li><a href="/docs/contributing-apps/">Contributing apps</a></li><li><a href="/docs/policies/">App policies</a></li><li><a href="/docs/ai/">AI</a></li><li><a href="/docs/security/">Security</a></li><li><a href="/docs/conduct/">Code of conduct</a></li><li><a href="/docs/logo/">The logo</a></li></ul></nav><main class="prose"><p class="crumb"><a href="/docs/">Guides</a> › Inside the system</p><h1 id="storage-logs-and-statistics">Storage, logs and statistics</h1>
+<p><code>userspace/system/storage.c</code>, Settings &gt; Storage, <code>gx.storage</code> (docs/sdk/lua-api.md).</p>
+<h2 id="what-uses-the-space">What uses the space</h2>
+<p><code>storage_measure()</code> walks the card once (skipping <code>/dev</code>, <code>/proc</code>, symlinks)
+and puts every file into one category by where it is; in <code>~/Books</code> by its
+extension (CBZ/CBR → comics, PDF/DjVu → documents, <code>.notes</code>/<code>.md</code> → notes).
+Sizes are rounded up to whole file system blocks, like the free space.
+Reading statistics are <code>~/.local/share/glyphex/reading-log.tsv</code> (the reading
+journal), <code>reading.tsv</code> and <code>/var/lib/glyphex/battery.dat</code>. Atrium's page
+(<code>packages/atrium/storageui.lua</code>) shows the categories, the biggest files of
+each, every app's own size, data and cache, and the clean-ups.</p>
+<h2 id="logs-logsmax_mb-20-logsmax_boots-3">Logs (<code>logs.max_mb</code> = 20, <code>logs.max_boots</code> = 3)</h2>
+<p>All files in <code>/var/log</code> count. At boot and every 5 minutes
+(<code>storage_retention</code>):</p>
+<ol>
+<li>boots older than the newest <code>max_boots</code> are deleted (the running boot counts);</li>
+<li>over <code>max_mb</code>: <code>power.log.1</code>, <code>battery.log.1</code>, then the oldest boot logs
+   and parts;</li>
+<li>a single boot's log bigger than half the limit (and 1 MB) continues in a
+   new file: <code>boot-NNNN.log</code> stays the live one (and <code>latest.log</code> points to
+   it), the earlier part is <code>boot-NNNN.K.log</code> (<code>klog_switch_file</code>, nothing is
+   written twice) and goes at the next check if needed.</li>
+</ol>
+<p><code>panic.log</code> (1 MB) and <code>early.log</code> (256 KB) are preallocated and never
+deleted: a crash must always find them.</p>
+<h2 id="reading-statistics-statskeep_days-0-forever">Reading statistics (<code>stats.keep_days</code> = 0, forever)</h2>
+<p><code>reading_journal_prune(before)</code> rewrites the journal without the entries that
+ended earlier (written to <code>.new</code>, then renamed: a power cut leaves the old or
+the new file). Checked at boot and every 6 hours. Book progress and finished
+marks (<code>reading.tsv</code>) are never pruned.</p>
+<h2 id="low-space-storagewarn_mb-200">Low space (<code>storage.warn_mb</code> = 200)</h2>
+<p>One notification when free space drops under the threshold; again only after
+it rose 16 MB above it.</p><p class="edit"><a href="https://github.com/GlyphexOS/GlyphexOS/edit/main/docs/storage.md">Improve this page on GitHub</a></p></main></div>
+<footer><div class="bar wide">
+<p>GlyphexOS is free software under the GNU GPL v3, made with AI (<a href="/docs/ai/">what that means</a>) and by one person who reads on it every day.
+Not affiliated with Rakuten Kobo, E Ink or NXP. Kobo and Clara are trademarks of Rakuten Kobo Inc.</p>
+<p><a href="https://github.com/GlyphexOS/glyphexos.github.io">Source of this site</a> · no cookies, no tracking, no fonts from elsewhere</p>
+</div></footer>
+</body>
+</html>

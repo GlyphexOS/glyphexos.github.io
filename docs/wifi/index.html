@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wi-Fi, FTP and USB file access (0.4.0) · GlyphexOS</title>
+<meta name="description" content="/var/lib/glyphex/wifi/networks.conf (mode 0700 directory): one line per network, ssid-hex TAB security TAB pmk-hex TAB last-used. The password is turned into the WPA pairwise master key (PBKDF2, ~1 s on the device) once and only the key is stored, like wpapassphrase. Forget a network in Settings &gt; Wi-Fi &amp; FTP &gt; Networks (or hold it in the list).">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="canonical" href="https://glyphexos.github.io/docs/wifi/">
+<meta property="og:title" content="Wi-Fi, FTP and USB file access (0.4.0) · GlyphexOS">
+<meta property="og:image" content="https://glyphexos.github.io/img/og.png">
+</head>
+<body>
+<header class="top"><div class="bar wide">
+<a class="brand" href="/"><img src="/img/mark.svg" alt="" width="28" height="28"><span>GlyphexOS</span></a>
+<nav><a href="/docs/install/">Install</a><a href="/docs/" aria-current=page>Guides</a><a href="/apps/">Apps</a><a href="/changelog/">Changelog</a><a href="/docs/making-an-app/">Develop</a><a href="https://github.com/GlyphexOS">GitHub</a></nav>
+</div></header>
+<div class="docs"><nav class="side" aria-label="Guides"><h2>Using it</h2><ul><li><a href="/docs/install/">Install</a></li><li><a href="/docs/first-steps/">First steps</a></li><li><a href="/docs/books/">Books and the library</a></li><li><a href="/docs/files/">Getting files on and off</a></li><li><a href="/docs/apps/">Apps and the App Store</a></li><li><a href="/docs/updates/">Updates</a></li><li><a href="/docs/people/">People, locks, encryption</a></li><li><a href="/docs/vpn/">VPN</a></li><li><a href="/docs/desktop/">GlyphexOS Desktop</a></li><li><a href="/docs/trouble/">When something goes wrong</a></li><li><a href="/docs/going-back/">Going back</a></li><li><a href="/docs/known-issues/">Known issues</a></li></ul><h2>Writing apps</h2><ul><li><a href="/docs/making-an-app/">Making an app</a></li><li><a href="/docs/sdk/">The SDK at a glance</a></li><li><a href="/docs/tutorial/">Tutorial</a></li><li><a href="/docs/simulator/">The simulator</a></li><li><a href="/docs/packages/">Packages</a></li><li><a href="/docs/ui-toolkit/">The UI toolkit</a></li><li><a href="/docs/lua-api/">Lua API</a></li><li><a href="/docs/translations/">Translations</a></li><li><a href="/docs/notifications/">Notifications</a></li><li><a href="/docs/files-api/">Files</a></li><li><a href="/docs/filesystem/">File system layout</a></li><li><a href="/docs/settings/">Settings</a></li><li><a href="/docs/native/">Native code</a></li><li><a href="/docs/annotations/">Highlights and notes</a></li><li><a href="/docs/grayscale/">Gray pictures</a></li><li><a href="/docs/reading-managers/">Reading managers</a></li><li><a href="/docs/home-managers/">Home managers</a></li><li><a href="/docs/lectern/">Lectern</a></li><li><a href="/docs/atrium/">Atrium</a></li><li><a href="/docs/app-repositories/">App repositories</a></li><li><a href="/docs/your-own-repository/">Your own repository</a></li><li><a href="/docs/browser/">The Browser</a></li><li><a href="/docs/web-engine/">The web engine</a></li><li><a href="/docs/manga-sources/">Manga sources</a></li></ul><h2>Inside the system</h2><ul><li><a href="/docs/overview/">Overview</a></li><li><a href="/docs/architecture/">Architecture</a></li><li><a href="/docs/building/">Building</a></li><li><a href="/docs/system-updates/">How updates work</a></li><li><a href="/docs/display-refresh/">Display refresh</a></li><li><a href="/docs/waveform/">Waveforms</a></li><li><a href="/docs/power/">Power</a></li><li><a href="/docs/wifi/" aria-current=page>Wi-Fi, FTP, USB</a></li><li><a href="/docs/storage/">Storage</a></li><li><a href="/docs/encryption/">Encrypted homes</a></li><li><a href="/docs/users/">Users and the lock</a></li><li><a href="/docs/clipboard/">Clipboard</a></li><li><a href="/docs/dictionaries/">Dictionaries</a></li><li><a href="/docs/hardware/">Hardware</a></li></ul><h2>The project</h2><ul><li><a href="/docs/contributing/">Contributing</a></li><li><a href="/docs/contributing-apps/">Contributing apps</a></li><li><a href="/docs/policies/">App policies</a></li><li><a href="/docs/ai/">AI</a></li><li><a href="/docs/security/">Security</a></li><li><a href="/docs/conduct/">Code of conduct</a></li><li><a href="/docs/logo/">The logo</a></li></ul></nav><main class="prose"><p class="crumb"><a href="/docs/">Guides</a> › Inside the system</p><h1 id="wi-fi-ftp-and-usb-file-access-040">Wi-Fi, FTP and USB file access (0.4.0)</h1>
+<h2 id="pieces">Pieces</h2>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>File</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chip driver</td>
+<td><code>drivers/wifi/rtl8189.c</code></td>
+<td>RTL8189FS on SDIO (uSDHC3): power sequence, firmware download, MAC/BB/AGC/RF tables, eFuse (MAC address, TX power), channel, TX/RX of 802.11 frames, hardware keys (CCMP)</td>
+</tr>
+<tr>
+<td>Firmware</td>
+<td><code>/lib/firmware/rtl8189fs.bin</code></td>
+<td>firmware + init tables extracted at image build time from the stock <code>8189fs.ko</code> by <code>tools/extract-wifi.py</code> (proprietary, never committed, like the waveform)</td>
+</tr>
+<tr>
+<td>Station + manager</td>
+<td><code>userspace/net/wifi.c</code></td>
+<td>scan, open/WPA2-PSK association, EAPOL 4-way and group handshakes, lwIP netif, DHCP, link loss, auto-reconnect, saved networks</td>
+</tr>
+<tr>
+<td>Crypto</td>
+<td><code>userspace/net/crypto.c</code></td>
+<td>SHA-1, HMAC, PBKDF2, 802.11 PRF, AES key unwrap (<code>make -C tools/tests wpa</code>)</td>
+</tr>
+<tr>
+<td>TCP/IP</td>
+<td><code>third_party/lwip</code> + <code>userspace/net/port</code>, <code>lwip_port.c</code></td>
+<td>lwIP 2.2.1, IPv4, sockets</td>
+</tr>
+<tr>
+<td>FTP server</td>
+<td><code>userspace/net/ftp.c</code></td>
+<td>the whole SD card over Wi-Fi (<code>make -C tools/tests ftp</code> runs it on the PC against curl)</td>
+</tr>
+<tr>
+<td>USB storage</td>
+<td><code>drivers/usb/usb_msc.c</code>, <code>userspace/init.c</code></td>
+<td>ChipIdea device controller, Bulk-Only Transport/SCSI, the "Computer detected" dialog, unmount/remount</td>
+</tr>
+<tr>
+<td>UI</td>
+<td><code>rootfs/usr/lib/glyphex/lua/ui_status.lua</code>, <code>packages/atrium/wifiui.lua</code></td>
+<td>top-bar Wi-Fi switch, network list, password entry</td>
+</tr>
+</tbody>
+</table>
+<h2 id="saved-networks">Saved networks</h2>
+<p><code>/var/lib/glyphex/wifi/networks.conf</code> (mode 0700 directory): one line per
+network, <code>ssid-hex TAB security TAB pmk-hex TAB last-used</code>. The password is
+turned into the WPA pairwise master key (PBKDF2, ~1 s on the device) once and
+only the key is stored, like <code>wpa_passphrase</code>. Forget a network in
+Settings &gt; Wi-Fi &amp; FTP &gt; Networks (or hold it in the list).</p>
+<h2 id="battery">Battery</h2>
+<p>Wi-Fi is off by default. While on, the radio stays awake (no 802.11 power
+save yet): count on 60–150 mW more. The top-bar icon switches it off and on in
+one tap; the FTP server follows (setting <code>ftp.mode</code>). Deep sleep switches the
+radio off and reconnects after waking.</p>
+<h2 id="ftp">FTP</h2>
+<p>Address and user/password are in Settings &gt; Wi-Fi &amp; FTP. Any user name works;
+the password (empty by default) is only checked when set. <code>/dev</code> and <code>/proc</code>
+are hidden. Uploads into <code>/home/reader/Books</code> rescan the library when the
+computer disconnects.</p>
+<h2 id="usb">USB</h2>
+<p>Plugging into a computer shows "Computer detected — Connect / Charge only"
+(unless <code>usb.ask</code> is off). Connecting stops the apps, releases the file system
+and shows "Connected to your computer". The whole card is exported so the
+partition table is visible; sectors before partition 1 (boot loader, kernel,
+waveform) are write-protected. The root partition is ext2: Linux opens it
+directly, Windows/macOS need an ext2 driver (or use FTP). Eject on the
+computer, or pull the cable, to give the card back; the library is rescanned
+and the home manager restarts.</p>
+<h2 id="status-what-was-tested-where">Status: what was tested where</h2>
+<ul>
+<li>PC-tested: the network list, password keyboard and settings in the
+  simulator (simulated networks); FTP server against curl; WPA crypto
+  against IEEE/RFC vectors; dictionary lookups on the real WordNet files.</li>
+<li>Used every day on the device: the RTL8189FS driver, the 802.11 station, lwIP, USB
+  device mode and deep sleep.</li>
+</ul>
+<h2 id="checking-the-driver-against-the-stock-one">Checking the driver against the stock one</h2>
+<p>The chip cannot be debugged on the device without a serial console, so the
+bring-up is compared with Kobo's own driver on the PC:</p>
+<ul>
+<li><code>tools/wifi-emulate.py</code> loads the stock <code>8189fs.ko</code> into the Unicorn CPU
+  emulator (relocations, kernel imports stubbed), replaces only the register
+  and RF access functions with a fake chip, and runs the driver's own probe
+  and <code>rtl8188fs_hal_init</code> with channel 1. Every register / RF write is
+  logged in order (power sequence, tables, MAC, channel, DM, calibrations).</li>
+<li><code>make -C tools/tests wl_trace</code> builds our <code>drivers/wifi/rtl8189.c</code> on the
+  PC against a fake SDIO chip; <code>build/tests/wl_trace</code> logs our writes in the
+  same format.</li>
+<li><code>tools/wifi-compare.py stock.log ours.log</code> replays both and prints every
+  register whose final value differs.</li>
+</ul>
+<p>0.4.4 matches the stock state everywhere except IQ calibration (not
+ported), the TX power (from each chip's eFuse) and the steps faked in the
+emulator (firmware download, eFuse, LLT). This comparison found what 0.4.3
+still had wrong: the 20 MHz RF filter (RF 0x87/0x1C/0xDF/0x1B), the cut-B RF
+gain values, the TX page layout, CR, RX aggregation, beacon/EDCCA/adaptivity
+registers and the TX descriptor.</p>
+<h2 id="reading-the-logs">Reading the logs</h2>
+<p><code>/var/log/latest.log</code>, tags <code>wifi</code>, <code>net</code>, <code>ftp</code>, <code>usb</code>, <code>sleep</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Line</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>wifi: firmware file ... bytes</code></td>
+<td>blob found</td>
+</tr>
+<tr>
+<td><code>wifi: power sequence done: APS_FSMCO=...</code></td>
+<td>the chip powered up</td>
+</tr>
+<tr>
+<td><code>wifi: firmware running (MCUFWDL=...)</code></td>
+<td>firmware download OK (bit 6 set)</td>
+</tr>
+<tr>
+<td><code>wifi: eFuse: MAC ..., TX power ...</code></td>
+<td>eFuse read; a 02:4b:... MAC means the eFuse map was not understood</td>
+</tr>
+<tr>
+<td><code>wifi: table MAC_REG/PHY_REG/AGC_TAB/RadioA: N writes</code></td>
+<td>init tables applied</td>
+</tr>
+<tr>
+<td><code>wifi: chip: SYS_CFG=..., cut B</code></td>
+<td>chip revision (selects the table branches)</td>
+</tr>
+<tr>
+<td><code>wifi: MAC set up: RQPN=0x80e0020c ... CR=0x0002063f</code></td>
+<td>queues configured (stock layout)</td>
+</tr>
+<tr>
+<td><code>wifi: baseband on: ... RF87=0x00065 RFDF=0x00140 RF51=0xe8231</code></td>
+<td>20 MHz RF filter and cut-B gain in place</td>
+</tr>
+<tr>
+<td><code>wifi: scan: 0 network(s)</code> + <code>rx state</code> / <code>rf state</code> / <code>baseband counters</code></td>
+<td>nothing decoded: CCA/CRC counters say whether the radio heard anything</td>
+</tr>
+<tr>
+<td><code>wifi: scan: N network(s)</code> + list</td>
+<td>receive path works</td>
+</tr>
+<tr>
+<td><code>wifi: joining ...</code></td>
+<td>join started</td>
+</tr>
+<tr>
+<td><code>wifi: auth N: sent (0); before: free pages hi 12 ...; 20 ms later: ...</code></td>
+<td>high-queue pages back to 12 = the frame left the chip</td>
+</tr>
+<tr>
+<td><code>wifi: join: heard N frames from the AP (B beacons), M to us</code></td>
+<td>M = 0 with pages back: the AP did not answer us</td>
+</tr>
+<tr>
+<td><code>wifi: authenticated</code>, <code>associated, AID n</code></td>
+<td>association</td>
+</tr>
+<tr>
+<td><code>wifi: dm: false alarms OFDM .. CCK .. -&gt; IGI ..</code></td>
+<td>gain control (every 2 s)</td>
+</tr>
+<tr>
+<td><code>4-way handshake: message 1 ... message 3 OK</code></td>
+<td>WPA2 keys</td>
+</tr>
+<tr>
+<td><code>wifi: connected to "...": IP ...</code></td>
+<td>DHCP done</td>
+</tr>
+<tr>
+<td><code>ftp: listening on port 21</code></td>
+<td>server up</td>
+</tr>
+<tr>
+<td><code>usb: USB reset: a computer is connected</code>, <code>configured by the computer</code></td>
+<td>enumeration</td>
+</tr>
+<tr>
+<td><code>sleep: entering deep sleep (...)</code>, <code>woke up after N s (power button)</code></td>
+<td>deep sleep worked</td>
+</tr>
+<tr>
+<td><code>sleep: the last deep sleep ... never woke up</code></td>
+<td>the SoC did not wake: turn off <em>Deep sleep</em> (advanced)</td>
+</tr>
+</tbody>
+</table><p class="edit"><a href="https://github.com/GlyphexOS/GlyphexOS/edit/main/docs/wifi.md">Improve this page on GitHub</a></p></main></div>
+<footer><div class="bar wide">
+<p>GlyphexOS is free software under the GNU GPL v3, made with AI (<a href="/docs/ai/">what that means</a>) and by one person who reads on it every day.
+Not affiliated with Rakuten Kobo, E Ink or NXP. Kobo and Clara are trademarks of Rakuten Kobo Inc.</p>
+<p><a href="https://github.com/GlyphexOS/glyphexos.github.io">Source of this site</a> · no cookies, no tracking, no fonts from elsewhere</p>
+</div></footer>
+</body>
+</html>

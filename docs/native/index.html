@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Native libraries in packages · GlyphexOS</title>
+<meta name="description" content="Packages are files on the card, and so is their compiled code. Next to its Lua files a package may carry native libraries, lib/&lt;name&gt;.so in its .gxa, and load them like Lua C modules on Linux:">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="canonical" href="https://glyphexos.github.io/docs/native/">
+<meta property="og:title" content="Native libraries in packages · GlyphexOS">
+<meta property="og:image" content="https://glyphexos.github.io/img/og.png">
+</head>
+<body>
+<header class="top"><div class="bar wide">
+<a class="brand" href="/"><img src="/img/mark.svg" alt="" width="28" height="28"><span>GlyphexOS</span></a>
+<nav><a href="/docs/install/">Install</a><a href="/docs/" aria-current=page>Guides</a><a href="/apps/">Apps</a><a href="/changelog/">Changelog</a><a href="/docs/making-an-app/">Develop</a><a href="https://github.com/GlyphexOS">GitHub</a></nav>
+</div></header>
+<div class="docs"><nav class="side" aria-label="Guides"><h2>Using it</h2><ul><li><a href="/docs/install/">Install</a></li><li><a href="/docs/first-steps/">First steps</a></li><li><a href="/docs/books/">Books and the library</a></li><li><a href="/docs/files/">Getting files on and off</a></li><li><a href="/docs/apps/">Apps and the App Store</a></li><li><a href="/docs/updates/">Updates</a></li><li><a href="/docs/people/">People, locks, encryption</a></li><li><a href="/docs/vpn/">VPN</a></li><li><a href="/docs/desktop/">GlyphexOS Desktop</a></li><li><a href="/docs/trouble/">When something goes wrong</a></li><li><a href="/docs/going-back/">Going back</a></li><li><a href="/docs/known-issues/">Known issues</a></li></ul><h2>Writing apps</h2><ul><li><a href="/docs/making-an-app/">Making an app</a></li><li><a href="/docs/sdk/">The SDK at a glance</a></li><li><a href="/docs/tutorial/">Tutorial</a></li><li><a href="/docs/simulator/">The simulator</a></li><li><a href="/docs/packages/">Packages</a></li><li><a href="/docs/ui-toolkit/">The UI toolkit</a></li><li><a href="/docs/lua-api/">Lua API</a></li><li><a href="/docs/translations/">Translations</a></li><li><a href="/docs/notifications/">Notifications</a></li><li><a href="/docs/files-api/">Files</a></li><li><a href="/docs/filesystem/">File system layout</a></li><li><a href="/docs/settings/">Settings</a></li><li><a href="/docs/native/" aria-current=page>Native code</a></li><li><a href="/docs/annotations/">Highlights and notes</a></li><li><a href="/docs/grayscale/">Gray pictures</a></li><li><a href="/docs/reading-managers/">Reading managers</a></li><li><a href="/docs/home-managers/">Home managers</a></li><li><a href="/docs/lectern/">Lectern</a></li><li><a href="/docs/atrium/">Atrium</a></li><li><a href="/docs/app-repositories/">App repositories</a></li><li><a href="/docs/your-own-repository/">Your own repository</a></li><li><a href="/docs/browser/">The Browser</a></li><li><a href="/docs/web-engine/">The web engine</a></li><li><a href="/docs/manga-sources/">Manga sources</a></li></ul><h2>Inside the system</h2><ul><li><a href="/docs/overview/">Overview</a></li><li><a href="/docs/architecture/">Architecture</a></li><li><a href="/docs/building/">Building</a></li><li><a href="/docs/system-updates/">How updates work</a></li><li><a href="/docs/display-refresh/">Display refresh</a></li><li><a href="/docs/waveform/">Waveforms</a></li><li><a href="/docs/power/">Power</a></li><li><a href="/docs/wifi/">Wi-Fi, FTP, USB</a></li><li><a href="/docs/storage/">Storage</a></li><li><a href="/docs/encryption/">Encrypted homes</a></li><li><a href="/docs/users/">Users and the lock</a></li><li><a href="/docs/clipboard/">Clipboard</a></li><li><a href="/docs/dictionaries/">Dictionaries</a></li><li><a href="/docs/hardware/">Hardware</a></li></ul><h2>The project</h2><ul><li><a href="/docs/contributing/">Contributing</a></li><li><a href="/docs/contributing-apps/">Contributing apps</a></li><li><a href="/docs/policies/">App policies</a></li><li><a href="/docs/ai/">AI</a></li><li><a href="/docs/security/">Security</a></li><li><a href="/docs/conduct/">Code of conduct</a></li><li><a href="/docs/logo/">The logo</a></li></ul></nav><main class="prose"><p class="crumb"><a href="/docs/">Guides</a> › Writing apps</p><h1 id="native-libraries-in-packages">Native libraries in packages</h1>
+<p>Packages are files on the card, and so is their compiled code. Next to its
+Lua files a package may carry native libraries, <code>lib/&lt;name&gt;.so</code> in its
+<code>.gxa</code>, and load them like Lua C modules on Linux:</p>
+<pre><code class="language-lua">local web = require(&quot;web&quot;)       -- lib/web.so -&gt; luaopen_web(L)
+</code></pre>
+<p>The Browser does exactly this: its whole web engine (HTML, CSS, layout, TLS)
+is <code>src/browser/lib/web.so</code> in the GlyphexOS/apps repository, built from
+<code>src/browser/native/</code> there.
+Nothing of it is in the kernel.</p>
+<h2 id="how-loading-works">How loading works</h2>
+<p><code>require("name")</code> looks for <code>name.lua</code> in the package, then in the system Lua
+folder, then for <code>lib/name.so</code> in the package (<code>userspace/runtime/native.c</code>):</p>
+<ol>
+<li>The ELF file is checked (ARM, 32-bit, shared object) and its segments are
+   copied into RAM.</li>
+<li>Its undefined symbols are resolved against the <strong>kernel's export table</strong>:
+   every global function and variable of the kernel (system services,
+   graphics, fonts, files, Lua, FreeRTOS, lwIP sockets) plus the C library
+   functions in <code>tools/kernel-exports.txt</code>. The table is generated at build
+   time (<code>build/gen/ksyms.c</code>, <code>tools/mkksyms.py</code>).</li>
+<li>Relocations are applied (<code>R_ARM_RELATIVE</code>, <code>ABS32</code>, <code>GLOB_DAT</code>,
+   <code>JUMP_SLOT</code>), the caches are cleaned, constructors run.</li>
+<li><code>luaopen_&lt;name&gt;(L)</code> is called; its return value is what <code>require</code> returns.</li>
+</ol>
+<p>A library is loaded once and stays loaded until restart, shared by every
+process that requires it. Its own tasks may run in the background. The log
+shows <code>native: loaded web.so of org.glyphex.browser: 282 KB at 0x...</code>. A crash
+inside a library is reported as <code>pc is in native library web.so at offset
+0x...</code> (look the offset up in the unstripped <code>build/native/web.so.full</code>).</p>
+<h2 id="building-one">Building one</h2>
+<pre><code class="language-make">CFLAGS  = -mcpu=cortex-a9 -mfpu=neon -mfloat-abi=hard -mthumb -mno-unaligned-access \
+          -O2 -fPIC -fvisibility=hidden -Iinclude -Ithird_party/lua ...
+LDFLAGS = -mcpu=cortex-a9 -mfpu=neon -mfloat-abi=hard -mthumb -shared -nostdlib \
+          -Wl,--gc-sections -Wl,--hash-style=sysv -Wl,-z,max-page-size=4096
+</code></pre>
+<pre><code class="language-c">#include &lt;glyphex/native.h&gt;
+#include &quot;lua.h&quot;
+#include &quot;lauxlib.h&quot;
+
+GX_NATIVE_LIBRARY;                 /* ABI stamp: the loader refuses other ABIs */
+
+static int hello(lua_State *L) { lua_pushstring(L, &quot;hi&quot;); return 1; }
+
+GX_EXPORT int luaopen_mylib(lua_State *L)
+{
+    static const luaL_Reg f[] = { { &quot;hello&quot;, hello }, { NULL, NULL } };
+    luaL_newlib(L, f);
+    return 1;
+}
+</code></pre>
+<ul>
+<li><code>-nostdlib</code>: do not link newlib or libgcc into the library. Their
+  functions come from the kernel (one copy, one heap, one <code>errno</code>).</li>
+<li><code>-fvisibility=hidden</code> with <code>GX_EXPORT</code> on the entry point keeps everything
+  else private.</li>
+<li>Use the kernel headers (<code>include/glyphex/*.h</code>). Structures shared with the
+  kernel must match: <code>GX_NATIVE_ABI</code> (in <code>native.h</code>) is raised whenever one
+  changes shape, and old libraries are then refused with a clear message.</li>
+<li>The official apps are built in their own repository (GlyphexOS/apps:
+  its <code>Makefile</code> has the Browser, Matrix, Downloads and Bible rules) against
+  a GlyphexOS checkout; <code>gxpack</code> leaves <code>native/</code> source folders out of the
+  <code>.gxa</code>.</li>
+<li><strong>The export list is a contract.</strong> Apps are built separately from the
+  kernel, so a library may only use what the kernel exports:
+  <code>tools/check-native-syms.py --ksyms build/gen/ksyms.c lib/x.so</code> checks it
+  (the apps repository runs it on every build). C library functions an app
+  needs are added to <code>tools/kernel-exports.txt</code> - never removed, or apps
+  already on readers stop loading.</li>
+</ul>
+<h2 id="in-the-simulator">In the simulator</h2>
+<p>gxsim links the bundled libraries' sources directly and registers them in
+<code>package.preload</code>, so <code>require("web")</code> works the same way there.</p><p class="edit"><a href="https://github.com/GlyphexOS/GlyphexOS/edit/main/docs/sdk/native.md">Improve this page on GitHub</a></p></main></div>
+<footer><div class="bar wide">
+<p>GlyphexOS is free software under the GNU GPL v3, made with AI (<a href="/docs/ai/">what that means</a>) and by one person who reads on it every day.
+Not affiliated with Rakuten Kobo, E Ink or NXP. Kobo and Clara are trademarks of Rakuten Kobo Inc.</p>
+<p><a href="https://github.com/GlyphexOS/glyphexos.github.io">Source of this site</a> · no cookies, no tracking, no fonts from elsewhere</p>
+</div></footer>
+</body>
+</html>

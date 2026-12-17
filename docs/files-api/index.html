@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Files, file managers and &quot;open with&quot; · GlyphexOS</title>
+<meta name="description" content="GlyphexOS treats the file manager like the home manager and the reading manager: a package the user chooses (Settings &gt; Files &amp; apps &gt; File manager), an app in the App Store, Files (src/files in GlyphexOS/apps), replaceable by anything installed. The system service is userspace/system/handlers.c; Lua sees it as gx.files.">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="canonical" href="https://glyphexos.github.io/docs/files-api/">
+<meta property="og:title" content="Files, file managers and &quot;open with&quot; · GlyphexOS">
+<meta property="og:image" content="https://glyphexos.github.io/img/og.png">
+</head>
+<body>
+<header class="top"><div class="bar wide">
+<a class="brand" href="/"><img src="/img/mark.svg" alt="" width="28" height="28"><span>GlyphexOS</span></a>
+<nav><a href="/docs/install/">Install</a><a href="/docs/" aria-current=page>Guides</a><a href="/apps/">Apps</a><a href="/changelog/">Changelog</a><a href="/docs/making-an-app/">Develop</a><a href="https://github.com/GlyphexOS">GitHub</a></nav>
+</div></header>
+<div class="docs"><nav class="side" aria-label="Guides"><h2>Using it</h2><ul><li><a href="/docs/install/">Install</a></li><li><a href="/docs/first-steps/">First steps</a></li><li><a href="/docs/books/">Books and the library</a></li><li><a href="/docs/files/">Getting files on and off</a></li><li><a href="/docs/apps/">Apps and the App Store</a></li><li><a href="/docs/updates/">Updates</a></li><li><a href="/docs/people/">People, locks, encryption</a></li><li><a href="/docs/vpn/">VPN</a></li><li><a href="/docs/desktop/">GlyphexOS Desktop</a></li><li><a href="/docs/trouble/">When something goes wrong</a></li><li><a href="/docs/going-back/">Going back</a></li><li><a href="/docs/known-issues/">Known issues</a></li></ul><h2>Writing apps</h2><ul><li><a href="/docs/making-an-app/">Making an app</a></li><li><a href="/docs/sdk/">The SDK at a glance</a></li><li><a href="/docs/tutorial/">Tutorial</a></li><li><a href="/docs/simulator/">The simulator</a></li><li><a href="/docs/packages/">Packages</a></li><li><a href="/docs/ui-toolkit/">The UI toolkit</a></li><li><a href="/docs/lua-api/">Lua API</a></li><li><a href="/docs/translations/">Translations</a></li><li><a href="/docs/notifications/">Notifications</a></li><li><a href="/docs/files-api/" aria-current=page>Files</a></li><li><a href="/docs/filesystem/">File system layout</a></li><li><a href="/docs/settings/">Settings</a></li><li><a href="/docs/native/">Native code</a></li><li><a href="/docs/annotations/">Highlights and notes</a></li><li><a href="/docs/grayscale/">Gray pictures</a></li><li><a href="/docs/reading-managers/">Reading managers</a></li><li><a href="/docs/home-managers/">Home managers</a></li><li><a href="/docs/lectern/">Lectern</a></li><li><a href="/docs/atrium/">Atrium</a></li><li><a href="/docs/app-repositories/">App repositories</a></li><li><a href="/docs/your-own-repository/">Your own repository</a></li><li><a href="/docs/browser/">The Browser</a></li><li><a href="/docs/web-engine/">The web engine</a></li><li><a href="/docs/manga-sources/">Manga sources</a></li></ul><h2>Inside the system</h2><ul><li><a href="/docs/overview/">Overview</a></li><li><a href="/docs/architecture/">Architecture</a></li><li><a href="/docs/building/">Building</a></li><li><a href="/docs/system-updates/">How updates work</a></li><li><a href="/docs/display-refresh/">Display refresh</a></li><li><a href="/docs/waveform/">Waveforms</a></li><li><a href="/docs/power/">Power</a></li><li><a href="/docs/wifi/">Wi-Fi, FTP, USB</a></li><li><a href="/docs/storage/">Storage</a></li><li><a href="/docs/encryption/">Encrypted homes</a></li><li><a href="/docs/users/">Users and the lock</a></li><li><a href="/docs/clipboard/">Clipboard</a></li><li><a href="/docs/dictionaries/">Dictionaries</a></li><li><a href="/docs/hardware/">Hardware</a></li></ul><h2>The project</h2><ul><li><a href="/docs/contributing/">Contributing</a></li><li><a href="/docs/contributing-apps/">Contributing apps</a></li><li><a href="/docs/policies/">App policies</a></li><li><a href="/docs/ai/">AI</a></li><li><a href="/docs/security/">Security</a></li><li><a href="/docs/conduct/">Code of conduct</a></li><li><a href="/docs/logo/">The logo</a></li></ul></nav><main class="prose"><p class="crumb"><a href="/docs/">Guides</a> › Writing apps</p><h1 id="files-file-managers-and-open-with">Files, file managers and "open with"</h1>
+<p>GlyphexOS treats the file manager like the home manager and the reading
+manager: a package the user chooses (<strong>Settings &gt; Files &amp; apps &gt; File
+manager</strong>), an app in the App Store, <strong>Files</strong> (<code>src/files</code> in GlyphexOS/apps), replaceable by anything
+installed. The system service is <code>userspace/system/handlers.c</code>; Lua sees it
+as <code>gx.files</code>.</p>
+<h2 id="declaring-what-an-app-opens">Declaring what an app opens</h2>
+<p>Any package can say which files it opens in its manifest:</p>
+<pre><code class="language-ini">opens = text            ; groups: text, image, or * for anything
+opens = json, csv       ; or extensions (lowercase, no dot)
+</code></pre>
+<p><code>text</code> covers about 90 extensions (txt, md, json, xml, html, css, js, lua, py,
+c, ini, conf, toml, yaml, csv, log, srt, ...), <code>image</code> the picture formats the
+system decodes (png, jpg, webp, bmp, tga, psd, pnm, qoi, ...). Books, comics
+and documents are opened by reading managers (their <code>formats</code>), see
+<a href="/docs/reading-managers/">reading-managers.md</a>.</p>
+<p>A file manager is a package with <code>type = files</code> (installed in <code>~/Apps</code>, also
+listed with the apps).</p>
+<h2 id="how-a-file-is-opened">How a file is opened</h2>
+<p><code>gx.files.open(path)</code> picks, in this order:</p>
+<ol>
+<li>the app the user chose with "Always open with" for this extension
+   (<code>/etc/glyphex/open-with.conf</code>, <code>ext = package.id</code> lines, editable),</li>
+<li>the app chosen for its group in Settings (<code>files.open_text</code>,
+   <code>files.open_image</code>; the Gallery opens pictures by default),</li>
+<li>a reading manager, for books, comics and documents (the reading service
+   chooses which),</li>
+<li>the first installed app that opens it.</li>
+</ol>
+<p>The app is started with the file's path as its argument (<code>gx.package.arg</code>).</p>
+<h2 id="lua-api">Lua API</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gx.files.manager()</code></td>
+<td>the chosen file manager's package id</td>
+</tr>
+<tr>
+<td><code>gx.files.handlers(path)</code></td>
+<td><code>{ {id, name, default, reader}, ... }</code>: every app that can open it</td>
+</tr>
+<tr>
+<td><code>gx.files.open(path [, app_id])</code></td>
+<td>open it (with the default, or with that app)</td>
+</tr>
+<tr>
+<td><code>gx.files.default(ext [, app_id \| false])</code></td>
+<td>get / set / forget "always open with"</td>
+</tr>
+<tr>
+<td><code>gx.files.group(ext)</code></td>
+<td><code>"text"</code>, <code>"image"</code> or <code>nil</code></td>
+</tr>
+<tr>
+<td><code>gx.files.pick{ title=, types=, multiple=, dir= }</code></td>
+<td>let the user choose files with the file manager (below)</td>
+</tr>
+<tr>
+<td><code>gx.files.result()</code></td>
+<td>after picking: <code>{ path, ... }</code> or <code>nil</code> (cancelled)</td>
+</tr>
+<tr>
+<td><code>gx.files.list(dir)</code></td>
+<td><code>{ {name, dir, size, mtime}, ... }</code></td>
+</tr>
+<tr>
+<td><code>gx.files.rename(from, to)</code>, <code>gx.files.copy(from, to [, fn(done, total)])</code></td>
+<td>file operations</td>
+</tr>
+<tr>
+<td><code>gx.files.space()</code></td>
+<td><code>{ total, free }</code> bytes</td>
+</tr>
+</tbody>
+</table>
+<h3 id="picking-files-attachments-uploads">Picking files (attachments, uploads)</h3>
+<pre><code class="language-lua">gx.files.pick{ title = &quot;Send a picture&quot;, types = &quot;image&quot;, multiple = false }
+-- ... the file manager runs; when it returns:
+ui.run{ on_resume = function(ev)
+  if ev.result == &quot;files:picked&quot; then
+    local paths = gx.files.result()      -- nil if the user cancelled
+  end
+end }
+</code></pre>
+<p><code>types</code>: groups or extensions, comma separated (<code>"image"</code>, <code>"text,pdf"</code>,
+<code>"book"</code>). A file manager receives the request as its argument
+<code>pick\t&lt;title&gt;\t&lt;types&gt;\t&lt;multiple&gt;\t&lt;dir&gt;</code>, hands the result back with
+<code>gx.files.picked({paths})</code> (or <code>nil</code>) and ends with <code>gx.exit("files:picked")</code>.</p>
+<h2 id="the-bundled-apps">The bundled apps</h2>
+<ul>
+<li><strong>Files</strong>: folders and files with icons, sizes and dates; Places (Home,
+  Books, Downloads, Pictures, Notes, the whole card); hold an item for Open,
+  Open with, Rename, Copy, Move, Delete, Details; Select for several at once;
+  Paste into the folder you are in; new folder, sorting, hidden files.</li>
+<li><strong>Text Editor</strong> (<code>opens = text</code>): any text file page by page with line
+  numbers; tap a line to edit that part (up to 40 lines) with the on-screen
+  keyboard, so large files stay fast; find, go to line, wrap, monospace font,
+  JSON formatting, keeps LF/CRLF and the final newline.</li>
+<li><strong>Gallery</strong> (<code>opens = image</code>): albums by folder, a thumbnail grid (cached in
+  <code>~/.cache</code>), a viewer with zoom (2×, 4×, swipe to move), rotation and
+  delete. Animated GIFs are left out on purpose.</li>
+</ul><p class="edit"><a href="https://github.com/GlyphexOS/GlyphexOS/edit/main/docs/sdk/files.md">Improve this page on GitHub</a></p></main></div>
+<footer><div class="bar wide">
+<p>GlyphexOS is free software under the GNU GPL v3, made with AI (<a href="/docs/ai/">what that means</a>) and by one person who reads on it every day.
+Not affiliated with Rakuten Kobo, E Ink or NXP. Kobo and Clara are trademarks of Rakuten Kobo Inc.</p>
+<p><a href="https://github.com/GlyphexOS/glyphexos.github.io">Source of this site</a> · no cookies, no tracking, no fonts from elsewhere</p>
+</div></footer>
+</body>
+</html>

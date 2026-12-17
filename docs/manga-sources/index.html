@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manga Downloads: writing a source · GlyphexOS</title>
+<meta name="description" content="The app comes without sources and without repositories. Extension repositories that you add (the addresses Mihon and its forks use) bring sites made with Madara, MangaThemesia, or anything plain enough to guess. For the rest you can write a source in Lua.">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="canonical" href="https://glyphexos.github.io/docs/manga-sources/">
+<meta property="og:title" content="Manga Downloads: writing a source · GlyphexOS">
+<meta property="og:image" content="https://glyphexos.github.io/img/og.png">
+</head>
+<body>
+<header class="top"><div class="bar wide">
+<a class="brand" href="/"><img src="/img/mark.svg" alt="" width="28" height="28"><span>GlyphexOS</span></a>
+<nav><a href="/docs/install/">Install</a><a href="/docs/" aria-current=page>Guides</a><a href="/apps/">Apps</a><a href="/changelog/">Changelog</a><a href="/docs/making-an-app/">Develop</a><a href="https://github.com/GlyphexOS">GitHub</a></nav>
+</div></header>
+<div class="docs"><nav class="side" aria-label="Guides"><h2>Using it</h2><ul><li><a href="/docs/install/">Install</a></li><li><a href="/docs/first-steps/">First steps</a></li><li><a href="/docs/books/">Books and the library</a></li><li><a href="/docs/files/">Getting files on and off</a></li><li><a href="/docs/apps/">Apps and the App Store</a></li><li><a href="/docs/updates/">Updates</a></li><li><a href="/docs/people/">People, locks, encryption</a></li><li><a href="/docs/vpn/">VPN</a></li><li><a href="/docs/desktop/">GlyphexOS Desktop</a></li><li><a href="/docs/trouble/">When something goes wrong</a></li><li><a href="/docs/going-back/">Going back</a></li><li><a href="/docs/known-issues/">Known issues</a></li></ul><h2>Writing apps</h2><ul><li><a href="/docs/making-an-app/">Making an app</a></li><li><a href="/docs/sdk/">The SDK at a glance</a></li><li><a href="/docs/tutorial/">Tutorial</a></li><li><a href="/docs/simulator/">The simulator</a></li><li><a href="/docs/packages/">Packages</a></li><li><a href="/docs/ui-toolkit/">The UI toolkit</a></li><li><a href="/docs/lua-api/">Lua API</a></li><li><a href="/docs/translations/">Translations</a></li><li><a href="/docs/notifications/">Notifications</a></li><li><a href="/docs/files-api/">Files</a></li><li><a href="/docs/filesystem/">File system layout</a></li><li><a href="/docs/settings/">Settings</a></li><li><a href="/docs/native/">Native code</a></li><li><a href="/docs/annotations/">Highlights and notes</a></li><li><a href="/docs/grayscale/">Gray pictures</a></li><li><a href="/docs/reading-managers/">Reading managers</a></li><li><a href="/docs/home-managers/">Home managers</a></li><li><a href="/docs/lectern/">Lectern</a></li><li><a href="/docs/atrium/">Atrium</a></li><li><a href="/docs/app-repositories/">App repositories</a></li><li><a href="/docs/your-own-repository/">Your own repository</a></li><li><a href="/docs/browser/">The Browser</a></li><li><a href="/docs/web-engine/">The web engine</a></li><li><a href="/docs/manga-sources/" aria-current=page>Manga sources</a></li></ul><h2>Inside the system</h2><ul><li><a href="/docs/overview/">Overview</a></li><li><a href="/docs/architecture/">Architecture</a></li><li><a href="/docs/building/">Building</a></li><li><a href="/docs/system-updates/">How updates work</a></li><li><a href="/docs/display-refresh/">Display refresh</a></li><li><a href="/docs/waveform/">Waveforms</a></li><li><a href="/docs/power/">Power</a></li><li><a href="/docs/wifi/">Wi-Fi, FTP, USB</a></li><li><a href="/docs/storage/">Storage</a></li><li><a href="/docs/encryption/">Encrypted homes</a></li><li><a href="/docs/users/">Users and the lock</a></li><li><a href="/docs/clipboard/">Clipboard</a></li><li><a href="/docs/dictionaries/">Dictionaries</a></li><li><a href="/docs/hardware/">Hardware</a></li></ul><h2>The project</h2><ul><li><a href="/docs/contributing/">Contributing</a></li><li><a href="/docs/contributing-apps/">Contributing apps</a></li><li><a href="/docs/policies/">App policies</a></li><li><a href="/docs/ai/">AI</a></li><li><a href="/docs/security/">Security</a></li><li><a href="/docs/conduct/">Code of conduct</a></li><li><a href="/docs/logo/">The logo</a></li></ul></nav><main class="prose"><p class="crumb"><a href="/docs/">Guides</a> › Writing apps</p><h1 id="manga-downloads-writing-a-source">Manga Downloads: writing a source</h1>
+<p>The app comes without sources and without repositories. Extension repositories
+that you add (the addresses Mihon and its forks use) bring sites made with Madara, MangaThemesia, or anything plain enough
+to guess. For the rest you can write a source in Lua.</p>
+<p>Put a file into <code>~/.local/share/org.glyphex.mangadl/sources/</code>, for example
+<code>mysite.lua</code>. It gets a table of helpers and returns the source:</p>
+<pre><code class="language-lua">local kit = ...            -- get, dom, http, json, number, date, engines
+local dom = kit.dom
+
+local src = { name = &quot;My Site&quot;, lang = &quot;en&quot;, url = &quot;https://example.org&quot; }
+
+-- kind: &quot;popular&quot; or &quot;latest&quot;
+function src:list(kind, page, cb)
+  kit.get(self, self.url .. &quot;/list?page=&quot; .. page, function(html, err)
+    if not html then cb(nil, err) return end
+    local out = {}
+    for _, a in ipairs(dom.all(dom.parse(html), &quot;div.book a.title&quot;)) do
+      local href = kit.http.resolve(self.url, dom.attr(a, &quot;href&quot;))
+      out[#out + 1] = { id = href, url = href, title = dom.line(a) }
+    end
+    cb(out, #out &gt; 0)      -- the second value: is there another page?
+  end)
+end
+
+function src:search(text, page, cb) … end
+
+-- fill in about, author, genres, status (&quot;ongoing&quot;, &quot;finished&quot;, &quot;hiatus&quot;,
+-- &quot;cancelled&quot;), rtl, and chapters, newest first
+function src:details(manga, cb)
+  …
+  manga.chapters = { { id = url, url = url, name = &quot;Chapter 1&quot;, number = 1, time = kit.date(&quot;2024-05-01&quot;) } }
+  cb(manga)
+end
+
+-- the addresses of the pages, and headers to ask for them with
+function src:pages(chapter, cb) cb({ &quot;https://…/1.jpg&quot; }, { Referer = chapter.url }) end
+
+return src
+</code></pre>
+<p>If the site is made with a known system, this is enough:</p>
+<pre><code class="language-lua">return { name = &quot;My Site&quot;, lang = &quot;en&quot;, url = &quot;https://example.org&quot;, engine = &quot;madara&quot; }   -- or &quot;mangathemesia&quot;, &quot;generic&quot;
+</code></pre>
+<p>Errors are in the log (<code>/var/log/latest.log</code>), under <code>org.glyphex.mangadl</code>.
+<code>dom.all(node, selector)</code> knows tags, <code>.class</code>, <code>#id</code>, <code>[attr=value]</code>,
+descendants (<code>div.a img</code>) and lists (<code>h1, h2</code>).</p><p class="edit"><a href="https://github.com/GlyphexOS/apps/edit/main/docs/manga-sources.md">Improve this page on GitHub</a></p></main></div>
+<footer><div class="bar wide">
+<p>GlyphexOS is free software under the GNU GPL v3, made with AI (<a href="/docs/ai/">what that means</a>) and by one person who reads on it every day.
+Not affiliated with Rakuten Kobo, E Ink or NXP. Kobo and Clara are trademarks of Rakuten Kobo Inc.</p>
+<p><a href="https://github.com/GlyphexOS/glyphexos.github.io">Source of this site</a> · no cookies, no tracking, no fonts from elsewhere</p>
+</div></footer>
+</body>
+</html>

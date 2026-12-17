@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>App repositories (App Store sources) · GlyphexOS</title>
+<meta name="description" content="The App Store shows apps from sources: app repositories. The official GlyphexOS repository (GlyphexOS/apps) is always there; anybody can host another one, and users add it in App Store › Sources › Add.">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="canonical" href="https://glyphexos.github.io/docs/app-repositories/">
+<meta property="og:title" content="App repositories (App Store sources) · GlyphexOS">
+<meta property="og:image" content="https://glyphexos.github.io/img/og.png">
+</head>
+<body>
+<header class="top"><div class="bar wide">
+<a class="brand" href="/"><img src="/img/mark.svg" alt="" width="28" height="28"><span>GlyphexOS</span></a>
+<nav><a href="/docs/install/">Install</a><a href="/docs/" aria-current=page>Guides</a><a href="/apps/">Apps</a><a href="/changelog/">Changelog</a><a href="/docs/making-an-app/">Develop</a><a href="https://github.com/GlyphexOS">GitHub</a></nav>
+</div></header>
+<div class="docs"><nav class="side" aria-label="Guides"><h2>Using it</h2><ul><li><a href="/docs/install/">Install</a></li><li><a href="/docs/first-steps/">First steps</a></li><li><a href="/docs/books/">Books and the library</a></li><li><a href="/docs/files/">Getting files on and off</a></li><li><a href="/docs/apps/">Apps and the App Store</a></li><li><a href="/docs/updates/">Updates</a></li><li><a href="/docs/people/">People, locks, encryption</a></li><li><a href="/docs/vpn/">VPN</a></li><li><a href="/docs/desktop/">GlyphexOS Desktop</a></li><li><a href="/docs/trouble/">When something goes wrong</a></li><li><a href="/docs/going-back/">Going back</a></li><li><a href="/docs/known-issues/">Known issues</a></li></ul><h2>Writing apps</h2><ul><li><a href="/docs/making-an-app/">Making an app</a></li><li><a href="/docs/sdk/">The SDK at a glance</a></li><li><a href="/docs/tutorial/">Tutorial</a></li><li><a href="/docs/simulator/">The simulator</a></li><li><a href="/docs/packages/">Packages</a></li><li><a href="/docs/ui-toolkit/">The UI toolkit</a></li><li><a href="/docs/lua-api/">Lua API</a></li><li><a href="/docs/translations/">Translations</a></li><li><a href="/docs/notifications/">Notifications</a></li><li><a href="/docs/files-api/">Files</a></li><li><a href="/docs/filesystem/">File system layout</a></li><li><a href="/docs/settings/">Settings</a></li><li><a href="/docs/native/">Native code</a></li><li><a href="/docs/annotations/">Highlights and notes</a></li><li><a href="/docs/grayscale/">Gray pictures</a></li><li><a href="/docs/reading-managers/">Reading managers</a></li><li><a href="/docs/home-managers/">Home managers</a></li><li><a href="/docs/lectern/">Lectern</a></li><li><a href="/docs/atrium/">Atrium</a></li><li><a href="/docs/app-repositories/" aria-current=page>App repositories</a></li><li><a href="/docs/your-own-repository/">Your own repository</a></li><li><a href="/docs/browser/">The Browser</a></li><li><a href="/docs/web-engine/">The web engine</a></li><li><a href="/docs/manga-sources/">Manga sources</a></li></ul><h2>Inside the system</h2><ul><li><a href="/docs/overview/">Overview</a></li><li><a href="/docs/architecture/">Architecture</a></li><li><a href="/docs/building/">Building</a></li><li><a href="/docs/system-updates/">How updates work</a></li><li><a href="/docs/display-refresh/">Display refresh</a></li><li><a href="/docs/waveform/">Waveforms</a></li><li><a href="/docs/power/">Power</a></li><li><a href="/docs/wifi/">Wi-Fi, FTP, USB</a></li><li><a href="/docs/storage/">Storage</a></li><li><a href="/docs/encryption/">Encrypted homes</a></li><li><a href="/docs/users/">Users and the lock</a></li><li><a href="/docs/clipboard/">Clipboard</a></li><li><a href="/docs/dictionaries/">Dictionaries</a></li><li><a href="/docs/hardware/">Hardware</a></li></ul><h2>The project</h2><ul><li><a href="/docs/contributing/">Contributing</a></li><li><a href="/docs/contributing-apps/">Contributing apps</a></li><li><a href="/docs/policies/">App policies</a></li><li><a href="/docs/ai/">AI</a></li><li><a href="/docs/security/">Security</a></li><li><a href="/docs/conduct/">Code of conduct</a></li><li><a href="/docs/logo/">The logo</a></li></ul></nav><main class="prose"><p class="crumb"><a href="/docs/">Guides</a> › Writing apps</p><h1 id="app-repositories-app-store-sources">App repositories (App Store sources)</h1>
+<p>The App Store shows apps from <strong>sources</strong>: app repositories. The official
+GlyphexOS repository (<a href="https://github.com/GlyphexOS/apps">GlyphexOS/apps</a>) is
+always there; anybody can host another one, and users add it in
+<strong>App Store › Sources › Add</strong>.</p>
+<p>A repository is nothing more than a folder of static files on an HTTPS
+server: a GitHub repository, GitHub Pages, any web host.</p>
+<pre><code>&lt;base URL&gt;/
+├── index.ini            the catalogue (required)
+├── apps/&lt;id&gt;.gxa        the packages
+└── icons/&lt;id&gt;.png       icons (optional, shown before an app is installed)
+</code></pre>
+<p>The <strong>base URL</strong> is the folder that contains <code>index.ini</code>, with a trailing
+slash, e.g. <code>https://raw.githubusercontent.com/you/glyphex-apps/main/</code>.
+For a GitHub repository the user may simply type <code>you/glyphex-apps</code> (or
+<code>you/glyphex-apps/branch</code>); the store turns it into the raw.githubusercontent
+address. Plain <code>http://</code> is refused.</p>
+<h2 id="indexini">index.ini</h2>
+<p><code>key = value</code> lines like <code>manifest.ini</code>; <code>#</code> and <code>;</code> start comments.</p>
+<pre><code class="language-ini">[repository]                     ; optional, describes the source
+name = Example apps              ; shown in App Store &gt; Sources
+description = Small tools for the Kobo by Example Person.
+maintainer = Example Person
+homepage = https://example.com
+
+[com.example.hello]              ; one section per app: its package id
+name = Hello Kobo
+version = 1.2.0                  ; compared with the installed version (1.10.0 &gt; 1.9.2)
+author = Example Person
+category = Tools                 ; Reading, Internet, Writing, Drawing, Pictures, Games, Tools, Faith
+description = One line or a paragraph shown on the app's page.
+file = apps/com.example.hello.gxa      ; relative to the base URL
+size = 5123                      ; bytes
+sha256 = 64 hex digits           ; of the .gxa: checked before it is installed
+icon = icons/com.example.hello.png     ; optional
+api = 2                          ; the API level the app needs (manifest 'api')
+permissions = files, network     ; shown on the app's page
+; GlyphexOS 0.8+ (older stores ignore them), from the same keys in manifest.ini:
+changes = What is new in this version: on the app's page and in the &quot;updated&quot; notification
+changelog = changelogs/com.example.hello.md    ; all versions, newest first (0.13.1+)
+requires = org.glyphex.files     ; apps installed together with this one
+min_system = 0.8.0               ; the oldest GlyphexOS it runs on
+</code></pre>
+<p>To keep an app version away from readers whose GlyphexOS is too old, raise
+its <code>api</code> (older App Stores refuse an API level they do not have) and set
+<code>min_system</code>.</p>
+<p>An app section without <code>name</code>, <code>version</code>, <code>file</code> or a 64-digit <code>sha256</code> is
+ignored. The <code>id</code> must be the package's id from its <code>manifest.ini</code>.</p>
+<h2 id="making-one">Making one</h2>
+<p><code>tools/mkappsrepo.py</code> builds everything from a folder of package folders:</p>
+<pre><code class="language-bash">tools/mkappsrepo.py --packages my-packages --out my-repo \
+    --name &quot;Example apps&quot; --description &quot;Small tools for the Kobo.&quot; \
+    --maintainer &quot;Example Person&quot; --homepage https://example.com
+</code></pre>
+<p>Push <code>my-repo</code> to a GitHub repository (or upload it anywhere) and give
+people its address. Publishing a new version: bump <code>version</code> in the app's
+<code>manifest.ini</code>, say what changed at the top of its <code>CHANGELOG.md</code>
+(<a href="/docs/packages/">packages.md</a>), run the tool again,
+push. Devices see it at their next automatic check (hourly by default,
+Settings &gt; Updates) or when the store is opened, and can install it by
+themselves (Settings &gt; Updates &gt; App updates).</p>
+<p>The official catalogue is made the same way: the GlyphexOS/apps repository
+keeps the sources in <code>src/</code> and its <code>make repo</code> writes <code>index.ini</code>, <code>apps/</code>
+and <code>icons/</code> next to them.</p>
+<h2 id="how-the-device-uses-sources">How the device uses sources</h2>
+<ul>
+<li>The list is <code>~/.local/share/org.glyphex.store/repos.ini</code> (one <code>[name]</code>
+  section per added source with <code>url =</code> and <code>enabled = yes|no</code>). The App
+  Store writes it; the system's automatic update check reads it too.</li>
+<li><strong>Same app in two sources</strong>: the first source in the list that offers the
+  id is shown (the official one comes first).</li>
+<li><strong>Updates come only from where an app came from.</strong> The store records the
+  source of every app it installs (<code>origins.tsv</code> next to <code>repos.ini</code>), so an
+  added source can never replace an app installed from another one.</li>
+<li>Installing from an added source asks once per session: apps run with the
+  same rights as the built-in ones, and GlyphexOS does not review them.</li>
+<li>Removing a source keeps the apps installed from it (they just get no more
+  updates).</li>
+<li>Downloads go through the system HTTPS client: certificates are checked,
+  and the <code>.gxa</code> is only put into <code>~/Apps</code> when its SHA-256 matches.</li>
+</ul>
+<p>For testing in the simulator, <code>GXSIM_STORE_URL=file:///path/to/repo/</code>
+replaces the official source, and <code>file://</code> sources can be added too.</p><p class="edit"><a href="https://github.com/GlyphexOS/GlyphexOS/edit/main/docs/sdk/app-repositories.md">Improve this page on GitHub</a></p></main></div>
+<footer><div class="bar wide">
+<p>GlyphexOS is free software under the GNU GPL v3, made with AI (<a href="/docs/ai/">what that means</a>) and by one person who reads on it every day.
+Not affiliated with Rakuten Kobo, E Ink or NXP. Kobo and Clara are trademarks of Rakuten Kobo Inc.</p>
+<p><a href="https://github.com/GlyphexOS/glyphexos.github.io">Source of this site</a> · no cookies, no tracking, no fonts from elsewhere</p>
+</div></footer>
+</body>
+</html>

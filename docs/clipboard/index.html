@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The clipboard · GlyphexOS</title>
+<meta name="description" content="GlyphexOS has one clipboard for the whole system, with a history (userspace/system/clipboard.c, include/glyphex/clipboard.h).">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="canonical" href="https://glyphexos.github.io/docs/clipboard/">
+<meta property="og:title" content="The clipboard · GlyphexOS">
+<meta property="og:image" content="https://glyphexos.github.io/img/og.png">
+</head>
+<body>
+<header class="top"><div class="bar wide">
+<a class="brand" href="/"><img src="/img/mark.svg" alt="" width="28" height="28"><span>GlyphexOS</span></a>
+<nav><a href="/docs/install/">Install</a><a href="/docs/" aria-current=page>Guides</a><a href="/apps/">Apps</a><a href="/changelog/">Changelog</a><a href="/docs/making-an-app/">Develop</a><a href="https://github.com/GlyphexOS">GitHub</a></nav>
+</div></header>
+<div class="docs"><nav class="side" aria-label="Guides"><h2>Using it</h2><ul><li><a href="/docs/install/">Install</a></li><li><a href="/docs/first-steps/">First steps</a></li><li><a href="/docs/books/">Books and the library</a></li><li><a href="/docs/files/">Getting files on and off</a></li><li><a href="/docs/apps/">Apps and the App Store</a></li><li><a href="/docs/updates/">Updates</a></li><li><a href="/docs/people/">People, locks, encryption</a></li><li><a href="/docs/vpn/">VPN</a></li><li><a href="/docs/desktop/">GlyphexOS Desktop</a></li><li><a href="/docs/trouble/">When something goes wrong</a></li><li><a href="/docs/going-back/">Going back</a></li><li><a href="/docs/known-issues/">Known issues</a></li></ul><h2>Writing apps</h2><ul><li><a href="/docs/making-an-app/">Making an app</a></li><li><a href="/docs/sdk/">The SDK at a glance</a></li><li><a href="/docs/tutorial/">Tutorial</a></li><li><a href="/docs/simulator/">The simulator</a></li><li><a href="/docs/packages/">Packages</a></li><li><a href="/docs/ui-toolkit/">The UI toolkit</a></li><li><a href="/docs/lua-api/">Lua API</a></li><li><a href="/docs/translations/">Translations</a></li><li><a href="/docs/notifications/">Notifications</a></li><li><a href="/docs/files-api/">Files</a></li><li><a href="/docs/filesystem/">File system layout</a></li><li><a href="/docs/settings/">Settings</a></li><li><a href="/docs/native/">Native code</a></li><li><a href="/docs/annotations/">Highlights and notes</a></li><li><a href="/docs/grayscale/">Gray pictures</a></li><li><a href="/docs/reading-managers/">Reading managers</a></li><li><a href="/docs/home-managers/">Home managers</a></li><li><a href="/docs/lectern/">Lectern</a></li><li><a href="/docs/atrium/">Atrium</a></li><li><a href="/docs/app-repositories/">App repositories</a></li><li><a href="/docs/your-own-repository/">Your own repository</a></li><li><a href="/docs/browser/">The Browser</a></li><li><a href="/docs/web-engine/">The web engine</a></li><li><a href="/docs/manga-sources/">Manga sources</a></li></ul><h2>Inside the system</h2><ul><li><a href="/docs/overview/">Overview</a></li><li><a href="/docs/architecture/">Architecture</a></li><li><a href="/docs/building/">Building</a></li><li><a href="/docs/system-updates/">How updates work</a></li><li><a href="/docs/display-refresh/">Display refresh</a></li><li><a href="/docs/waveform/">Waveforms</a></li><li><a href="/docs/power/">Power</a></li><li><a href="/docs/wifi/">Wi-Fi, FTP, USB</a></li><li><a href="/docs/storage/">Storage</a></li><li><a href="/docs/encryption/">Encrypted homes</a></li><li><a href="/docs/users/">Users and the lock</a></li><li><a href="/docs/clipboard/" aria-current=page>Clipboard</a></li><li><a href="/docs/dictionaries/">Dictionaries</a></li><li><a href="/docs/hardware/">Hardware</a></li></ul><h2>The project</h2><ul><li><a href="/docs/contributing/">Contributing</a></li><li><a href="/docs/contributing-apps/">Contributing apps</a></li><li><a href="/docs/policies/">App policies</a></li><li><a href="/docs/ai/">AI</a></li><li><a href="/docs/security/">Security</a></li><li><a href="/docs/conduct/">Code of conduct</a></li><li><a href="/docs/logo/">The logo</a></li></ul></nav><main class="prose"><p class="crumb"><a href="/docs/">Guides</a> › Inside the system</p><h1 id="the-clipboard">The clipboard</h1>
+<p>GlyphexOS has one clipboard for the whole system, with a history
+(<code>userspace/system/clipboard.c</code>, <code>include/glyphex/clipboard.h</code>).</p>
+<ul>
+<li><strong>Copying.</strong> Apps put text on it with <code>gx.clipboard.set</code> (Lectern: select
+  a passage, then the copy button; the Browser: hold a link, "Copy link";
+  any text field: hold it, "Copy all"). The KDE Connect app puts there what
+  is copied on a paired computer, and texts or links sent with "Share".</li>
+<li><strong>Pasting.</strong> Every editor of the on-screen keyboard has a Paste button
+  next to Done: a tap inserts the newest entry, holding it (or holding the
+  text) offers older ones.</li>
+<li><strong>History.</strong> Newest first, at most <code>clipboard.history_size</code> entries (5 to
+  200, default 50) plus pinned ones, at most 256 KB per entry and 4 MB in
+  all. <code>clipboard.history = off</code> keeps only the last copy, in memory only.
+  Both are in Settings &gt; Files &amp; apps &gt; Clipboard, and in the Clipboard app
+  (App Store), which also shows, copies again, pins, edits and deletes.</li>
+<li><strong>Where it is kept.</strong> <code>~/.local/share/glyphex/clipboard</code> of the person
+  using the reader, written after every change (new file, then renamed). An
+  encrypted home keeps it encrypted; switching user switches the history.
+  Format: a <code>GXCLIP 1</code> line, then per entry <code>id \t unix-ms \t pinned \t
+  bytes \t source</code> and exactly that many bytes of text and a newline.</li>
+<li><strong>Unix side.</strong> <code>/dev/clipboard</code>: reading gives the current text, writing
+  replaces it when the file is closed. <code>/proc/clipboard</code> lists the history
+  (id, size, pinned, source, the start of the text).</li>
+<li><strong>Events.</strong> Every change sends a <code>clipboard</code> event to every app (id,
+  <code>copied</code> or <code>changed</code>). Native libraries call <code>clipboard_set</code>,
+  <code>clipboard_get</code>, <code>clipboard_seq</code> (exported by the kernel).</li>
+<li><strong>Log.</strong> <code>clipboard: copied N bytes from &lt;source&gt;</code>, <code>history of &lt;user&gt;:
+  N entries</code>. The text itself is never logged.</li>
+</ul>
+<h2 id="kde-connect">KDE Connect</h2>
+<p>The KDE Connect app (GlyphexOS/apps, <code>src/kdeconnect</code>) makes the reader a
+KDE Connect device (protocol 8, compatible with 7): computers with KDE
+Connect or GSConnect in the same Wi-Fi list it. Only the clipboard (both
+ways), files (both ways; books go to <code>~/Books/Received</code>, other files to
+<code>~/Downloads</code>) and ping are supported. It starts with the reader
+(<code>background = auto</code>), keeps its key, certificate and paired devices in
+<code>~/.local/share/org.glyphex.kdeconnect/</code>, and logs as <code>kdeconnect:</code>
+(found devices, connections with TLS version and cipher, pairing,
+transfers). Tested against KDE Connect 26.08 on Linux.</p><p class="edit"><a href="https://github.com/GlyphexOS/GlyphexOS/edit/main/docs/clipboard.md">Improve this page on GitHub</a></p></main></div>
+<footer><div class="bar wide">
+<p>GlyphexOS is free software under the GNU GPL v3, made with AI (<a href="/docs/ai/">what that means</a>) and by one person who reads on it every day.
+Not affiliated with Rakuten Kobo, E Ink or NXP. Kobo and Clara are trademarks of Rakuten Kobo Inc.</p>
+<p><a href="https://github.com/GlyphexOS/glyphexos.github.io">Source of this site</a> · no cookies, no tracking, no fonts from elsewhere</p>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Display Refresh Policy · GlyphexOS</title>
+<meta name="description" content="How GlyphexOS decides how to refresh the E Ink panel. It aims for stock-or-better image quality while keeping the panel healthy. Code: drivers/epdc/waveform.c (mode detection), drivers/epdc/epdc.c (controller and health rules) and userspace/ui/fb.c (the policy and the display task).">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="canonical" href="https://glyphexos.github.io/docs/display-refresh/">
+<meta property="og:title" content="Display Refresh Policy · GlyphexOS">
+<meta property="og:image" content="https://glyphexos.github.io/img/og.png">
+</head>
+<body>
+<header class="top"><div class="bar wide">
+<a class="brand" href="/"><img src="/img/mark.svg" alt="" width="28" height="28"><span>GlyphexOS</span></a>
+<nav><a href="/docs/install/">Install</a><a href="/docs/" aria-current=page>Guides</a><a href="/apps/">Apps</a><a href="/changelog/">Changelog</a><a href="/docs/making-an-app/">Develop</a><a href="https://github.com/GlyphexOS">GitHub</a></nav>
+</div></header>
+<div class="docs"><nav class="side" aria-label="Guides"><h2>Using it</h2><ul><li><a href="/docs/install/">Install</a></li><li><a href="/docs/first-steps/">First steps</a></li><li><a href="/docs/books/">Books and the library</a></li><li><a href="/docs/files/">Getting files on and off</a></li><li><a href="/docs/apps/">Apps and the App Store</a></li><li><a href="/docs/updates/">Updates</a></li><li><a href="/docs/people/">People, locks, encryption</a></li><li><a href="/docs/vpn/">VPN</a></li><li><a href="/docs/desktop/">GlyphexOS Desktop</a></li><li><a href="/docs/trouble/">When something goes wrong</a></li><li><a href="/docs/going-back/">Going back</a></li><li><a href="/docs/known-issues/">Known issues</a></li></ul><h2>Writing apps</h2><ul><li><a href="/docs/making-an-app/">Making an app</a></li><li><a href="/docs/sdk/">The SDK at a glance</a></li><li><a href="/docs/tutorial/">Tutorial</a></li><li><a href="/docs/simulator/">The simulator</a></li><li><a href="/docs/packages/">Packages</a></li><li><a href="/docs/ui-toolkit/">The UI toolkit</a></li><li><a href="/docs/lua-api/">Lua API</a></li><li><a href="/docs/translations/">Translations</a></li><li><a href="/docs/notifications/">Notifications</a></li><li><a href="/docs/files-api/">Files</a></li><li><a href="/docs/filesystem/">File system layout</a></li><li><a href="/docs/settings/">Settings</a></li><li><a href="/docs/native/">Native code</a></li><li><a href="/docs/annotations/">Highlights and notes</a></li><li><a href="/docs/grayscale/">Gray pictures</a></li><li><a href="/docs/reading-managers/">Reading managers</a></li><li><a href="/docs/home-managers/">Home managers</a></li><li><a href="/docs/lectern/">Lectern</a></li><li><a href="/docs/atrium/">Atrium</a></li><li><a href="/docs/app-repositories/">App repositories</a></li><li><a href="/docs/your-own-repository/">Your own repository</a></li><li><a href="/docs/browser/">The Browser</a></li><li><a href="/docs/web-engine/">The web engine</a></li><li><a href="/docs/manga-sources/">Manga sources</a></li></ul><h2>Inside the system</h2><ul><li><a href="/docs/overview/">Overview</a></li><li><a href="/docs/architecture/">Architecture</a></li><li><a href="/docs/building/">Building</a></li><li><a href="/docs/system-updates/">How updates work</a></li><li><a href="/docs/display-refresh/" aria-current=page>Display refresh</a></li><li><a href="/docs/waveform/">Waveforms</a></li><li><a href="/docs/power/">Power</a></li><li><a href="/docs/wifi/">Wi-Fi, FTP, USB</a></li><li><a href="/docs/storage/">Storage</a></li><li><a href="/docs/encryption/">Encrypted homes</a></li><li><a href="/docs/users/">Users and the lock</a></li><li><a href="/docs/clipboard/">Clipboard</a></li><li><a href="/docs/dictionaries/">Dictionaries</a></li><li><a href="/docs/hardware/">Hardware</a></li></ul><h2>The project</h2><ul><li><a href="/docs/contributing/">Contributing</a></li><li><a href="/docs/contributing-apps/">Contributing apps</a></li><li><a href="/docs/policies/">App policies</a></li><li><a href="/docs/ai/">AI</a></li><li><a href="/docs/security/">Security</a></li><li><a href="/docs/conduct/">Code of conduct</a></li><li><a href="/docs/logo/">The logo</a></li></ul></nav><main class="prose"><p class="crumb"><a href="/docs/">Guides</a> › Inside the system</p><h1 id="display-refresh-policy">Display Refresh Policy</h1>
+<p>How GlyphexOS decides how to refresh the E Ink panel. It aims for stock-or-better
+image quality while keeping the panel healthy. Code: <code>drivers/epdc/waveform.c</code>
+(mode detection), <code>drivers/epdc/epdc.c</code> (controller and health rules) and
+<code>userspace/ui/fb.c</code> (the policy and the display task).</p>
+<h2 id="how-the-controller-is-driven-since-012">How the controller is driven (since 0.1.2)</h2>
+<p>GlyphexOS drives the EPDC the way the stock Kobo kernel does on this SoC.
+The stock kernel is Linux 4.1.15 with NXP's <code>mxc_epdc_v2_fb</code> and <code>pxp_dma_v3</code>;
+its binary contains <code>pxp_wfe_a_process_v3p</code>, "clear wb process" and
+"reagl/-d process". That is NXP's <strong>standard mode</strong>:</p>
+<ol>
+<li>The new pixels go into an 8 bpp update buffer (0 = black, 255 = white;
+   the upper nibble is the 4-bit gray level).</li>
+<li>The <strong>PXP waveform engine</strong> (on i.MX6SLL the "V3P" variant, DT compatible
+   <code>fsl,imx6ull-pxp-dma</code>, using its WFE-B unit) reads the update buffer and
+   the 16-bit working buffer, and writes new working-buffer entries:
+   current state (bits 3:0), next state (7:4), flags (9:8), LUT number (15:10).</li>
+<li>The EPDC (<code>FORMAT</code> = external 16-bit working buffer, update-data byte
+   swap, <code>UPD_CTRL</code> bit 31 set) only scans the working buffer and drives
+   every pixel whose LUT is running.</li>
+<li>Each update gets a new LUT number. A number is only reused after a PXP
+   clean-up pass has removed it from the working buffer. NXP's driver works
+   the same way.</li>
+</ol>
+<p>The engine's ~200 fixed configuration registers are generated from NXP's
+public driver by <code>tools/gen_pxp_regs.py</code> into <code>drivers/epdc/pxp_wfe_tables.h</code>.</p>
+<h3 id="what-went-wrong-in-011">What went wrong in 0.1.1</h3>
+<p>0.1.0 and 0.1.1 let the EPDC build its working buffer itself. The EPDC
+always ran the drive sequences, but the result was wrong. The image came out
+inverted (light text on a dark background), and pixels going back to the
+background were not driven, so old text stayed on screen and new text was
+drawn over it. Every update also used LUT 63 again while the working buffer
+still referred to it. The <code>FORMAT</code> register even read back as 0 instead of
+the value written. Moving to standard mode fixes all of these at the root.</p>
+<p>REAGL (<code>display.text_waveform = reagl</code>) needs an additional PXP pass, the
+"reagl/-d process", which is not implemented yet. The setting falls back to
+GL16.</p>
+<h2 id="what-went-wrong-in-010">What went wrong in 0.1.0</h2>
+<p>Every update after the first full screen used <strong>DU</strong> (mode 1). DU only drives
+pixels towards pure black or pure white. Our text is anti-aliased (16 grays), so:</p>
+<ul>
+<li>gray edge pixels were not driven at all, while the controller's working
+  buffer recorded them as drawn. From then on the controller believed those
+  pixels had a gray they never got, so later updates started from the wrong
+  state. That garbled the text and left ghosting;</li>
+<li>DU is not DC-balanced for gray content (see below).</li>
+</ul>
+<p>The first touch-test calibration was saved from taps on an unreadable screen.
+The touch mapping was wrong afterwards.</p>
+<h2 id="the-panels-waveforms-measured-not-guessed">The panel's waveforms (measured, not guessed)</h2>
+<p>The waveform header lists 12 modes, but only 8 have valid tables. Entries 8–11
+point into unrelated data. GlyphexOS now validates every table and never uses
+an invalid mode: driving the panel from garbage tables could stress it.</p>
+<p>Each mode was identified from its own drive tables (frames per update, which
+target grays it drives, and whether white→white flashes). Values below are for
+the 24–26 °C range (85 Hz frames):</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Frames</th>
+<th>Time</th>
+<th>Targets</th>
+<th>White→white</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>87</td>
+<td>1024 ms</td>
+<td>all 16</td>
+<td>flashes</td>
+<td><strong>INIT</strong> (clear to white)</td>
+</tr>
+<tr>
+<td>1</td>
+<td>19</td>
+<td>224 ms</td>
+<td>black, white</td>
+<td>–</td>
+<td><strong>DU</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td>38</td>
+<td>447 ms</td>
+<td>all 16</td>
+<td>flashes</td>
+<td><strong>GC16</strong> (full refresh)</td>
+</tr>
+<tr>
+<td>3 = 4</td>
+<td>29</td>
+<td>341 ms</td>
+<td>all 16</td>
+<td>no flash</td>
+<td><strong>REAGL</strong> (fast GL; 3 and 4 share one table)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>38</td>
+<td>447 ms</td>
+<td>all 16</td>
+<td>no flash</td>
+<td><strong>GL16</strong></td>
+</tr>
+<tr>
+<td>6</td>
+<td>10</td>
+<td>118 ms</td>
+<td>black↔white only</td>
+<td>–</td>
+<td><strong>A2</strong></td>
+</tr>
+<tr>
+<td>7</td>
+<td>24</td>
+<td>282 ms</td>
+<td>0, 5, 10, 15</td>
+<td>–</td>
+<td><strong>DU4</strong></td>
+</tr>
+</tbody>
+</table>
+<p>This is done at every boot, so another panel batch with a different
+waveform is handled the same way. Missing roles are replaced by a
+higher-fidelity mode (logged as a warning).</p>
+<h2 id="the-policy">The policy</h2>
+<p>Programs ask for one of three kinds of refresh (<code>fb_refresh()</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Request</th>
+<th>Waveform used</th>
+<th>Flash</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FB_FULL</code> (new screen)</td>
+<td>GC16, whole screen, every pixel</td>
+<td>yes, once</td>
+</tr>
+<tr>
+<td><code>FB_TEXT</code> (normal update)</td>
+<td>GL16 (or REAGL via <code>display.text_waveform</code>), changed pixels only</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>FB_FAST</code> (pen, button press)</td>
+<td>A2 if the old <em>and</em> new pixels are pure black/white; DU if only the new ones are; otherwise it becomes <code>FB_TEXT</code></td>
+<td>no</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Ghosting control.</strong> Partial updates leave faint ghosts. Every partial update
+adds "ghost debt": an update that changes 10 % of the screen counts as one page
+turn. A2/DU count double and REAGL 1.5×. When the debt reaches
+<code>display.full_refresh_every</code> page turns (default <strong>6</strong>, the same as Kobo's
+own <code>numPartialUpdatePageTurns</code> default), the next text update becomes one
+flashing GC16 refresh of the area touched since the last full refresh. After
+60 small updates the same happens even if they were tiny (e.g. a clock).
+Fast updates never trigger a flash in the middle of an interaction.</p>
+<p><strong>Asynchronous display task.</strong> Drawing never waits for the panel. A display
+task performs refreshes one at a time and merges everything requested while
+the previous refresh was running. Boot is no longer slowed down by ~20
+separate refreshes of the status rows.</p>
+<p><strong>Typing (DU4) shows exactly what it can.</strong> DU4 drives only the grays 0, 5,
+10 and 15. Anti-aliased text has its edges on the other levels, so the
+update buffer gets every pixel snapped to the nearest of the four (0.10)
+before a DU4 update: typed letters are sharp at once, and the panel copy
+(the shadow) records what the panel really shows, so the 16-gray redraw
+after a typing pause finds the difference and restores the anti-aliasing.
+Before 0.10 the shadow claimed the exact pixels and that redraw was skipped
+as "no pixel changed", which left typed text blurry.</p>
+<p><strong>Unchanged areas are skipped.</strong> The driver keeps a copy of what the panel
+shows. A partial update where no pixel changed is not sent at all. That saves
+panel wear and battery.</p>
+<h2 id="panel-health-rules-enforced-in-the-driver">Panel-health rules (enforced in the driver)</h2>
+<ol>
+<li><strong>Waveform data must match the pixel content.</strong> DU and A2 are only used for
+   black/white content. A2 is only used when the pixels on the panel are
+   black/white too. Gray content is never sent with a black/white waveform.
+   That avoids the working-buffer desync described above, which breaks the DC
+   balance of later updates.</li>
+<li><strong>Never interrupt an update.</strong> Updates run one at a time to completion.
+   The high-voltage rails are only switched off when the controller reports
+   no LUT active. Shutdown waits for the last refresh to finish before power-off.</li>
+<li><strong>Only use valid waveform modes</strong> (see above).</li>
+<li><strong>Temperature compensation.</strong> E Ink response depends strongly on
+   temperature. The panel thermistor (TPS65185) is re-read before an update
+   whenever the last reading is older than 60 s, and the matching waveform
+   range is selected. Range changes are logged. Updates outside the panel's
+   0–50 °C range are logged and counted (<code>/proc/display</code>).</li>
+<li><strong>Minimal time at high voltage.</strong> VCOM and the ±15/±22 V rails are only on
+   while refreshing, plus 1 s (<code>display.power_off_delay_ms</code>).</li>
+<li><strong>Leave the panel settled.</strong> The last image before power-off is a full GC16
+   refresh, so every pixel ends in a stable, DC-balanced state. E Ink is
+   bistable: a static image does not wear the panel.</li>
+<li><strong>Flash sparingly but regularly.</strong> GC16 full refreshes happen only on
+   screen changes and when the ghost debt says so. INIT (the slowest and most
+   aggressive) is used only when nobody knows what the panel shows: after flashing, a
+   crash or an empty battery. Otherwise the picture saved at power-off is taken over
+   and the start does not flash (docs/sdk/architecture.md).</li>
+</ol>
+<h2 id="why-these-rules">Why these rules</h2>
+<ul>
+<li>E Ink waveforms are designed to be <strong>DC-balanced</strong> over complete
+  transitions. Sustained DC imbalance degrades the ink (image retention, and
+  electrode damage in the worst case). That is why updates are never cut short
+  and why black/white waveforms are never fed gray pixels
+  (<a href="https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/11404013">US 11404013</a>,
+  <a href="https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/11935495">US 11935495</a>,
+  <a href="https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/9058778">US 9058778</a>).</li>
+<li>Driven pixels keep a <strong>remnant voltage</strong> that decays over minutes and
+  affects the next update
+  (<a href="https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/9564088">US 9564088</a>).
+  Correct "from" states and temperature-matched waveforms keep its effect small.</li>
+<li>Panel makers warn against leaving a panel under high voltage for long periods
+  (<a href="https://www.waveshare.com/wiki/10.85inch_e-Paper_HAT+_Manual">Waveshare e-Paper manual</a>).</li>
+<li>Kobo's own firmware does one full refresh per N page turns, N = 1…6, default
+  6 (<code>numPartialUpdatePageTurns</code>, found in the stock <code>libnickel.so</code>;
+  <a href="https://www.manualslib.com/manual/689163/Kobo-Ereader.html?page=17">Kobo user guide</a>,
+  <a href="https://www.mobileread.com/forums/showthread.php?p=3434626">MobileRead</a>).
+  KOReader adds its own periodic full refresh the same way
+  (<a href="https://github.com/koreader/koreader-base/pull/1221">koreader-base#1221</a>).</li>
+</ul>
+<h2 id="settings-etcglyphexconf">Settings (<code>/etc/glyphex.conf</code>)</h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>display.full_refresh_every</code></td>
+<td>6</td>
+<td>page turns between flashing refreshes (0 = never)</td>
+</tr>
+<tr>
+<td><code>display.text_waveform</code></td>
+<td>gl16</td>
+<td><code>gl16</code>; <code>reagl</code> is accepted but falls back to GL16 until the PXP REAGL pass exists</td>
+</tr>
+<tr>
+<td><code>display.fast_updates</code></td>
+<td>1</td>
+<td>allow A2/DU for black/white content</td>
+</tr>
+<tr>
+<td><code>display.power_off_delay_ms</code></td>
+<td>1000</td>
+<td>rails off after this much idle time</td>
+</tr>
+</tbody>
+</table>
+<h2 id="diagnostics">Diagnostics</h2>
+<ul>
+<li>Kernel log: the waveform analysis at boot (<code>waveform: mode N: ...</code>), every
+  update with its waveform and changed-pixel count, temperature range changes.</li>
+<li><code>/proc/display</code>: waveform per role and its duration at the current
+  temperature, update counts per waveform, skipped updates, rail time,
+  PXP jobs, LUT clean-ups, promotions to full refresh, refresh latency,
+  current ghost debt.</li>
+<li><code>WB check</code> lines in the boot log, for the first 4 updates. Each shows 8
+  new pixels and the working-buffer entries before and after the PXP pass.
+  After the pass, changed pixels must carry the update's LUT number in
+  bits 15:10.</li>
+</ul><p class="edit"><a href="https://github.com/GlyphexOS/GlyphexOS/edit/main/docs/display-refresh.md">Improve this page on GitHub</a></p></main></div>
+<footer><div class="bar wide">
+<p>GlyphexOS is free software under the GNU GPL v3, made with AI (<a href="/docs/ai/">what that means</a>) and by one person who reads on it every day.
+Not affiliated with Rakuten Kobo, E Ink or NXP. Kobo and Clara are trademarks of Rakuten Kobo Inc.</p>
+<p><a href="https://github.com/GlyphexOS/glyphexos.github.io">Source of this site</a> · no cookies, no tracking, no fonts from elsewhere</p>
+</div></footer>
+</body>
+</html>

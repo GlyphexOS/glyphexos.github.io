@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutorial: your first app · GlyphexOS</title>
+<meta name="description" content="We build Hello (it is in sdk/examples/hello): a greeting, a button that counts taps, and a Close button.">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="canonical" href="https://glyphexos.github.io/docs/tutorial/">
+<meta property="og:title" content="Tutorial: your first app · GlyphexOS">
+<meta property="og:image" content="https://glyphexos.github.io/img/og.png">
+</head>
+<body>
+<header class="top"><div class="bar wide">
+<a class="brand" href="/"><img src="/img/mark.svg" alt="" width="28" height="28"><span>GlyphexOS</span></a>
+<nav><a href="/docs/install/">Install</a><a href="/docs/" aria-current=page>Guides</a><a href="/apps/">Apps</a><a href="/changelog/">Changelog</a><a href="/docs/making-an-app/">Develop</a><a href="https://github.com/GlyphexOS">GitHub</a></nav>
+</div></header>
+<div class="docs"><nav class="side" aria-label="Guides"><h2>Using it</h2><ul><li><a href="/docs/install/">Install</a></li><li><a href="/docs/first-steps/">First steps</a></li><li><a href="/docs/books/">Books and the library</a></li><li><a href="/docs/files/">Getting files on and off</a></li><li><a href="/docs/apps/">Apps and the App Store</a></li><li><a href="/docs/updates/">Updates</a></li><li><a href="/docs/people/">People, locks, encryption</a></li><li><a href="/docs/vpn/">VPN</a></li><li><a href="/docs/desktop/">GlyphexOS Desktop</a></li><li><a href="/docs/trouble/">When something goes wrong</a></li><li><a href="/docs/going-back/">Going back</a></li><li><a href="/docs/known-issues/">Known issues</a></li></ul><h2>Writing apps</h2><ul><li><a href="/docs/making-an-app/">Making an app</a></li><li><a href="/docs/sdk/">The SDK at a glance</a></li><li><a href="/docs/tutorial/" aria-current=page>Tutorial</a></li><li><a href="/docs/simulator/">The simulator</a></li><li><a href="/docs/packages/">Packages</a></li><li><a href="/docs/ui-toolkit/">The UI toolkit</a></li><li><a href="/docs/lua-api/">Lua API</a></li><li><a href="/docs/translations/">Translations</a></li><li><a href="/docs/notifications/">Notifications</a></li><li><a href="/docs/files-api/">Files</a></li><li><a href="/docs/filesystem/">File system layout</a></li><li><a href="/docs/settings/">Settings</a></li><li><a href="/docs/native/">Native code</a></li><li><a href="/docs/annotations/">Highlights and notes</a></li><li><a href="/docs/grayscale/">Gray pictures</a></li><li><a href="/docs/reading-managers/">Reading managers</a></li><li><a href="/docs/home-managers/">Home managers</a></li><li><a href="/docs/lectern/">Lectern</a></li><li><a href="/docs/atrium/">Atrium</a></li><li><a href="/docs/app-repositories/">App repositories</a></li><li><a href="/docs/your-own-repository/">Your own repository</a></li><li><a href="/docs/browser/">The Browser</a></li><li><a href="/docs/web-engine/">The web engine</a></li><li><a href="/docs/manga-sources/">Manga sources</a></li></ul><h2>Inside the system</h2><ul><li><a href="/docs/overview/">Overview</a></li><li><a href="/docs/architecture/">Architecture</a></li><li><a href="/docs/building/">Building</a></li><li><a href="/docs/system-updates/">How updates work</a></li><li><a href="/docs/display-refresh/">Display refresh</a></li><li><a href="/docs/waveform/">Waveforms</a></li><li><a href="/docs/power/">Power</a></li><li><a href="/docs/wifi/">Wi-Fi, FTP, USB</a></li><li><a href="/docs/storage/">Storage</a></li><li><a href="/docs/encryption/">Encrypted homes</a></li><li><a href="/docs/users/">Users and the lock</a></li><li><a href="/docs/clipboard/">Clipboard</a></li><li><a href="/docs/dictionaries/">Dictionaries</a></li><li><a href="/docs/hardware/">Hardware</a></li></ul><h2>The project</h2><ul><li><a href="/docs/contributing/">Contributing</a></li><li><a href="/docs/contributing-apps/">Contributing apps</a></li><li><a href="/docs/policies/">App policies</a></li><li><a href="/docs/ai/">AI</a></li><li><a href="/docs/security/">Security</a></li><li><a href="/docs/conduct/">Code of conduct</a></li><li><a href="/docs/logo/">The logo</a></li></ul></nav><main class="prose"><p class="crumb"><a href="/docs/">Guides</a> › Writing apps</p><h1 id="tutorial-your-first-app">Tutorial: your first app</h1>
+<p>We build <code>Hello</code> (it is in <code>sdk/examples/hello</code>): a greeting, a button that
+counts taps, and a Close button.</p>
+<h2 id="1-make-a-folder">1. Make a folder</h2>
+<pre><code>hello/
+├── manifest.ini
+├── main.lua
+└── icon.png      (optional: any PNG, black on transparent looks best)
+</code></pre>
+<h2 id="2-manifestini">2. manifest.ini</h2>
+<pre><code class="language-ini">[package]
+id = com.example.hello
+name = Hello
+type = app
+version = 1.0.0
+api = 1
+author = You
+description = Says hello and counts taps.
+</code></pre>
+<p>The <code>id</code> must be unique. Use a domain you own, reversed.</p>
+<h2 id="3-mainlua">3. main.lua</h2>
+<pre><code class="language-lua">local ui = require(&quot;ui&quot;)
+
+local taps = 0
+local root = ui.View{ x = 0, y = 0, w = ui.W, h = ui.H, bg = ui.WHITE }
+
+root:add(ui.Label{ x = 0, y = 300, w = ui.W, h = 80, align = &quot;center&quot;,
+                   font = ui.font(64, true), text = &quot;Hello, GlyphexOS!&quot; })
+local count = root:add(ui.Label{ x = 0, y = 420, w = ui.W, h = 50, align = &quot;center&quot;,
+                                 font = ui.font(32), gray = ui.DARK, text = &quot;Tap the button&quot; })
+
+local button = root:add(ui.Button{ x = (ui.W - 400) // 2, y = 560, w = 400, h = 110,
+                                   label = &quot;Tap me&quot;, style = &quot;filled&quot; })
+function button:on_tap()
+  taps = taps + 1
+  count.text = &quot;Tapped &quot; .. taps .. (taps == 1 and &quot; time&quot; or &quot; times&quot;)
+  count:redraw(&quot;text&quot;)          -- redraw just the label, non-flashing update
+end
+
+local close = root:add(ui.Button{ x = (ui.W - 400) // 2, y = 720, w = 400, h = 110, label = &quot;Close&quot; })
+function close:on_tap() gx.exit() end
+
+ui.run{ root = root }           -- the event loop: draws root, handles taps, quit, resume
+</code></pre>
+<p>What happens:</p>
+<ul>
+<li><code>ui.run</code> draws <code>root</code> with a full refresh and waits for events.</li>
+<li>A tap on a button shows its pressed state at once (fast update), then
+  calls <code>on_tap</code>.</li>
+<li><code>count:redraw("text")</code> repaints the label and asks for a non-flashing
+  refresh of that area only.</li>
+<li><code>gx.exit()</code> ends the app. The launcher comes back and redraws.</li>
+</ul>
+<h2 id="4-try-it-on-the-pc">4. Try it on the PC</h2>
+<pre><code class="language-bash">make sim
+tools/gxpack.py sdk/examples/hello build/packages/hello.gxa
+tools/sim/mksysroot.py build/sim/sysroot
+cat &gt; /tmp/hello.txt &lt;&lt;'EOF'
+wait 300
+tap 536 615
+tap 536 615
+shot hello
+EOF
+build/sim/gxsim build/sim/sysroot build/packages/hello.gxa /tmp/hello.txt /tmp/shots
+</code></pre>
+<p>Open <code>/tmp/shots/hello.pgm</code> (any image viewer). It says "Tapped 2 times".
+Errors are printed with a Lua traceback.</p>
+<h2 id="5-install-it">5. Install it</h2>
+<p>Copy <code>build/packages/hello.gxa</code> to <code>/home/reader/Apps/</code> on the SD card. In
+Atrium, open <strong>Apps</strong> (tap the tab again to rescan) and tap <strong>Hello</strong>.</p>
+<h2 id="next-steps">Next steps</h2>
+<ul>
+<li>Draw your own widgets: subclass <code>ui.View</code> and write <code>draw_self</code>
+  (<a href="/docs/ui-toolkit/">ui-toolkit.md</a>).</li>
+<li>Handle raw touches for drawing (<code>src/sketchpad</code> in GlyphexOS/apps).</li>
+<li>Read system information and update periodically (<code>src/sysmon</code> in GlyphexOS/apps).</li>
+<li>Save data: <code>gx.fs.write("notes.txt", text)</code> stores it in your data
+  folder.</li>
+<li>Full API: <a href="/docs/lua-api/">lua-api.md</a>.</li>
+</ul><p class="edit"><a href="https://github.com/GlyphexOS/GlyphexOS/edit/main/docs/sdk/tutorial.md">Improve this page on GitHub</a></p></main></div>
+<footer><div class="bar wide">
+<p>GlyphexOS is free software under the GNU GPL v3, made with AI (<a href="/docs/ai/">what that means</a>) and by one person who reads on it every day.
+Not affiliated with Rakuten Kobo, E Ink or NXP. Kobo and Clara are trademarks of Rakuten Kobo Inc.</p>
+<p><a href="https://github.com/GlyphexOS/glyphexos.github.io">Source of this site</a> · no cookies, no tracking, no fonts from elsewhere</p>
+</div></footer>
+</body>
+</html>

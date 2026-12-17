@@ -1,0 +1,1356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The gx API (Lua) · GlyphexOS</title>
+<meta name="description" content="Every package runs Lua 5.4 with the standard library (string, table, math, utf8, io, os without exit/execute, coroutine, debug) plus the global table gx. Implementation: userspace/runtime/lapi.c and lapigfx.c.">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="canonical" href="https://glyphexos.github.io/docs/lua-api/">
+<meta property="og:title" content="The gx API (Lua) · GlyphexOS">
+<meta property="og:image" content="https://glyphexos.github.io/img/og.png">
+</head>
+<body>
+<header class="top"><div class="bar wide">
+<a class="brand" href="/"><img src="/img/mark.svg" alt="" width="28" height="28"><span>GlyphexOS</span></a>
+<nav><a href="/docs/install/">Install</a><a href="/docs/" aria-current=page>Guides</a><a href="/apps/">Apps</a><a href="/changelog/">Changelog</a><a href="/docs/making-an-app/">Develop</a><a href="https://github.com/GlyphexOS">GitHub</a></nav>
+</div></header>
+<div class="docs"><nav class="side" aria-label="Guides"><h2>Using it</h2><ul><li><a href="/docs/install/">Install</a></li><li><a href="/docs/first-steps/">First steps</a></li><li><a href="/docs/books/">Books and the library</a></li><li><a href="/docs/files/">Getting files on and off</a></li><li><a href="/docs/apps/">Apps and the App Store</a></li><li><a href="/docs/updates/">Updates</a></li><li><a href="/docs/people/">People, locks, encryption</a></li><li><a href="/docs/vpn/">VPN</a></li><li><a href="/docs/desktop/">GlyphexOS Desktop</a></li><li><a href="/docs/trouble/">When something goes wrong</a></li><li><a href="/docs/going-back/">Going back</a></li><li><a href="/docs/known-issues/">Known issues</a></li></ul><h2>Writing apps</h2><ul><li><a href="/docs/making-an-app/">Making an app</a></li><li><a href="/docs/sdk/">The SDK at a glance</a></li><li><a href="/docs/tutorial/">Tutorial</a></li><li><a href="/docs/simulator/">The simulator</a></li><li><a href="/docs/packages/">Packages</a></li><li><a href="/docs/ui-toolkit/">The UI toolkit</a></li><li><a href="/docs/lua-api/" aria-current=page>Lua API</a></li><li><a href="/docs/translations/">Translations</a></li><li><a href="/docs/notifications/">Notifications</a></li><li><a href="/docs/files-api/">Files</a></li><li><a href="/docs/filesystem/">File system layout</a></li><li><a href="/docs/settings/">Settings</a></li><li><a href="/docs/native/">Native code</a></li><li><a href="/docs/annotations/">Highlights and notes</a></li><li><a href="/docs/grayscale/">Gray pictures</a></li><li><a href="/docs/reading-managers/">Reading managers</a></li><li><a href="/docs/home-managers/">Home managers</a></li><li><a href="/docs/lectern/">Lectern</a></li><li><a href="/docs/atrium/">Atrium</a></li><li><a href="/docs/app-repositories/">App repositories</a></li><li><a href="/docs/your-own-repository/">Your own repository</a></li><li><a href="/docs/browser/">The Browser</a></li><li><a href="/docs/web-engine/">The web engine</a></li><li><a href="/docs/manga-sources/">Manga sources</a></li></ul><h2>Inside the system</h2><ul><li><a href="/docs/overview/">Overview</a></li><li><a href="/docs/architecture/">Architecture</a></li><li><a href="/docs/building/">Building</a></li><li><a href="/docs/system-updates/">How updates work</a></li><li><a href="/docs/display-refresh/">Display refresh</a></li><li><a href="/docs/waveform/">Waveforms</a></li><li><a href="/docs/power/">Power</a></li><li><a href="/docs/wifi/">Wi-Fi, FTP, USB</a></li><li><a href="/docs/storage/">Storage</a></li><li><a href="/docs/encryption/">Encrypted homes</a></li><li><a href="/docs/users/">Users and the lock</a></li><li><a href="/docs/clipboard/">Clipboard</a></li><li><a href="/docs/dictionaries/">Dictionaries</a></li><li><a href="/docs/hardware/">Hardware</a></li></ul><h2>The project</h2><ul><li><a href="/docs/contributing/">Contributing</a></li><li><a href="/docs/contributing-apps/">Contributing apps</a></li><li><a href="/docs/policies/">App policies</a></li><li><a href="/docs/ai/">AI</a></li><li><a href="/docs/security/">Security</a></li><li><a href="/docs/conduct/">Code of conduct</a></li><li><a href="/docs/logo/">The logo</a></li></ul></nav><main class="prose"><p class="crumb"><a href="/docs/">Guides</a> › Writing apps</p><h1 id="the-gx-api-lua">The <code>gx</code> API (Lua)</h1>
+<p>Every package runs Lua 5.4 with the standard library (<code>string</code>, <code>table</code>,
+<code>math</code>, <code>utf8</code>, <code>io</code>, <code>os</code> without <code>exit</code>/<code>execute</code>, <code>coroutine</code>, <code>debug</code>)
+plus the global table <strong><code>gx</code></strong>. Implementation:
+<code>userspace/runtime/lapi.c</code> and <code>lapi_gfx.c</code>.</p>
+<p>Conventions:</p>
+<ul>
+<li>Coordinates are portrait pixels: x 0…1071, y 0…1447 (<code>gx.screen.width()</code>
+  and <code>height()</code>). The panel has 300 dpi, so 10 px ≈ 0.85 mm.</li>
+<li>Gray levels are 0 (black) … 255 (white). The panel shows 16 levels.
+  Constants: <code>gx.BLACK</code> (0), <code>gx.DARK</code> (0x55), <code>gx.GRAY</code> (0x99),
+  <code>gx.LIGHT</code> (0xDD), <code>gx.WHITE</code> (255).</li>
+<li>Functions that can fail return <code>nil, "message"</code> (or <code>false</code>, <code>"message"</code>).</li>
+<li>Strings are UTF-8. The UI fonts cover Latin-1 plus typographic
+  punctuation (‘ ’ “ ” – — … • € ← ↑ → ↓ ‹ ›).</li>
+</ul>
+<hr />
+<h2 id="gx-base">gx (base)</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gx.version</code></td>
+<td>system version string, e.g. <code>"0.2.0"</code></td>
+</tr>
+<tr>
+<td><code>gx.api</code></td>
+<td>API level (number), <code>8</code> (1: first release; 2: reading managers, <code>gx.doc</code>, <code>gx.reader</code>, TrueType fonts, time zones; 3 (0.8): <code>ui.set_fullscreen</code>, update notices; 4 (0.9): <code>gx.alarm</code>, <code>gx.users</code>, <code>gx.net.request</code>, <code>gx.time.zones</code>, <code>background = auto</code>; 5 (0.10): <code>gx.clipboard</code>; 6 (0.11): users' pictures, <code>gx.users.choose</code>/<code>lock_now</code>, <code>gx.system.screen</code>, <code>img:cover</code>/<code>fade</code>, <code>gx.screen.image_round</code>, the emoji and picture pickers, the configurable top bar; every app also gets the <code>wake</code> event when the reader wakes, background apps included; 7 (0.12): <code>gx.gray</code>; 8 (0.13): translations (<code>tr</code>, <code>trf</code>, <code>trn</code>, <code>gx.i18n</code>), text shaping and right-to-left, <code>gx.vpn</code>, headers in <code>gx.net.get</code> and of answers, the modules <code>http</code>, <code>flow</code>, <code>dates</code>, <code>game</code>)</td>
+</tr>
+<tr>
+<td><code>gx.log(msg)</code> / <code>gx.warn(msg)</code></td>
+<td>write to the system log (<code>/var/log/latest.log</code>) with your package id as tag. <code>print()</code> also logs</td>
+</tr>
+<tr>
+<td><code>gx.exit([result])</code></td>
+<td>end this process normally. The process below gets a <code>resume</code> event with <code>result</code> (string, ≤ 47 bytes)</td>
+</tr>
+<tr>
+<td><code>gx.delay(ms)</code></td>
+<td>sleep without handling events (≤ 10 s; prefer timers)</td>
+</tr>
+<tr>
+<td><code>gx.uptime()</code></td>
+<td>milliseconds since boot</td>
+</tr>
+</tbody>
+</table>
+<h2 id="gxevent">gx.event</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gx.event.wait([timeout_ms])</code></td>
+<td>next event table, or <code>nil</code> after the timeout. Without a timeout it waits forever (timers still fire)</td>
+</tr>
+<tr>
+<td><code>gx.event.flush()</code></td>
+<td>drop queued events (except <code>quit</code>); returns how many</td>
+</tr>
+<tr>
+<td><code>gx.event.wait(timeout, true)</code> (0.10)</td>
+<td>the same, but when the finger moves faster than the program draws only the newest <code>move</code> is returned (the <code>ui</code> toolkit asks for this while a view with <code>merge_moves = true</code> is dragged, e.g. <code>ui.Slider</code>); pen strokes leave it off and get every point</td>
+</tr>
+</tbody>
+</table>
+<p>Event types and fields: see <a href="/docs/architecture/#events">architecture.md</a>.
+Always handle <code>quit</code> (return or <code>gx.exit()</code>) and <code>resume</code> (redraw the whole
+screen). The <code>ui</code> toolkit does both for you.</p>
+<pre><code class="language-lua">while true do
+  local ev = gx.event.wait()
+  if ev.type == &quot;quit&quot; then break end
+  if ev.type == &quot;tap&quot; then print(&quot;tap at&quot;, ev.x, ev.y) end
+end
+</code></pre>
+<h2 id="gxwifi">gx.wifi</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>status()</code></td>
+<td><code>{ hardware, enabled, state, connected, ssid, signal (0–100), rssi, channel, mac, ip, netmask, gateway, dns, error, connected_s, rx_bytes, tx_bytes, ftp, ftp_clients, step, scanning, retry_in, user_connect }</code>; <code>state</code>: <code>unavailable</code>, <code>off</code>, <code>starting</code>, <code>disconnected</code>, <code>scanning</code>, <code>connecting</code>, <code>connected</code>, <code>failed</code>. <code>step</code>: what connecting is doing now ("Checking the password", ...); <code>scanning</code>: a scan is queued or running (also while connected); <code>retry_in</code>: seconds until saved networks are tried again; <code>user_connect</code>: the last attempt was started by the user</td>
+</tr>
+<tr>
+<td><code>set_enabled(on)</code></td>
+<td>switch the radio (setting <code>wifi.enabled</code>; the FTP server follows <code>ftp.mode</code>)</td>
+</tr>
+<tr>
+<td><code>scan()</code></td>
+<td>look for networks; a <code>wifi</code> event with <code>what = "scan"</code> follows</td>
+</tr>
+<tr>
+<td><code>networks()</code></td>
+<td>last scan, strongest first: <code>{ {ssid, bssid, rssi, signal, channel, security, secure, saved, connected}, ... }</code></td>
+</tr>
+<tr>
+<td><code>connect(ssid, [password], [save=true])</code></td>
+<td>blocks until connected or failed (up to 45 s): <code>true</code> or <code>nil, err</code></td>
+</tr>
+<tr>
+<td><code>join(ssid, [password], [save=true])</code></td>
+<td>starts connecting and returns at once; follow <code>wifi</code> events and <code>status()</code> (<code>step</code>, then <code>connected</code> or <code>failed</code> with <code>error</code>)</td>
+</tr>
+<tr>
+<td><code>disconnect()</code>, <code>forget(ssid)</code>, <code>saved()</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Event <code>wifi</code> (<code>ev.what</code>: <code>"state"</code> or <code>"scan"</code>).</p>
+<h2 id="gxusb">gx.usb</h2>
+<p><code>status()</code> → <code>{ state = "none"|"power"|"computer"|"shared", cable, computer, shared }</code>;
+<code>share()</code>, <code>decline()</code>. Event <code>usb</code> (<code>ev.what</code>: <code>plugged</code>, <code>ask</code>, <code>shared</code>,
+<code>unplugged</code>). The system itself shows the "Computer detected" dialog.</p>
+<h2 id="gxdict-dictionaries-stardict">gx.dict — dictionaries (StarDict)</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>list()</code></td>
+<td><code>{ {id, name, words, path, user, description}, ... }</code></td>
+</tr>
+<tr>
+<td><code>lookup(word, [dict_id])</code></td>
+<td><code>{ {dict, dict_id, word, form_of, text}, ... }</code> (<code>form_of</code>: the inflected word asked for)</td>
+</tr>
+<tr>
+<td><code>prefix(prefix, [n=20], [dict_id])</code></td>
+<td>headwords starting with prefix</td>
+</tr>
+<tr>
+<td><code>browse(from, [n=20], [dict_id])</code></td>
+<td>headwords from <code>from</code> on, alphabetically (A–Z browsing)</td>
+</tr>
+<tr>
+<td><code>word(seed, [dict_id])</code></td>
+<td>a headword chosen by a number (the day number: a word of the day)</td>
+</tr>
+<tr>
+<td><code>rescan()</code></td>
+<td>after copying dictionaries</td>
+</tr>
+</tbody>
+</table>
+<p>See <a href="/docs/dictionaries/">../dictionaries.md</a>.</p>
+<h2 id="gxtimer">gx.timer</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gx.timer.start(ms, [repeat])</code></td>
+<td>start a timer, returns its id. A <code>timer</code> event with that <code>id</code> arrives after <code>ms</code> (and every <code>ms</code> if <code>repeat</code>)</td>
+</tr>
+<tr>
+<td><code>gx.timer.stop(id)</code></td>
+<td>cancel it</td>
+</tr>
+</tbody>
+</table>
+<p>At most 16 timers per process. The <code>ui</code> toolkit wraps these as
+<code>ui.after(ms, fn)</code> and <code>ui.every(ms, fn)</code>.</p>
+<h2 id="gxscreen-drawing">gx.screen — drawing</h2>
+<p>Drawing goes into the framebuffer. Nothing appears until you call
+<code>refresh</code>. Calls from a process that is not in front are ignored and return
+<code>false</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>width()</code>, <code>height()</code></td>
+<td>1072, 1448</td>
+</tr>
+<tr>
+<td><code>clear([gray=255])</code></td>
+<td>fill the screen</td>
+</tr>
+<tr>
+<td><code>fill(x, y, w, h, [gray=0])</code></td>
+<td>filled rectangle</td>
+</tr>
+<tr>
+<td><code>invert(x, y, w, h)</code></td>
+<td>invert a rectangle (white becomes black): dark mode for menus drawn black on white</td>
+</tr>
+<tr>
+<td><code>set_invert(on) -&gt; previous</code></td>
+<td>while on, every colour given to the drawing calls is mapped to 255 - gray (tinted icons too, pictures are not): draw a black-on-white menu in dark mode. Returns the previous state</td>
+</tr>
+<tr>
+<td><code>rect(x, y, w, h, [thickness=1], [gray=0])</code></td>
+<td>rectangle outline</td>
+</tr>
+<tr>
+<td><code>rrect(x, y, w, h, radius, [gray=0])</code></td>
+<td>filled rounded rectangle</td>
+</tr>
+<tr>
+<td><code>rrect_outline(x, y, w, h, radius, [thickness=1], [gray=0])</code></td>
+<td>rounded outline</td>
+</tr>
+<tr>
+<td><code>line(x0, y0, x1, y1, [thickness=1], [gray=0])</code></td>
+<td>line</td>
+</tr>
+<tr>
+<td><code>circle(cx, cy, r, [gray=0], [thickness])</code></td>
+<td>filled circle, or an outline if <code>thickness</code> is given</td>
+</tr>
+<tr>
+<td><code>triangle(x0, y0, x1, y1, x2, y2, [gray=0])</code></td>
+<td>filled triangle</td>
+</tr>
+<tr>
+<td><code>text(x, y, str, font, [gray=0])</code></td>
+<td>draw text, top-left at (x, y). Returns the width. Anti-aliased over what is there (no background)</td>
+</tr>
+<tr>
+<td><code>text_ellipsis(x, y, str, font, max_w, [gray])</code></td>
+<td>like <code>text</code>, shortened with "…" to fit</td>
+</tr>
+<tr>
+<td><code>text_wrap(x, y, str, font, max_w, [max_lines], [line_gap=0], [gray])</code></td>
+<td>word-wrapped; the last line gets "…" if text remains. Returns lines used</td>
+</tr>
+<tr>
+<td><code>image(img, x, y, [tint])</code></td>
+<td>draw an image (alpha-blended). With <code>tint</code>, every opaque dark pixel becomes that gray (monochrome icons)</td>
+</tr>
+<tr>
+<td><code>peek(x, y)</code></td>
+<td>gray value of a pixel</td>
+</tr>
+<tr>
+<td><code>capture(x, y, w, h)</code></td>
+<td>an image of what is on screen there</td>
+</tr>
+<tr>
+<td><code>save(path, x, y, w, h)</code></td>
+<td>write that part of the screen as an 8-bit gray PNG; returns the size</td>
+</tr>
+<tr>
+<td><code>refresh(kind)</code></td>
+<td>show what was drawn: <code>"fast"</code>, <code>"typing"</code>, <code>"text"</code>, <code>"clean"</code> or <code>"full"</code> (below). Returns at once</td>
+</tr>
+<tr>
+<td><code>refresh_sync(kind)</code></td>
+<td>same, but waits until the panel has finished</td>
+</tr>
+<tr>
+<td><code>foreground()</code></td>
+<td>true if this process may draw</td>
+</tr>
+<tr>
+<td><code>set_viewport(top, [draw_only]) -&gt; previous top</code></td>
+<td>draw (and get touches) below the first <code>top</code> lines of the screen: <code>(0, 0)</code> becomes <code>(0, top)</code>, <code>height()</code> shrinks, nothing above is touched, touches above arrive with <code>y &lt; 0</code>. <code>0</code> = whole screen. <code>draw_only</code> changes only the drawing. The UI toolkit uses it for the app top bar; only this process (and its native libraries) is affected</td>
+</tr>
+<tr>
+<td><code>viewport() -&gt; x, y, w, h</code></td>
+<td>the current drawing area in screen coordinates</td>
+</tr>
+</tbody>
+</table>
+<h3 id="choosing-a-refresh">Choosing a refresh</h3>
+<table>
+<thead>
+<tr>
+<th>kind</th>
+<th>use for</th>
+<th>how it looks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"fast"</code></td>
+<td>pen strokes, pressed buttons, anything <strong>pure black and white</strong></td>
+<td>~120–260 ms, no flash. Gray content is upgraded to <code>text</code> automatically</td>
+</tr>
+<tr>
+<td><code>"typing"</code></td>
+<td>keys and typed text (on-screen keyboard)</td>
+<td>~260 ms (DU4, 4 grays); redraw with <code>"text"</code> when typing pauses</td>
+</tr>
+<tr>
+<td><code>"text"</code></td>
+<td>normal updates: new text, a changed row, a page of a list</td>
+<td>~450 ms, no flash, 16 grays</td>
+</tr>
+<tr>
+<td><code>"clean"</code></td>
+<td>clean the ghosting of one area (a keyboard after much typing)</td>
+<td>flashes the changed area only (GC16)</td>
+</tr>
+<tr>
+<td><code>"full"</code></td>
+<td>a completely new screen</td>
+<td>flashes once, cleans ghosting</td>
+</tr>
+</tbody>
+</table>
+<p>You do not need to schedule ghost cleaning: after about six page turns'
+worth of <code>text</code> updates, the system turns the next one into a cleaning
+refresh (<code>display.full_refresh_every</code>). Only the changed area is updated.
+Repeated requests while the panel is busy are merged.</p>
+<h2 id="gxfont">gx.font</h2>
+<p>Two kinds of fonts work everywhere a font is expected:</p>
+<ul>
+<li>the built-in <strong>UI font</strong> (Noto Sans, pre-rendered, fast): <code>gx.font.get(size, [bold])</code>;</li>
+<li><strong>TrueType / OpenType fonts</strong> from <code>/usr/share/fonts</code> and the user's <code>~/Fonts</code>
+  (any size, kerned, quarter-pixel positioned, missing characters from Noto Sans).</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gx.font.get(size, [bold], [family="sans"], [italic])</code></td>
+<td>the UI font (sizes 20, 24, 28, 32, 40, 48, 64 px; others give the nearest), or an installed family by name</td>
+</tr>
+<tr>
+<td><code>gx.font.family(name, px, [{bold, italic, darken}])</code></td>
+<td>an installed family ("Noto Serif", "Liberation Sans", ...); missing bold/italic styles are synthesised. <code>darken</code> 0–4 makes strokes heavier. <code>nil, err</code> if unknown</td>
+</tr>
+<tr>
+<td><code>gx.font.load(path_or_bytes, px, [{bold, italic, darken, data}])</code></td>
+<td>one font file, or font bytes (<code>data = true</code>), e.g. embedded in a book</td>
+</tr>
+<tr>
+<td><code>gx.font.families([rescan])</code></td>
+<td><code>{ {name, bold, italic, bold_italic, user}, ... }</code></td>
+</tr>
+<tr>
+<td><code>font:width(str)</code></td>
+<td>width in px (integer)</td>
+</tr>
+<tr>
+<td><code>font:measure(str)</code></td>
+<td>exact width (fractional), for justification</td>
+</tr>
+<tr>
+<td><code>font:height()</code></td>
+<td>line height (ascent + descent)</td>
+</tr>
+<tr>
+<td><code>font:ascent()</code>, <code>font:descent()</code>, <code>font:xheight()</code>, <code>font:size()</code>, <code>font:bold()</code></td>
+<td>metrics</td>
+</tr>
+<tr>
+<td><code>font:is_ttf()</code>, <code>font:has(char)</code></td>
+<td>TrueType font? does it have this character (without fallback)?</td>
+</tr>
+<tr>
+<td><code>font:fit(str, max_w)</code></td>
+<td>number of bytes of <code>str</code> that fit</td>
+</tr>
+<tr>
+<td><code>font:lines(str, max_w, [max_lines])</code></td>
+<td>lines <code>text_wrap</code> would use</td>
+</tr>
+</tbody>
+</table>
+<p><code>gx.screen.text(x, y, ...)</code> accepts a fractional <code>x</code> with TrueType fonts.
+Readable sizes at 300 dpi: 24 for small print, 28–32 for UI text, 37 (9 pt)
+for book text, 40+ for titles. 1 pt = 4.17 px.</p>
+<h2 id="gxgray-api-7">gx.gray (API 7)</h2>
+<p>Colour pictures, and the pictures in books, to grey files: <code>gx.gray.convert(src, dst, [opts])</code>, <code>gx.gray.info(path)</code>,
+<code>gx.gray.book(src, dst, [opts])</code>, <code>gx.gray.is_book(path)</code>. See <a href="/docs/grayscale/">grayscale.md</a>.</p>
+<h2 id="gximage">gx.image</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gx.image.load(path)</code></td>
+<td>decode PNG/JPEG/BMP/GIF/PGM from a file, or <code>"pkg:name"</code> from your package. Returns <code>img</code> or <code>nil, err</code></td>
+</tr>
+<tr>
+<td><code>gx.image.decode(data)</code></td>
+<td>decode from a string</td>
+</tr>
+<tr>
+<td><code>gx.image.icon(package_id, [size=96])</code></td>
+<td>a package's icon scaled to fit size × size</td>
+</tr>
+<tr>
+<td><code>gx.image.cover(book_path, w, h)</code></td>
+<td>a book's cover scaled to fit (cached on disk)</td>
+</tr>
+<tr>
+<td><code>img:width()</code>, <code>img:height()</code></td>
+<td>size</td>
+</tr>
+<tr>
+<td><code>img:scale(w, h)</code></td>
+<td>new image, exactly w × h (area-averaged)</td>
+</tr>
+<tr>
+<td><code>img:fit(w, h)</code></td>
+<td>new image fitting inside w × h, aspect kept</td>
+</tr>
+<tr>
+<td><code>img:crop(x, y, w, h)</code></td>
+<td>new image, a part of this one</td>
+</tr>
+<tr>
+<td><code>img:bounds([threshold=230])</code></td>
+<td>x, y, w, h of the content darker than <code>threshold</code> (e.g. to trim page margins), <code>nil</code> if blank</td>
+</tr>
+<tr>
+<td><code>img:invert()</code></td>
+<td>invert in place (dark mode)</td>
+</tr>
+<tr>
+<td><code>img:save(path)</code></td>
+<td>write as PNG (relative paths: your data folder)</td>
+</tr>
+<tr>
+<td><code>img:cover(w, h)</code> (API 6)</td>
+<td>new image exactly w × h, scaled to fill (the middle kept), transparency on white — wallpapers</td>
+</tr>
+<tr>
+<td><code>img:fade([strength=70])</code> (API 6)</td>
+<td>lighten in place towards white, 0–100 % (a picture behind text)</td>
+</tr>
+<tr>
+<td><code>gx.screen.image_round(img, x, y, size, [ring])</code> (API 6)</td>
+<td>draw <code>img</code> (size × size, e.g. <code>img:cover(size, size)</code>) as a disc, with a black ring of <code>ring</code> px — users' pictures</td>
+</tr>
+</tbody>
+</table>
+<p>Images are freed by the garbage collector.</p>
+<h2 id="gxpower">gx.power</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gx.power.battery()</code></td>
+<td><code>{ percent, voltage_mv, current_ma, power_mw, charging, usb, full, minutes_left, state }</code>, or <code>nil</code> if the fuel gauge is unreadable. <code>current_ma</code>/<code>power_mw</code> are negative while discharging. <code>minutes_left</code> is -1 when unknown or charging (smoothed estimate)</td>
+</tr>
+<tr>
+<td><code>gx.power.battery_stats()</code></td>
+<td>what the system learned: <code>{ ready, minutes_left, learn_progress, health, health_progress, capacity_mah, design_mah, cycles, drain_pct_per_hour, standby_days, charge_minutes, awake_mw, asleep_mw }</code> (fields missing until known; <code>health</code> appears only when fully calculated)</td>
+</tr>
+<tr>
+<td><code>gx.power.sleep()</code></td>
+<td>go to sleep now</td>
+</tr>
+<tr>
+<td><code>gx.power.poweroff()</code></td>
+<td>shut down (asks nothing: confirm first)</td>
+</tr>
+<tr>
+<td><code>gx.power.restart()</code></td>
+<td>restart</td>
+</tr>
+</tbody>
+</table>
+<p>Listen for <code>battery</code> events instead of polling.</p>
+<h2 id="gxlight-front-light-comfortlight-pro">gx.light — front light (ComfortLight PRO)</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gx.light.get()</code></td>
+<td><code>{ on = bool, brightness = 1…100, warmth = 0…100 }</code></td>
+</tr>
+<tr>
+<td><code>gx.light.set{ on =, brightness =, warmth = }</code></td>
+<td>change and save (any subset of fields)</td>
+</tr>
+<tr>
+<td><code>gx.light.preview(brightness, [warmth])</code></td>
+<td>set the LEDs without saving (while a slider is dragged)</td>
+</tr>
+</tbody>
+</table>
+<p>Brightness and warmth go through the factory calibration of the
+ComfortLight PRO, exactly like the stock firmware (drivers/frontlight): each
+percentage has the same perceived brightness at every colour, and 1 % is very
+dim for reading in the dark. Warmth 0 % is cool white, 100 % is warm amber. These are the
+settings <code>light.on</code>, <code>light.brightness</code> and <code>light.warmth</code>.</p>
+<h2 id="gxsettings-the-system-settings-registry">gx.settings — the system settings registry</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gx.settings.categories()</code></td>
+<td><code>{ {id, label, icon, description}, ... }</code> in display order</td>
+</tr>
+<tr>
+<td><code>gx.settings.list([category])</code></td>
+<td>setting descriptions (below), all or one category</td>
+</tr>
+<tr>
+<td><code>gx.settings.describe(key)</code></td>
+<td>one description</td>
+</tr>
+<tr>
+<td><code>gx.settings.get(key)</code></td>
+<td>current value: boolean (bool), number (int), string (enum, info)</td>
+</tr>
+<tr>
+<td><code>gx.settings.set(key, value)</code></td>
+<td>validate, save, apply; <code>true</code> or <code>nil, err</code>. Everyone gets a <code>setting</code> event</td>
+</tr>
+<tr>
+<td><code>gx.settings.action(key)</code></td>
+<td>run an action setting (restart, touch calibration, …)</td>
+</tr>
+</tbody>
+</table>
+<p>A description: <code>{ key, category, label, help, type = "bool"|"int"|"enum"|"action"|"info", value, default, min, max, step, unit, options = {{value, label}, ...}, value_label, restart, advanced, future }</code>.
+See <a href="/docs/settings/">settings.md</a> for every key and how to render them.</p>
+<h2 id="gxpackages">gx.packages</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gx.packages.list([type])</code></td>
+<td>installed packages (<code>"app"</code>, <code>"home"</code> or all): <code>{ id, name, type, version, author, description, path, permissions, api, size, valid, error }</code></td>
+</tr>
+<tr>
+<td><code>gx.packages.get(id)</code></td>
+<td>one of them</td>
+</tr>
+<tr>
+<td><code>gx.packages.launch(id, [arg])</code></td>
+<td>start it on top of the caller. <code>true</code> or <code>nil, err</code>. The caller gets <code>pause</code>, and later <code>resume</code></td>
+</tr>
+<tr>
+<td><code>gx.packages.rescan()</code></td>
+<td>re-read <code>~/Apps</code> and <code>~/Homes</code>; returns the count and sends <code>packages</code> to everyone</td>
+</tr>
+</tbody>
+</table>
+<h2 id="gxpackage-your-own-package">gx.package — your own package</h2>
+<table>
+<thead>
+<tr>
+<th>Field / function</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code>, <code>name</code>, <code>type</code>, <code>version</code>, <code>author</code>, <code>description</code>, <code>path</code>, <code>permissions</code>, <code>api</code>, <code>size</code></td>
+<td>from the manifest</td>
+</tr>
+<tr>
+<td><code>topbar</code></td>
+<td>true if the system top bar is shown above this package (manifest <code>topbar</code>, apps by default)</td>
+</tr>
+<tr>
+<td><code>data_dir</code>, <code>config_dir</code>, <code>cache_dir</code></td>
+<td>your folders (see filesystem.md)</td>
+</tr>
+<tr>
+<td><code>arg</code></td>
+<td>the launch argument (also passed to the main chunk as <code>...</code>)</td>
+</tr>
+<tr>
+<td><code>gx.package.read(name)</code></td>
+<td>a file from your archive as a string</td>
+</tr>
+<tr>
+<td><code>gx.package.files()</code></td>
+<td>names of all files in your archive</td>
+</tr>
+<tr>
+<td><code>gx.package.setting(name, [default])</code></td>
+<td>one of your own settings (declared in <code>settings.ini</code>)</td>
+</tr>
+<tr>
+<td><code>gx.package.set_setting(name, value)</code></td>
+<td>change it (validated, saved, <code>setting</code> event <code>pkg.&lt;id&gt;.&lt;name&gt;</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="native-libraries">Native libraries</h2>
+<p>A package can ship compiled C code as <code>lib/&lt;name&gt;.so</code>; <code>require("&lt;name&gt;")</code>
+loads it. See <a href="/docs/native/">native.md</a>. The Browser's web engine is one:
+<code>require("web")</code> (GlyphexOS/apps, docs/web.md).</p>
+<h2 id="gxbooks-the-library">gx.books — the library</h2>
+<p>Every book, comic and document under <code>~/Books</code>, with series and reading
+state. See <a href="/docs/reading-managers/">reading-managers.md</a> for the full story.</p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gx.books.list([kind])</code></td>
+<td>entries sorted by title (<code>kind</code>: <code>"book"</code>, <code>"comic"</code>, <code>"document"</code>). Scans <code>~/Books</code> the first time</td>
+</tr>
+<tr>
+<td><code>gx.books.get(path)</code></td>
+<td>one entry</td>
+</tr>
+<tr>
+<td><code>gx.books.scan()</code></td>
+<td>rescan; returns the count. Metadata is cached in <code>~/.cache/glyphex/library.tsv</code></td>
+</tr>
+<tr>
+<td><code>gx.books.series([kind])</code></td>
+<td>series with their books in reading order, read counts and the book to <code>continue</code> with</td>
+</tr>
+<tr>
+<td><code>gx.books.series_of(path)</code>, <code>gx.books.next(path, [dir])</code></td>
+<td>a book's series; the next / previous book in it</td>
+</tr>
+<tr>
+<td><code>gx.books.open(path, [reader_id])</code></td>
+<td>open with the right reading manager (it starts on top of you: you get <code>pause</code>, later <code>resume</code>). <code>true</code> or <code>nil, err</code></td>
+</tr>
+<tr>
+<td><code>gx.books.readers(path)</code></td>
+<td>reading managers that can open it: <code>{ {id, name, version, default, chosen}, ... }</code></td>
+</tr>
+<tr>
+<td><code>gx.books.set_reader(path, [id])</code></td>
+<td>always open this book with <code>id</code> (<code>nil</code>: automatic)</td>
+</tr>
+<tr>
+<td><code>gx.books.mark(path, "new"|"reading"|"finished")</code>, <code>gx.books.forget(path)</code></td>
+<td>change / clear the reading state</td>
+</tr>
+<tr>
+<td><code>gx.books.formats()</code></td>
+<td>every format: <code>{ {id, label, kind, reader}, ... }</code> (<code>reader</code>: who would open it)</td>
+</tr>
+<tr>
+<td><code>gx.books.journal([since])</code></td>
+<td>the reading journal, oldest first: <code>{ {kind = "session", start, finish, seconds, pages, from, to, path}, {kind = "finished", start, path}, ... }</code> (<code>seconds</code>: active reading time; <code>from</code>/<code>to</code>: progress 0–10000). Library <code>reading_stats.lua</code> turns it into calendars, streaks, speeds and goals</td>
+</tr>
+</tbody>
+</table>
+<p>An entry: <code>path, title, author, format, kind, size, mtime, has_cover,
+language, folder, year, rtl, manga</code>; in a series also <code>series, number
+("Chapter 4.5"), index</code>; reading state <code>progress (0–1), status, last_read,
+chapter, page, pages, reader, open_with, reading_seconds</code>.</p>
+<p>Covers: <code>gx.image.cover(path, w, h)</code> (EPUB/MOBI/FB2 covers, the first page
+of comics and PDFs; cached).</p>
+<p><code>gx.books.changed()</code> tells the home manager that files were added to
+<code>~/Books</code> (a <code>library</code> event with <code>what = "files"</code>); it rescans when it is
+on screen. Apps that save books (the Browser) call it instead of scanning
+themselves.</p>
+<h2 id="gxreader-for-reading-managers">gx.reader — for reading managers</h2>
+<p>Available to every package, meaningful in packages of type <code>reader</code>
+(started by <code>gx.books.open</code> with a book). See
+<a href="/docs/reading-managers/#gxreader--talking-to-the-system">reading-managers.md</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gx.reader.book()</code></td>
+<td>the book this process was opened with (a library entry)</td>
+</tr>
+<tr>
+<td><code>gx.reader.state()</code></td>
+<td>the saved state: <code>{ position, progress, chapter, page, pages, status, last_read }</code> or <code>nil</code></td>
+</tr>
+<tr>
+<td><code>gx.reader.save{ position, progress, chapter, page, pages, finished }</code></td>
+<td>save the reading state</td>
+</tr>
+<tr>
+<td><code>gx.reader.next([dir])</code></td>
+<td>next / previous book of the series</td>
+</tr>
+<tr>
+<td><code>gx.reader.open(path)</code></td>
+<td>end this process and open another book (does not return)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="gxdoc-document-engines">gx.doc — document engines</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gx.doc.open(path)</code></td>
+<td>a document, or <code>nil, err</code> ("this book is protected by DRM", ...)</td>
+</tr>
+<tr>
+<td><code>gx.doc.format(path)</code></td>
+<td>format id and kind: <code>"epub", "book"</code></td>
+</tr>
+<tr>
+<td><code>gx.doc.formats()</code></td>
+<td><code>{ {id, label, kind}, ... }</code></td>
+</tr>
+<tr>
+<td><code>gx.doc.natcmp(a, b)</code></td>
+<td>natural comparison (<code>"Chapter 9" &lt; "Chapter 10"</code>)</td>
+</tr>
+<tr>
+<td><code>doc:info()</code></td>
+<td>metadata and <code>kind</code> (<code>"reflow"</code> / <code>"fixed"</code>)</td>
+</tr>
+<tr>
+<td><code>doc:toc()</code>, <code>doc:cover([w, h])</code>, <code>doc:close()</code></td>
+<td>both kinds</td>
+</tr>
+<tr>
+<td><code>doc:spine()</code>, <code>doc:read(href)</code>, <code>doc:image(href, [w, h])</code></td>
+<td>reflowable documents (XHTML chapters and resources)</td>
+</tr>
+<tr>
+<td><code>doc:pages()</code>, <code>doc:page_size(i)</code>, <code>doc:render(i, scale)</code>, <code>doc:page_text(i)</code></td>
+<td>paged documents (PDF, comics)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="gxxml">gx.xml</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gx.xml.parse(text, [xml])</code></td>
+<td>(X)HTML / XML → <code>{ tag = "#root", [i] = child }</code>, elements <code>{ tag, attr = {...}, [i] = child or text }</code> (lower-case local names; tolerant of HTML). With <code>xml = true</code>, and for feeds (<code>rss</code>, <code>feed</code>, <code>rdf</code>, <code>opml</code>), HTML's rules such as empty <code>&lt;link&gt;</code> elements do not apply (API 8)</td>
+</tr>
+<tr>
+<td><code>gx.xml.text(s)</code></td>
+<td>decode character entities</td>
+</tr>
+</tbody>
+</table>
+<h2 id="gxsystem">gx.system</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gx.system.info()</code></td>
+<td><code>{ name, version, codename, build, api, device, uptime_ms, memory_free, memory_total, storage_free, storage_total, screen_width, screen_height, dpi, memory_used, memory_limit }</code> (the last two: this process)</td>
+</tr>
+<tr>
+<td><code>gx.system.hardware()</code></td>
+<td>the bring-up results: <code>{ {name, state = "OK"|"WARN"|"FAIL"|"SKIP", detail}, ... }</code></td>
+</tr>
+<tr>
+<td><code>gx.system.home()</code> / <code>set_home(id)</code></td>
+<td>the default home manager (setting <code>system.home</code>)</td>
+</tr>
+<tr>
+<td><code>gx.system.boot_menu()</code></td>
+<td>stop all packages and show the boot menu</td>
+</tr>
+<tr>
+<td><code>gx.system.load()</code></td>
+<td><code>{ cpu (% since the previous call), irq_per_s, tasks = { {name, cpu, stack_free}, ... } }</code></td>
+</tr>
+<tr>
+<td><code>gx.system.screen(which)</code> (API 6)</td>
+<td>the user's own <code>"sleep"</code>, <code>"off"</code>, <code>"restart"</code> or <code>"lock"</code> screen: <code>{ picture = path or nil, text }</code> (Settings &gt; Customize)</td>
+</tr>
+<tr>
+<td><code>gx.system.set_screen_picture(which, path or nil)</code> (API 6)</td>
+<td>built-in packages only: copy a picture (scaled to the screen, gray) to <code>/etc/glyphex/screens/&lt;which&gt;.png</code>, or remove it. Texts are the settings <code>screens.&lt;which&gt;.text</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="gxwifi_1">gx.wifi</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>status()</code></td>
+<td><code>{ hardware, enabled, state, connected, ssid, signal (0–100), rssi, channel, mac, ip, netmask, gateway, dns, error, connected_s, rx_bytes, tx_bytes, ftp, ftp_clients }</code>; <code>state</code>: <code>unavailable</code>, <code>off</code>, <code>starting</code>, <code>disconnected</code>, <code>scanning</code>, <code>connecting</code>, <code>connected</code>, <code>failed</code></td>
+</tr>
+<tr>
+<td><code>set_enabled(on)</code></td>
+<td>switch the radio (setting <code>wifi.enabled</code>; the FTP server follows <code>ftp.mode</code>)</td>
+</tr>
+<tr>
+<td><code>scan()</code></td>
+<td>look for networks; a <code>wifi</code> event with <code>what = "scan"</code> follows</td>
+</tr>
+<tr>
+<td><code>networks()</code></td>
+<td>last scan, strongest first: <code>{ {ssid, bssid, rssi, signal, channel, security, secure, saved, connected}, ... }</code></td>
+</tr>
+<tr>
+<td><code>connect(ssid, [password], [save=true])</code></td>
+<td>blocks until connected or failed (up to 30 s): <code>true</code> or <code>nil, err</code></td>
+</tr>
+<tr>
+<td><code>disconnect()</code>, <code>forget(ssid)</code>, <code>saved()</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Event <code>wifi</code> (<code>ev.what</code>: <code>"state"</code> or <code>"scan"</code>).</p>
+<h2 id="gxusb_1">gx.usb</h2>
+<p><code>status()</code> → <code>{ state = "none"|"power"|"computer"|"shared", cable, computer, shared }</code>;
+<code>share()</code>, <code>decline()</code>. Event <code>usb</code> (<code>ev.what</code>: <code>plugged</code>, <code>ask</code>, <code>shared</code>,
+<code>unplugged</code>). The system itself shows the "Computer detected" dialog.</p>
+<h2 id="gxdict-dictionaries-stardict_1">gx.dict — dictionaries (StarDict)</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>list()</code></td>
+<td><code>{ {id, name, words, path, user, description}, ... }</code></td>
+</tr>
+<tr>
+<td><code>lookup(word, [dict_id])</code></td>
+<td><code>{ {dict, dict_id, word, form_of, text}, ... }</code> (<code>form_of</code>: the inflected word asked for)</td>
+</tr>
+<tr>
+<td><code>prefix(prefix, [n=20], [dict_id])</code></td>
+<td>headwords starting with prefix</td>
+</tr>
+<tr>
+<td><code>browse(from, [n=20], [dict_id])</code></td>
+<td>headwords from <code>from</code> on, alphabetically (A–Z browsing)</td>
+</tr>
+<tr>
+<td><code>word(seed, [dict_id])</code></td>
+<td>a headword chosen by a number (the day number: a word of the day)</td>
+</tr>
+<tr>
+<td><code>rescan()</code></td>
+<td>after copying dictionaries</td>
+</tr>
+</tbody>
+</table>
+<p>See <a href="/docs/dictionaries/">../dictionaries.md</a>.</p>
+<h2 id="gxtime">gx.time</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gx.time.now()</code></td>
+<td>UTC seconds since 1970</td>
+</tr>
+<tr>
+<td><code>gx.time.valid()</code></td>
+<td>whether the clock was ever set</td>
+</tr>
+<tr>
+<td><code>gx.time.localtime([utc], [zone])</code></td>
+<td><code>{ year, month, day, hour, min, sec, wday, offset, dst }</code> in the user's time zone (setting <code>time.zone</code>, daylight saving included), now or for a UTC time. (0.9) With <code>zone</code> (an id from <code>zones()</code>, e.g. <code>"Asia/Tokyo"</code>) the time there: world clocks. <code>offset</code> is minutes east of UTC</td>
+</tr>
+<tr>
+<td><code>gx.time.zones()</code> (0.9)</td>
+<td><code>{ { id, region, city }, ... }</code> every time zone the system knows</td>
+</tr>
+<tr>
+<td><code>gx.time.clock()</code></td>
+<td><code>"14:05"</code> or <code>"2:05 PM"</code> (setting <code>time.24h</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>The standard <code>os.time()</code>/<code>os.date()</code> work too, in UTC.</p>
+<h2 id="gxfs-files">gx.fs — files</h2>
+<p>Relative paths are relative to <code>gx.package.data_dir</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>read(path)</code></td>
+<td>whole file as a string, or <code>nil, err</code></td>
+</tr>
+<tr>
+<td><code>write(path, data, [append])</code></td>
+<td>write (or append); <code>true</code> or <code>nil, err</code></td>
+</tr>
+<tr>
+<td><code>list(dir)</code></td>
+<td><code>{ {name, dir = bool}, ... }</code></td>
+</tr>
+<tr>
+<td><code>stat(path)</code></td>
+<td><code>{ size, mtime, dir }</code> or <code>nil</code></td>
+</tr>
+<tr>
+<td><code>mkdir(path)</code></td>
+<td>create with parents</td>
+</tr>
+<tr>
+<td><code>remove(path)</code></td>
+<td>delete a file or empty folder</td>
+</tr>
+</tbody>
+</table>
+<h2 id="gxstorage-what-uses-the-card-082">gx.storage — what uses the card (0.8.2)</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gx.storage.usage()</code></td>
+<td><code>{ total, free, scanned, ms, categories = { { id, label, bytes, files }, ... } }</code>. Walks the whole card: a few seconds on a full one. Category ids: <code>books</code>, <code>comics</code>, <code>documents</code>, <code>notes</code>, <code>pictures</code>, <code>downloads</code>, <code>apps</code>, <code>app_data</code>, <code>dictionaries</code>, <code>fonts</code>, <code>stats</code>, <code>cache</code>, <code>logs</code>, <code>updates</code>, <code>system</code>, <code>other_users</code>, <code>other</code></td>
+</tr>
+<tr>
+<td><code>gx.storage.apps()</code></td>
+<td><code>{ { id, name, package, data, cache, system }, ... }</code> (bytes)</td>
+</tr>
+<tr>
+<td><code>gx.storage.largest(category, [n=20])</code></td>
+<td><code>{ { path, bytes }, ... }</code>, biggest first</td>
+</tr>
+<tr>
+<td><code>gx.storage.clean(what)</code></td>
+<td><code>"cache"</code>, <code>"logs"</code>, <code>"updates"</code>, <code>"stats"</code>, <code>"app_cache:&lt;id&gt;"</code>, <code>"app_data:&lt;id&gt;"</code> → <code>bytes_freed, message</code>. Apps may only clean their own <code>app_cache:</code>/<code>app_data:</code>; the rest is for built-in packages</td>
+</tr>
+<tr>
+<td><code>gx.storage.apply_limits()</code></td>
+<td>apply the log and statistics limits now (settings <code>logs.max_mb</code>, <code>logs.max_boots</code>, <code>stats.keep_days</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="ui-picture-viewer-and-action-sheets-082">UI: picture viewer and action sheets (0.8.2)</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ui.image_viewer{ path, [image], [title], [paths, index], [actions = { {label, fn(path)} }], [on_close] }</code></td>
+<td>whole-screen picture viewer: fit, double tap / + to zoom (up to 8x), drag to move, turn, Save to Pictures, details; with <code>paths</code> swipe left/right between pictures. Back returns to the app</td>
+</tr>
+<tr>
+<td><code>ui.action_sheet{ title, [subtitle], [image], quick = { {label, icon, fn, [disabled]} }, items = { {label, [icon], [sub], [right], [danger], [disabled], fn} } }</code></td>
+<td>what a long press shows: a sheet from the bottom with the item, up to 4 big buttons and a list (paged when long). Tapping outside or × closes it</td>
+</tr>
+<tr>
+<td><code>ui.is_picture(path)</code></td>
+<td>whether the viewer can show the file</td>
+</tr>
+</tbody>
+</table>
+<h3 id="pin-and-password-entry-json-09">PIN and password entry, JSON (0.9)</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ui.ask_secret{ title, kind = "pin"\|"password", [hint], [confirm], on_done(secret), [on_cancel] }</code></td>
+<td>a PIN pad of round buttons, or the keyboard with the text hidden (Show reveals it); with <code>confirm</code> it is asked twice and must match</td>
+</tr>
+<tr>
+<td><code>local json = require("json")</code></td>
+<td><code>json.decode(text) -&gt; value \| nil, err</code>, <code>json.encode(value)</code>, <code>json.null</code>, <code>json.array(t)</code> (encode an empty table as <code>[]</code>), <code>json.is_array(t)</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="gxclipboard-the-system-clipboard-010-api-5">gx.clipboard — the system clipboard (0.10, API 5)</h2>
+<p>One clipboard for every app, with a history (see <a href="/docs/clipboard/">../clipboard.md</a>).
+What is copied on a computer arrives here through the KDE Connect app, and
+what an app copies goes to the computer.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gx.clipboard.get([id]) -&gt; text, info \| nil</code></td>
+<td>the current text (or an older entry by id) and <code>info = { id, time (Unix s, 0 = clock not set), size (bytes), pinned, source, preview }</code></td>
+</tr>
+<tr>
+<td><code>gx.clipboard.set(text, [source]) -&gt; id</code></td>
+<td>put text on the clipboard (on top of the history). <code>source</code> defaults to the app's name; copying the same text again moves it to the top</td>
+</tr>
+<tr>
+<td><code>gx.clipboard.history([max]) -&gt; { info, ... }</code></td>
+<td>newest first; <code>[1]</code> is what Paste inserts</td>
+</tr>
+<tr>
+<td><code>gx.clipboard.use(id)</code></td>
+<td>make an older entry the current one again</td>
+</tr>
+<tr>
+<td><code>gx.clipboard.pin(id, [on = true])</code>, <code>gx.clipboard.remove(id)</code>, <code>gx.clipboard.clear([keep_pinned = true])</code></td>
+<td>manage the history</td>
+</tr>
+<tr>
+<td><code>gx.clipboard.seq()</code></td>
+<td>a counter that changes with every change</td>
+</tr>
+</tbody>
+</table>
+<p>Every change sends a <code>clipboard</code> event (<code>ev.id</code>, <code>ev.key</code> = <code>"copied"</code> when
+the current text changed, <code>"changed"</code> for pins and deletions). The <code>ui</code>
+toolkit adds paste everywhere: the Paste button of <code>ui.edit_text</code> /
+<code>ui.ask_text</code> (hold it for older entries), holding any <code>ui.TextEdit</code>
+(Paste, older entries, Copy all, Cut all; not for <code>readonly</code> ones),
+<code>ui.clipboard_picker{ title, on_pick = fn(text) }</code> and
+<code>ui.clip_describe(info)</code> (one line: source, when, size).</p>
+<h2 id="gxalarm-alarms-that-wake-the-reader-09">gx.alarm — alarms that wake the reader (0.9)</h2>
+<p>Alarms are kept by the system: they ring when the app is closed and wake
+the reader from sleep. The ringing screen (Stop / Snooze, the front light
+turned up slowly if <code>light</code>) belongs to the system; a missed alarm becomes
+a notification.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gx.alarm.set{ [id], time = utc \| hour =, min =, [days = {0..6}], title, [body], [action], [snooze = 10], [light = true], [enabled = true] } -&gt; id \| nil, err</code></td>
+<td>a new alarm, or a change to one of the app's own (<code>id</code>). <code>time</code> rings once at that UTC time; <code>hour</code>/<code>min</code> is local time, every day or only on <code>days</code> (0 = Sunday). <code>action</code> is the argument the app is opened with from the notification</td>
+</tr>
+<tr>
+<td><code>gx.alarm.cancel(id)</code></td>
+<td>remove one of the app's alarms</td>
+</tr>
+<tr>
+<td><code>gx.alarm.list()</code></td>
+<td>the app's alarms: <code>{ id, time (next ring, UTC), enabled, light, snooze, title, body, action, [hour, min, days] }</code></td>
+</tr>
+<tr>
+<td><code>gx.alarm.next()</code></td>
+<td>UTC time of the next alarm of any app, or <code>nil</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="gxusers-the-people-using-the-reader-09">gx.users — the people using the reader (0.9)</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gx.users.list()</code></td>
+<td><code>{ { name, display, lock = "none"\|"pin"\|"password", encrypted, admin, current, unlocked, converting, created }, ... }</code></td>
+</tr>
+<tr>
+<td><code>gx.users.current()</code></td>
+<td>the same table for the person using the reader now</td>
+</tr>
+<tr>
+<td><code>gx.users.secret_ok(kind, secret)</code></td>
+<td>whether a PIN (4 to 12 digits) or password (4 to 128 characters) is acceptable, <code>true</code> or <code>false, reason</code></td>
+</tr>
+<tr>
+<td><code>avatar</code> (API 6)</td>
+<td>in the tables above: the path of the person's picture (<code>/etc/glyphex/avatars/&lt;name&gt;.png</code>, 256 × 256 gray), missing when there is none</td>
+</tr>
+<tr>
+<td><code>gx.users.set_avatar(name, path or nil)</code> (API 6)</td>
+<td>set a picture (any PNG/JPEG/BMP/GIF; the middle square is kept) or remove it. Any app for the person using the reader now; built-in packages for anyone. A <code>setting</code> event with key <code>users.avatar</code> follows</td>
+</tr>
+<tr>
+<td><code>gx.users.choose()</code> (API 6)</td>
+<td>the system's "Who is reading?" screen (switching still needs the other person's PIN or password; Cancel returns)</td>
+</tr>
+<tr>
+<td><code>gx.users.lock_now()</code> (API 6)</td>
+<td>show the lock screen of the person using the reader now</td>
+</tr>
+</tbody>
+</table>
+<p>Creating and removing people, changing locks, switching, locking and
+encrypting homes (<code>create</code>, <code>remove</code>, <code>set_lock</code>, <code>set_display</code>, <code>verify</code>,
+<code>recovery_key</code>, <code>switch</code>, <code>lock</code>, <code>encrypt</code>, <code>setup</code>) are only for the
+built-in packages (Atrium's Settings, Setup). See <a href="/docs/users/">../users.md</a>
+and <a href="/docs/encryption/">../encryption.md</a>.</p>
+<h2 id="gxpaths">gx.paths</h2>
+<p><code>home</code>, <code>books</code>, <code>apps</code>, <code>homes</code>, <code>readers</code>, <code>fonts</code> (the user's fonts),
+<code>system_fonts</code>, <code>lua</code> (system modules), <code>share</code>.</p>
+<h2 id="gxnet-the-systems-https-client">gx.net — the system's HTTP(S) client</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gx.net.get(url, [{ to = path, sha256 = hex, max = bytes, headers = { name = value } }]) -&gt; id</code></td>
+<td>download in the background (redirects, chunked, certificates checked). With <code>to</code> the body goes into that file (written as <code>&lt;path&gt;.part</code>, renamed when complete and, if <code>sha256</code> is given, only when it matches); without it the body is kept in memory (default max 2 MiB). An <code>async</code> event with <code>id</code> and <code>key = "net"</code> arrives when it ends</td>
+</tr>
+<tr>
+<td><code>gx.net.request{ url, [method], [headers = { name = value }], [body], [content_type], [max] } -&gt; id</code> (0.9)</td>
+<td>an API call in the background: any method (default <code>POST</code> with a body, <code>GET</code> without), your headers, a body (JSON by default). The answer's body is kept whatever its status, so error replies can be read; same <code>async</code> event and <code>gx.net.status(id)</code> as <code>get</code></td>
+</tr>
+<tr>
+<td><code>gx.net.status(id) -&gt; { state = "running"\|"done"\|"failed", done, total, status, error, body, headers }</code></td>
+<td>progress and the result (<code>body</code> for in-memory requests; <code>headers</code> (API 8): the answer's header lines, up to 2 KB)</td>
+</tr>
+<tr>
+<td><code>gx.net.cancel(id)</code>, <code>gx.net.forget(id)</code></td>
+<td>stop it / free it</td>
+</tr>
+<tr>
+<td><code>gx.net.online()</code></td>
+<td>Wi-Fi connected with an address</td>
+</tr>
+<tr>
+<td><code>gx.net.sha256(path)</code></td>
+<td>SHA-256 of a file (hex)</td>
+</tr>
+</tbody>
+</table>
+<p>Most apps are better served by the <strong><code>http</code></strong> module (API 8), which turns this into callbacks,
+waits its turn when many requests are made, and reads JSON:</p>
+<pre><code class="language-lua">local http = require(&quot;http&quot;)
+http.json(&quot;https://api.example.org/books?&quot; .. http.query{ q = &quot;dune&quot; }, function(data, err)
+  if not data then ui.toast(err) return end
+  ...
+end)
+http.post(url, { name = &quot;value&quot; }, { headers = { Authorization = token } }, function(answer, err, status) end)
+http.save(url, path, { low = true }, function(path, err) end, function(done, total) end)
+</code></pre>
+<p><code>ui.run</code> feeds it; nothing else to do. Options: <code>headers</code>, <code>method</code>, <code>body</code>, <code>content_type</code>,
+<code>max</code> (bytes), <code>retry</code> (times), <code>low</code> (pictures: everything else goes first).</p>
+<h2 id="gxi18n-tr-trf-trn-api-8">gx.i18n, tr, trf, trn (API 8)</h2>
+<p>See <a href="/docs/translations/">translations.md</a>. <code>gx.i18n</code>: <code>code</code> ("de"), <code>name</code>, <code>rtl</code>, <code>first_day</code>, <code>mirrored</code>,
+<code>translated</code>, <code>languages()</code>, <code>is_rtl(text)</code>.</p>
+<h2 id="gxvpn-api-8">gx.vpn (API 8)</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gx.vpn.status()</code></td>
+<td><code>{ state, config, endpoint, ip, error, connected_s, here }</code>; <code>here</code>: whether this app goes through the tunnel</td>
+</tr>
+</tbody>
+</table>
+<p>Changes send a <code>wifi</code> event with key <code>vpn</code>.</p>
+<h2 id="gxupdate-glyphexos-updates-docsupdatesmd">gx.update — GlyphexOS updates (docs/updates.md)</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gx.update.status()</code></td>
+<td><code>{ state, current, latest, name, notes, size, done, last_check, error }</code>; state is <code>idle</code>, <code>checking</code>, <code>up_to_date</code>, <code>available</code>, <code>downloading</code>, <code>ready</code>, <code>installing</code> or <code>failed</code>. Changes send a <code>setting</code> event with key <code>system.update</code></td>
+</tr>
+<tr>
+<td><code>gx.update.check()</code>, <code>gx.update.download()</code></td>
+<td>start them in the background</td>
+</tr>
+<tr>
+<td><code>gx.update.install() -&gt; true \| nil, err</code></td>
+<td>stop every package, install, restart (asks nothing: ask the user first)</td>
+</tr>
+<tr>
+<td><code>gx.update.compare(a, b)</code></td>
+<td>version comparison: &lt;0, 0, &gt;0</td>
+</tr>
+<tr>
+<td><code>gx.update.status()</code> (0.8)</td>
+<td>also <code>importance</code>, <code>notice</code>, <code>backup</code> (what the release says about itself), <code>app_updates</code>, <code>app_names</code>, <code>background</code>, <code>wifi_for_check</code>, <code>next_check</code> (seconds, -1 = off), <code>summary</code> (one line for people)</td>
+</tr>
+<tr>
+<td><code>gx.update.whats_new() -&gt; { from, to } \| nil</code>, <code>gx.update.whats_new_done()</code></td>
+<td>after an update, until the home manager has shown it</td>
+</tr>
+<tr>
+<td><code>gx.update.notices() -&gt; { { id, level, title, body, action }, ... }</code>, <code>gx.update.ack(id)</code></td>
+<td>important and urgent notices that wait for the user (a <code>setting</code> event <code>system.notice</code> when one arrives)</td>
+</tr>
+<tr>
+<td><code>ui.software_update()</code> (0.8.1)</td>
+<td>open the system's Software update screen (the same as <code>gx.settings.action("update.open")</code>); notification actions <code>system:update</code> and <code>system:whatsnew</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="packages-recovery-and-the-user">Packages, recovery and the user</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gx.packages.health(id)</code></td>
+<td><code>{ failures, error, time }</code>: how often in a row it stopped with an error, was stopped as not responding, or had to be removed</td>
+</tr>
+<tr>
+<td><code>gx.packages.reset(id) -&gt; true, moved_to</code></td>
+<td>move its data aside (kept as <code>&lt;id&gt;.reset-&lt;time&gt;</code>) so it starts like new</td>
+</tr>
+<tr>
+<td><code>gx.packages.uninstall(id, [delete_data])</code></td>
+<td>remove an app from <code>~/Apps</code> (never a built-in one, never while it runs)</td>
+</tr>
+<tr>
+<td><code>ui.launch(id, [arg])</code></td>
+<td>like <code>gx.packages.launch</code>, but asks "Open anyway / Reset" when the app keeps failing: home managers should use it</td>
+</tr>
+<tr>
+<td><code>gx.system.set_user(name)</code></td>
+<td>first-start setup only: rename the home folder to <code>/home/&lt;name&gt;</code></td>
+</tr>
+<tr>
+<td><code>gx.paths.user</code>, <code>gx.paths.home</code>, <code>gx.paths.system_packages</code></td>
+<td>the user's name and real home; built-in packages</td>
+</tr>
+<tr>
+<td><code>gx.package.system</code> / package field <code>system</code></td>
+<td>built in (updated with GlyphexOS, cannot be removed)</td>
+</tr>
+</tbody>
+</table>
+<p>If a native library calls <code>abort()</code>, <code>exit()</code> or fails an <code>assert</code>, only that
+package (or that library thread) is stopped. A package that does not stop
+within 6 s of being told to (stuck inside native code) is removed by the system.</p><p class="edit"><a href="https://github.com/GlyphexOS/GlyphexOS/edit/main/docs/sdk/lua-api.md">Improve this page on GitHub</a></p></main></div>
+<footer><div class="bar wide">
+<p>GlyphexOS is free software under the GNU GPL v3, made with AI (<a href="/docs/ai/">what that means</a>) and by one person who reads on it every day.
+Not affiliated with Rakuten Kobo, E Ink or NXP. Kobo and Clara are trademarks of Rakuten Kobo Inc.</p>
+<p><a href="https://github.com/GlyphexOS/glyphexos.github.io">Source of this site</a> · no cookies, no tracking, no fonts from elsewhere</p>
+</div></footer>
+</body>
+</html>

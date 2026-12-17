@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gxsim: packages on a PC · GlyphexOS</title>
+<meta name="description" content="gxsim runs a GlyphexOS package on a Linux PC with the same code as the device: Lua 5.4, the gx API (userspace/runtime/lapi.c), fonts and graphics, settings, packages and the library. Only the hardware is simulated: the battery reads 58 % and the display &quot;refreshes&quot; instantly.">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="canonical" href="https://glyphexos.github.io/docs/simulator/">
+<meta property="og:title" content="gxsim: packages on a PC · GlyphexOS">
+<meta property="og:image" content="https://glyphexos.github.io/img/og.png">
+</head>
+<body>
+<header class="top"><div class="bar wide">
+<a class="brand" href="/"><img src="/img/mark.svg" alt="" width="28" height="28"><span>GlyphexOS</span></a>
+<nav><a href="/docs/install/">Install</a><a href="/docs/" aria-current=page>Guides</a><a href="/apps/">Apps</a><a href="/changelog/">Changelog</a><a href="/docs/making-an-app/">Develop</a><a href="https://github.com/GlyphexOS">GitHub</a></nav>
+</div></header>
+<div class="docs"><nav class="side" aria-label="Guides"><h2>Using it</h2><ul><li><a href="/docs/install/">Install</a></li><li><a href="/docs/first-steps/">First steps</a></li><li><a href="/docs/books/">Books and the library</a></li><li><a href="/docs/files/">Getting files on and off</a></li><li><a href="/docs/apps/">Apps and the App Store</a></li><li><a href="/docs/updates/">Updates</a></li><li><a href="/docs/people/">People, locks, encryption</a></li><li><a href="/docs/vpn/">VPN</a></li><li><a href="/docs/desktop/">GlyphexOS Desktop</a></li><li><a href="/docs/trouble/">When something goes wrong</a></li><li><a href="/docs/going-back/">Going back</a></li><li><a href="/docs/known-issues/">Known issues</a></li></ul><h2>Writing apps</h2><ul><li><a href="/docs/making-an-app/">Making an app</a></li><li><a href="/docs/sdk/">The SDK at a glance</a></li><li><a href="/docs/tutorial/">Tutorial</a></li><li><a href="/docs/simulator/" aria-current=page>The simulator</a></li><li><a href="/docs/packages/">Packages</a></li><li><a href="/docs/ui-toolkit/">The UI toolkit</a></li><li><a href="/docs/lua-api/">Lua API</a></li><li><a href="/docs/translations/">Translations</a></li><li><a href="/docs/notifications/">Notifications</a></li><li><a href="/docs/files-api/">Files</a></li><li><a href="/docs/filesystem/">File system layout</a></li><li><a href="/docs/settings/">Settings</a></li><li><a href="/docs/native/">Native code</a></li><li><a href="/docs/annotations/">Highlights and notes</a></li><li><a href="/docs/grayscale/">Gray pictures</a></li><li><a href="/docs/reading-managers/">Reading managers</a></li><li><a href="/docs/home-managers/">Home managers</a></li><li><a href="/docs/lectern/">Lectern</a></li><li><a href="/docs/atrium/">Atrium</a></li><li><a href="/docs/app-repositories/">App repositories</a></li><li><a href="/docs/your-own-repository/">Your own repository</a></li><li><a href="/docs/browser/">The Browser</a></li><li><a href="/docs/web-engine/">The web engine</a></li><li><a href="/docs/manga-sources/">Manga sources</a></li></ul><h2>Inside the system</h2><ul><li><a href="/docs/overview/">Overview</a></li><li><a href="/docs/architecture/">Architecture</a></li><li><a href="/docs/building/">Building</a></li><li><a href="/docs/system-updates/">How updates work</a></li><li><a href="/docs/display-refresh/">Display refresh</a></li><li><a href="/docs/waveform/">Waveforms</a></li><li><a href="/docs/power/">Power</a></li><li><a href="/docs/wifi/">Wi-Fi, FTP, USB</a></li><li><a href="/docs/storage/">Storage</a></li><li><a href="/docs/encryption/">Encrypted homes</a></li><li><a href="/docs/users/">Users and the lock</a></li><li><a href="/docs/clipboard/">Clipboard</a></li><li><a href="/docs/dictionaries/">Dictionaries</a></li><li><a href="/docs/hardware/">Hardware</a></li></ul><h2>The project</h2><ul><li><a href="/docs/contributing/">Contributing</a></li><li><a href="/docs/contributing-apps/">Contributing apps</a></li><li><a href="/docs/policies/">App policies</a></li><li><a href="/docs/ai/">AI</a></li><li><a href="/docs/security/">Security</a></li><li><a href="/docs/conduct/">Code of conduct</a></li><li><a href="/docs/logo/">The logo</a></li></ul></nav><main class="prose"><p class="crumb"><a href="/docs/">Guides</a> › Writing apps</p><h1 id="gxsim-packages-on-a-pc">gxsim: packages on a PC</h1>
+<p><code>gxsim</code> runs a GlyphexOS package on a Linux PC with the <strong>same code as the
+device</strong>: Lua 5.4, the <code>gx</code> API (<code>userspace/runtime/lapi*.c</code>), fonts and
+graphics, settings, packages and the library. Only the hardware is
+simulated: the battery reads 58 % and the display "refreshes" instantly.</p>
+<pre><code class="language-bash">make sim                                     # -&gt; build/sim/gxsim
+tools/sim/mksysroot.py build/sim/sysroot     # rootfs + bundled packages + your stock books
+build/sim/gxsim &lt;sysroot&gt; &lt;package.gxa&gt; &lt;script.txt&gt; &lt;screenshot-dir&gt; [arg]   # arg: gx.package.arg (&quot;background&quot;)
+build/sim/gxsim &lt;sysroot&gt; --bootmenu &lt;text.txt&gt; &lt;dir&gt;    # boot menu preview
+</code></pre>
+<p>Device paths (<code>/home/reader/...</code>, <code>/etc/...</code>, <code>/usr/...</code>, <code>/var/...</code>) are
+mapped into the sysroot. Settings you change in the simulator are saved in
+the sysroot's <code>/etc/glyphex.conf</code>.</p>
+<h2 id="scripts">Scripts</h2>
+<p>One command per line, <code>#</code> for comments:</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>wait &lt;ms&gt;</code></td>
+<td>let time pass; timers fire in order (simulated time: instant)</td>
+</tr>
+<tr>
+<td><code>sleep &lt;ms&gt;</code></td>
+<td>the same, but real time passes too, so network requests (made with curl in the simulator) can finish</td>
+</tr>
+<tr>
+<td><code>tap &lt;x&gt; &lt;y&gt;</code></td>
+<td>tap (portrait coordinates, 1072 × 1448)</td>
+</tr>
+<tr>
+<td><code>long &lt;x&gt; &lt;y&gt;</code></td>
+<td>long press</td>
+</tr>
+<tr>
+<td><code>swipe left\|right\|up\|down</code></td>
+<td>swipe across the middle</td>
+</tr>
+<tr>
+<td><code>drag &lt;x0&gt; &lt;y0&gt; &lt;x1&gt; &lt;y1&gt;</code></td>
+<td>down, 8 moves, up (sliders, drawing)</td>
+</tr>
+<tr>
+<td><code>battery</code></td>
+<td>toggle charging and send a <code>battery</code> event</td>
+</tr>
+<tr>
+<td><code>shot &lt;name&gt;</code></td>
+<td>write <code>&lt;dir&gt;/&lt;name&gt;.pgm</code></td>
+</tr>
+<tr>
+<td><code>library files</code></td>
+<td>send a <code>library</code> event (what the FTP server sends after uploads)</td>
+</tr>
+<tr>
+<td><code>sh &lt;command&gt;</code></td>
+<td>run a host shell command (e.g. copy a book into the sysroot)</td>
+</tr>
+<tr>
+<td><code>wake</code></td>
+<td>the reader woke from sleep (<code>on_wake</code>)</td>
+</tr>
+<tr>
+<td><code>resume launch:&lt;arg&gt;</code></td>
+<td>the app is opened again (from the background); <code>&lt;arg&gt;</code> as in <code>gx.package.arg</code></td>
+</tr>
+</tbody>
+</table>
+<p>Wi-Fi goes through the same states as on the device in simulated time:
+switching on takes ~0.8 s, a scan ~1.8 s, connecting ~2.5 s (with the
+<code>step</code> texts), so use <code>wait</code> to capture each screen. <code>GXSIM_WIFI_INSTANT=1</code>
+restores the old instant behaviour.</p>
+<p>When the script ends, the package gets <code>quit</code>. Exit status 1 means the
+package stopped with an error (printed with a traceback).</p>
+<p><code>--bootmenu</code>: line 1 of the text file is the countdown line, line 2 an
+error message (may be empty).</p>
+<h2 id="not-simulated">Not simulated</h2>
+<p>App launching (logged, not started), sleep, the boot menu's input, real
+refresh timing, and memory limits.</p><p class="edit"><a href="https://github.com/GlyphexOS/GlyphexOS/edit/main/docs/sdk/simulator.md">Improve this page on GitHub</a></p></main></div>
+<footer><div class="bar wide">
+<p>GlyphexOS is free software under the GNU GPL v3, made with AI (<a href="/docs/ai/">what that means</a>) and by one person who reads on it every day.
+Not affiliated with Rakuten Kobo, E Ink or NXP. Kobo and Clara are trademarks of Rakuten Kobo Inc.</p>
+<p><a href="https://github.com/GlyphexOS/glyphexos.github.io">Source of this site</a> · no cookies, no tracking, no fonts from elsewhere</p>
+</div></footer>
+</body>
+</html>

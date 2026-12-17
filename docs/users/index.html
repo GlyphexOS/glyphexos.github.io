@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Users and the lock screen · GlyphexOS</title>
+<meta name="description" content="userspace/system/users.c, userspace/ui/lockscreen.c, Settings &gt; Users &amp; lock (Atrium usersui.lua), gx.users (docs/sdk/lua-api.md).">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="canonical" href="https://glyphexos.github.io/docs/users/">
+<meta property="og:title" content="Users and the lock screen · GlyphexOS">
+<meta property="og:image" content="https://glyphexos.github.io/img/og.png">
+</head>
+<body>
+<header class="top"><div class="bar wide">
+<a class="brand" href="/"><img src="/img/mark.svg" alt="" width="28" height="28"><span>GlyphexOS</span></a>
+<nav><a href="/docs/install/">Install</a><a href="/docs/" aria-current=page>Guides</a><a href="/apps/">Apps</a><a href="/changelog/">Changelog</a><a href="/docs/making-an-app/">Develop</a><a href="https://github.com/GlyphexOS">GitHub</a></nav>
+</div></header>
+<div class="docs"><nav class="side" aria-label="Guides"><h2>Using it</h2><ul><li><a href="/docs/install/">Install</a></li><li><a href="/docs/first-steps/">First steps</a></li><li><a href="/docs/books/">Books and the library</a></li><li><a href="/docs/files/">Getting files on and off</a></li><li><a href="/docs/apps/">Apps and the App Store</a></li><li><a href="/docs/updates/">Updates</a></li><li><a href="/docs/people/">People, locks, encryption</a></li><li><a href="/docs/vpn/">VPN</a></li><li><a href="/docs/desktop/">GlyphexOS Desktop</a></li><li><a href="/docs/trouble/">When something goes wrong</a></li><li><a href="/docs/going-back/">Going back</a></li><li><a href="/docs/known-issues/">Known issues</a></li></ul><h2>Writing apps</h2><ul><li><a href="/docs/making-an-app/">Making an app</a></li><li><a href="/docs/sdk/">The SDK at a glance</a></li><li><a href="/docs/tutorial/">Tutorial</a></li><li><a href="/docs/simulator/">The simulator</a></li><li><a href="/docs/packages/">Packages</a></li><li><a href="/docs/ui-toolkit/">The UI toolkit</a></li><li><a href="/docs/lua-api/">Lua API</a></li><li><a href="/docs/translations/">Translations</a></li><li><a href="/docs/notifications/">Notifications</a></li><li><a href="/docs/files-api/">Files</a></li><li><a href="/docs/filesystem/">File system layout</a></li><li><a href="/docs/settings/">Settings</a></li><li><a href="/docs/native/">Native code</a></li><li><a href="/docs/annotations/">Highlights and notes</a></li><li><a href="/docs/grayscale/">Gray pictures</a></li><li><a href="/docs/reading-managers/">Reading managers</a></li><li><a href="/docs/home-managers/">Home managers</a></li><li><a href="/docs/lectern/">Lectern</a></li><li><a href="/docs/atrium/">Atrium</a></li><li><a href="/docs/app-repositories/">App repositories</a></li><li><a href="/docs/your-own-repository/">Your own repository</a></li><li><a href="/docs/browser/">The Browser</a></li><li><a href="/docs/web-engine/">The web engine</a></li><li><a href="/docs/manga-sources/">Manga sources</a></li></ul><h2>Inside the system</h2><ul><li><a href="/docs/overview/">Overview</a></li><li><a href="/docs/architecture/">Architecture</a></li><li><a href="/docs/building/">Building</a></li><li><a href="/docs/system-updates/">How updates work</a></li><li><a href="/docs/display-refresh/">Display refresh</a></li><li><a href="/docs/waveform/">Waveforms</a></li><li><a href="/docs/power/">Power</a></li><li><a href="/docs/wifi/">Wi-Fi, FTP, USB</a></li><li><a href="/docs/storage/">Storage</a></li><li><a href="/docs/encryption/">Encrypted homes</a></li><li><a href="/docs/users/" aria-current=page>Users and the lock</a></li><li><a href="/docs/clipboard/">Clipboard</a></li><li><a href="/docs/dictionaries/">Dictionaries</a></li><li><a href="/docs/hardware/">Hardware</a></li></ul><h2>The project</h2><ul><li><a href="/docs/contributing/">Contributing</a></li><li><a href="/docs/contributing-apps/">Contributing apps</a></li><li><a href="/docs/policies/">App policies</a></li><li><a href="/docs/ai/">AI</a></li><li><a href="/docs/security/">Security</a></li><li><a href="/docs/conduct/">Code of conduct</a></li><li><a href="/docs/logo/">The logo</a></li></ul></nav><main class="prose"><p class="crumb"><a href="/docs/">Guides</a> › Inside the system</p><h1 id="users-and-the-lock-screen">Users and the lock screen</h1>
+<p><code>userspace/system/users.c</code>, <code>userspace/ui/lockscreen.c</code>, Settings &gt; Users &amp; lock
+(Atrium <code>usersui.lua</code>), <code>gx.users</code> (docs/sdk/lua-api.md).</p>
+<h2 id="users">Users</h2>
+<p>Each person has a home folder <code>/home/&lt;name&gt;</code>: books, apps from the App Store,
+notes and highlights, app data, reading statistics. Settings, Wi-Fi networks
+and GlyphexOS itself are shared. The registry is <code>/etc/glyphex/users.conf</code>
+(display name, lock, verifier, encrypted, admin). The first user (the one
+from the setup, or the existing user of a card from before 0.9) is the
+admin: it may remove other users without their PIN.</p>
+<p>Switching users stops every app, closes the other users' encrypted homes,
+makes the new home current (<code>system.user</code>, the <code>/home/reader</code> alias), and
+restarts the home manager on the new library.</p>
+<h2 id="locks">Locks</h2>
+<p>None, a PIN (4-12 digits) or a password (4-128 characters). Unencrypted
+homes keep <code>scrypt(secret, salt, N=2^14, r=8, p=1)</code>; encrypted homes are
+checked by opening their volume (docs/encryption.md). After 5 wrong tries in
+a row the lock waits 30 s, doubling up to 15 min; the count survives
+restarts (<code>/var/lib/glyphex/lock-fails</code>).</p>
+<p>The lock screen is drawn by the system (no app can draw over it or get
+input). It is shown:</p>
+<ul>
+<li>when the reader starts (a locked user, an encrypted home, or several
+  users and <code>users.ask_at_start</code>);</li>
+<li>when it wakes (<code>lock.on_wake</code>, only after <code>lock.after_min</code> minutes asleep;
+  <code>runtime_set_wake_guard</code>);</li>
+<li>on "Lock now" (<code>gx.users.lock()</code>).</li>
+</ul>
+<p>PIN: round buttons 1-9, delete, 0, OK. Password: a keyboard with letters,
+capitals, digits and symbols, Show/Hide. "Switch user" lists every user.
+Without a touch for 1 minute after waking the reader goes back to sleep; at
+start it powers off after 5 minutes.</p>
+<ul>
+<li>from the top bar's "you" button (0.11, <code>gx.users.choose()</code>): "Who is reading?"
+  with Cancel.</li>
+</ul>
+<h2 id="pictures-and-the-users-own-screens-011">Pictures and the user's own screens (0.11)</h2>
+<p>A person's picture is <code>/etc/glyphex/avatars/&lt;name&gt;.png</code> (256 x 256 gray); the
+pictures of the sleep, power-off, restart and lock screens are
+<code>/etc/glyphex/screens/&lt;sleep|off|restart|lock&gt;.png</code> with their texts in the
+settings <code>screens.&lt;name&gt;.text</code>. They are outside the home folders on purpose:
+the lock screen needs them before an encrypted home is open, so <strong>they are not
+encrypted</strong>, even when the home folder is. Code: <code>userspace/system/avatar.c</code>,
+<code>userspace/ui/screens.c</code>.</p>
+<h2 id="what-to-look-for-in-the-logs">What to look for in the logs</h2>
+<p><code>users: user &lt;name&gt; (...)</code> at start, <code>lock screen (start|wake, user ...)</code>,
+<code>&lt;name&gt; unlocked</code>, <code>wrong pin for &lt;name&gt; (n in a row)</code>, <code>switching to user</code>,
+<code>encrypted home of &lt;name&gt; opened/closed</code>.</p><p class="edit"><a href="https://github.com/GlyphexOS/GlyphexOS/edit/main/docs/users.md">Improve this page on GitHub</a></p></main></div>
+<footer><div class="bar wide">
+<p>GlyphexOS is free software under the GNU GPL v3, made with AI (<a href="/docs/ai/">what that means</a>) and by one person who reads on it every day.
+Not affiliated with Rakuten Kobo, E Ink or NXP. Kobo and Clara are trademarks of Rakuten Kobo Inc.</p>
+<p><a href="https://github.com/GlyphexOS/glyphexos.github.io">Source of this site</a> · no cookies, no tracking, no fonts from elsewhere</p>
+</div></footer>
+</body>
+</html>

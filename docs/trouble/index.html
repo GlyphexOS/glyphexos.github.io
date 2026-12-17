@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When something goes wrong · GlyphexOS</title>
+<meta name="description" content="1. Charge it for half an hour with a charger, then hold the power button for ten seconds and press it again. 2. Take the card out and open it with GlyphexOS Desktop. First save your books and notes to the computer if you have no copy. 3. Repair and logs has the gentle things: back to the built-in home screen, all apps aside, fresh settings, dropping a stuck update. 4. If that does not help: Install or update › Update or repair, keep my files writes the system again and leaves your files alone. 5. Then a backup, or the original software.">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="canonical" href="https://glyphexos.github.io/docs/trouble/">
+<meta property="og:title" content="When something goes wrong · GlyphexOS">
+<meta property="og:image" content="https://glyphexos.github.io/img/og.png">
+</head>
+<body>
+<header class="top"><div class="bar wide">
+<a class="brand" href="/"><img src="/img/mark.svg" alt="" width="28" height="28"><span>GlyphexOS</span></a>
+<nav><a href="/docs/install/">Install</a><a href="/docs/" aria-current=page>Guides</a><a href="/apps/">Apps</a><a href="/changelog/">Changelog</a><a href="/docs/making-an-app/">Develop</a><a href="https://github.com/GlyphexOS">GitHub</a></nav>
+</div></header>
+<div class="docs"><nav class="side" aria-label="Guides"><h2>Using it</h2><ul><li><a href="/docs/install/">Install</a></li><li><a href="/docs/first-steps/">First steps</a></li><li><a href="/docs/books/">Books and the library</a></li><li><a href="/docs/files/">Getting files on and off</a></li><li><a href="/docs/apps/">Apps and the App Store</a></li><li><a href="/docs/updates/">Updates</a></li><li><a href="/docs/people/">People, locks, encryption</a></li><li><a href="/docs/vpn/">VPN</a></li><li><a href="/docs/desktop/">GlyphexOS Desktop</a></li><li><a href="/docs/trouble/" aria-current=page>When something goes wrong</a></li><li><a href="/docs/going-back/">Going back</a></li><li><a href="/docs/known-issues/">Known issues</a></li></ul><h2>Writing apps</h2><ul><li><a href="/docs/making-an-app/">Making an app</a></li><li><a href="/docs/sdk/">The SDK at a glance</a></li><li><a href="/docs/tutorial/">Tutorial</a></li><li><a href="/docs/simulator/">The simulator</a></li><li><a href="/docs/packages/">Packages</a></li><li><a href="/docs/ui-toolkit/">The UI toolkit</a></li><li><a href="/docs/lua-api/">Lua API</a></li><li><a href="/docs/translations/">Translations</a></li><li><a href="/docs/notifications/">Notifications</a></li><li><a href="/docs/files-api/">Files</a></li><li><a href="/docs/filesystem/">File system layout</a></li><li><a href="/docs/settings/">Settings</a></li><li><a href="/docs/native/">Native code</a></li><li><a href="/docs/annotations/">Highlights and notes</a></li><li><a href="/docs/grayscale/">Gray pictures</a></li><li><a href="/docs/reading-managers/">Reading managers</a></li><li><a href="/docs/home-managers/">Home managers</a></li><li><a href="/docs/lectern/">Lectern</a></li><li><a href="/docs/atrium/">Atrium</a></li><li><a href="/docs/app-repositories/">App repositories</a></li><li><a href="/docs/your-own-repository/">Your own repository</a></li><li><a href="/docs/browser/">The Browser</a></li><li><a href="/docs/web-engine/">The web engine</a></li><li><a href="/docs/manga-sources/">Manga sources</a></li></ul><h2>Inside the system</h2><ul><li><a href="/docs/overview/">Overview</a></li><li><a href="/docs/architecture/">Architecture</a></li><li><a href="/docs/building/">Building</a></li><li><a href="/docs/system-updates/">How updates work</a></li><li><a href="/docs/display-refresh/">Display refresh</a></li><li><a href="/docs/waveform/">Waveforms</a></li><li><a href="/docs/power/">Power</a></li><li><a href="/docs/wifi/">Wi-Fi, FTP, USB</a></li><li><a href="/docs/storage/">Storage</a></li><li><a href="/docs/encryption/">Encrypted homes</a></li><li><a href="/docs/users/">Users and the lock</a></li><li><a href="/docs/clipboard/">Clipboard</a></li><li><a href="/docs/dictionaries/">Dictionaries</a></li><li><a href="/docs/hardware/">Hardware</a></li></ul><h2>The project</h2><ul><li><a href="/docs/contributing/">Contributing</a></li><li><a href="/docs/contributing-apps/">Contributing apps</a></li><li><a href="/docs/policies/">App policies</a></li><li><a href="/docs/ai/">AI</a></li><li><a href="/docs/security/">Security</a></li><li><a href="/docs/conduct/">Code of conduct</a></li><li><a href="/docs/logo/">The logo</a></li></ul></nav><main class="prose"><p class="crumb"><a href="/docs/">Guides</a> › Using it</p><h1 id="when-something-goes-wrong">When something goes wrong</h1>
+<h2 id="quick-help">Quick help</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>It does not react</td>
+<td>Wait half a minute: an app that hangs is stopped by the system. Then hold the power button: after seven seconds the reader restarts. If even that does not work, keep holding until ten seconds, when the hardware switches it off, and press it again.</td>
+</tr>
+<tr>
+<td>Grey shadows on the screen</td>
+<td>Normal in small doses. <em>Settings › Display &amp; light › Full page refresh</em> cleans more often. Leave the reader at room temperature: cold makes E Ink slow.</td>
+</tr>
+<tr>
+<td>An app closes or will not start</td>
+<td>Update it. If it keeps stopping, the reader offers to reset it; its data is moved aside. <em>Settings › Storage</em> can also reset an app, which deletes its settings and sign-ins.</td>
+</tr>
+<tr>
+<td>The home screen crashes</td>
+<td>The boot menu appears and says why. You can start another home screen or try again.</td>
+</tr>
+<tr>
+<td>You need the boot menu</td>
+<td>Touch the screen while the logo shows at the start.</td>
+</tr>
+<tr>
+<td>It does not find your Wi-Fi</td>
+<td>It only knows 2.4 GHz. If your router has one name for both, that is fine. WPA3-only and company networks with a user name do not work.</td>
+</tr>
+<tr>
+<td>The battery empties too fast</td>
+<td>Wi-Fi off, light lower. While asleep it should lose a percent or so a day. If it is much more, please report it with the log.</td>
+</tr>
+<tr>
+<td>A book does not open</td>
+<td>Copy protection, most often. The message says so.</td>
+</tr>
+<tr>
+<td>The touch is off</td>
+<td><em>Settings › Device › Calibrate touch screen</em>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="it-does-not-start-any-more">It does not start any more</h2>
+<ol>
+<li>Charge it for half an hour with a charger, then hold the power button for ten seconds and press it again.</li>
+<li>Take the card out and open it with <a href="https://github.com/GlyphexOS/desktop">GlyphexOS Desktop</a>. First save your books
+   and notes to the computer if you have no copy.</li>
+<li><em>Repair and logs</em> has the gentle things: back to the built-in home screen, all apps aside, fresh
+   settings, dropping a stuck update.</li>
+<li>If that does not help: <em>Install or update › Update or repair, keep my files</em> writes the system again and leaves your files alone.</li>
+<li>Then a backup, or the <a href="/docs/going-back/">original software</a>.</li>
+</ol>
+<h2 id="report-it">Report it</h2>
+<p>Bugs are found with the log. It is on the reader in <code>/var/log/latest.log</code>, and the starts before in
+<code>boot-NNNN.log</code>. Get it over FTP or USB, or with <em>Repair and logs › Save all logs…</em> in GlyphexOS Desktop.</p>
+<ol>
+<li>Note the time when it happened.</li>
+<li>Look through the log. It can contain the names of your Wi-Fi network and your books.</li>
+<li>Open an issue and attach it:
+   <a href="https://github.com/GlyphexOS/GlyphexOS/issues/new/choose">the system</a>,
+   <a href="https://github.com/GlyphexOS/apps/issues/new/choose">an app</a> or
+   <a href="https://github.com/GlyphexOS/desktop/issues">GlyphexOS Desktop</a>.</li>
+</ol>
+<p>What we already know about is under <a href="/docs/known-issues/">Known issues</a>.</p><p class="edit"><a href="https://github.com/GlyphexOS/GlyphexOS/edit/main/docs/guide/trouble.md">Improve this page on GitHub</a></p></main></div>
+<footer><div class="bar wide">
+<p>GlyphexOS is free software under the GNU GPL v3, made with AI (<a href="/docs/ai/">what that means</a>) and by one person who reads on it every day.
+Not affiliated with Rakuten Kobo, E Ink or NXP. Kobo and Clara are trademarks of Rakuten Kobo Inc.</p>
+<p><a href="https://github.com/GlyphexOS/glyphexos.github.io">Source of this site</a> · no cookies, no tracking, no fonts from elsewhere</p>
+</div></footer>
+</body>
+</html>
