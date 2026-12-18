@@ -16,7 +16,38 @@
 <a class="brand" href="/"><img src="/img/mark.svg" alt="" width="28" height="28"><span>GlyphexOS</span></a>
 <nav><a href="/docs/install/">Install</a><a href="/docs/">Guides</a><a href="/apps/">Apps</a><a href="/changelog/" aria-current=page>Changelog</a><a href="/docs/making-an-app/">Develop</a><a href="https://github.com/GlyphexOS">GitHub</a></nav>
 </div></header>
-<main class="narrow prose"><h1>Changelog</h1><p class="lead">What changed in GlyphexOS itself, newest first. Apps have their own notes, on the <a href="/apps/">apps page</a> and in the App Store. Downloads are on <a href="https://github.com/GlyphexOS/GlyphexOS/releases">GitHub</a>, but a reader updates itself.</p><section class="release" id="v0.13.1"><h2><a href="#v0.13.1">0.13.1</a></h2><p>Switching on no longer makes the screen flash: the logo appears over the last picture. The setup asks for the language first, in every language. Installing several apps shows one clear progress screen, and the library has more ways to show how far you are. Many translations were rewritten by hand.</p>
+<main class="narrow prose"><h1>Changelog</h1><p class="lead">What changed in GlyphexOS itself, newest first. Apps have their own notes, on the <a href="/apps/">apps page</a> and in the App Store. Downloads are on <a href="https://github.com/GlyphexOS/GlyphexOS/releases">GitHub</a>, but a reader updates itself.</p><section class="release" id="v0.14.0"><h2><a href="#v0.14.0">0.14.0</a></h2><p>See what uses your battery, app by app, and switch off what runs in the background. Wi-Fi is back much sooner after waking up. The VPN for chosen apps closes with them and no longer crashes the reader when it does. More choices in the first-start setup.</p>
+<h4 id="battery">Battery</h4>
+<ul>
+<li><strong>Battery usage</strong> (<em>Settings › Power &amp; battery</em>): what used the battery since it was last charged, by part of the reader (screen, front light, Wi-Fi, processor, sleep, the base the chips always need) and by app and service, with a chart of the last 24 hours. A tap on an app that runs stops it.</li>
+<li><strong>Running now</strong>: the apps that are open or work in the background with their memory and share of the battery, the apps that start by themselves with a switch for each, and the system services that cost battery (Wi-Fi, the FTP server, update checks, notifications) with their switches.</li>
+<li>The usage is counted on battery only and starts again when the reader is unplugged after charging, or when you tap <em>Start counting again</em>.</li>
+</ul>
+<h4 id="wi-fi">Wi-Fi</h4>
+<ul>
+<li><strong>Back online sooner after waking up.</strong> The reader first looks for its network on the channel it used before, instead of scanning all of them, and asks the router for its previous address again. Getting an address also no longer waits up to seven seconds when the first request goes unanswered.</li>
+</ul>
+<h4 id="vpn">VPN</h4>
+<ul>
+<li><strong>The reader no longer crashes when the VPN closes.</strong> With <em>only the apps I choose</em>, closing the tunnel after the last such app could stop the whole system.</li>
+<li>The tunnel now closes a few seconds after the last chosen app closes, not three minutes later.</li>
+<li>The VPN page shows which apps went through the tunnel and which went directly over Wi-Fi. Update checks and other work of the system never use an app's tunnel.</li>
+<li>The Wi-Fi icon with the VPN shield is one drawing now, sharp at every size, and gray while the tunnel connects.</li>
+</ul>
+<h4 id="setup">Setup</h4>
+<ul>
+<li>Two more pages: when the reader goes to sleep, the sleep cover and what the sleep screen shows; and files over Wi-Fi (the FTP server and its password), asking before sharing over USB, and update checks when waking up.</li>
+</ul>
+<h4 id="library">Library</h4>
+<ul>
+<li>File names in other languages are understood better: full-width digits and brackets, "Title – Author" with a dash, volume and chapter words in many languages (Tome, Band, Том, 第3巻, 3권 and more). When a name has the author first, the book's own information decides which part is the title.</li>
+</ul>
+<h4 id="fixes">Fixes</h4>
+<ul>
+<li>After adding a VPN file, the question whether to delete the original disappeared while still waiting for an answer, so the reader seemed frozen for a long while. Dialogs now stay visible when the page under them is drawn again.</li>
+<li>An app that checked for a missing file in an encrypted home folder filled the log with warnings and slowed down while starting.</li>
+<li>Changing settings over Wi-Fi from the GlyphexOS desktop program: the FTP server accepts them, applied at once, once it has a password.</li>
+</ul></section><section class="release" id="v0.13.1"><h2><a href="#v0.13.1">0.13.1</a></h2><p>Switching on no longer makes the screen flash: the logo appears over the last picture. The setup asks for the language first, in every language. Installing several apps shows one clear progress screen, and the library has more ways to show how far you are. Many translations were rewritten by hand.</p>
 <h4 id="starting">Starting</h4>
 <ul>
 <li><strong>No flashing at the start.</strong> The picture that was on the screen when the reader went off stays there, and the logo with a progress line is drawn over it. Only the very first start, or one after an empty battery, clears the screen once.</li>
