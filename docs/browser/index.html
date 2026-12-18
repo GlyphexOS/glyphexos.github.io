@@ -64,20 +64,36 @@ package. Since 0.6.0 it runs JavaScript (below).</p>
   Mozilla CA list in <code>/etc/ssl/certs/ca-certificates.crt</code>. Keep-alive,
   session resumption, gzip/deflate, redirects, cookies.</li>
 <li><strong>HTML</strong>: a tolerant HTML5-style parser (implied tags, entities, legacy
-  charsets: windows-1252, ISO-8859-1/15, UTF-16). <code>&lt;noscript&gt;</code> content is
-  shown, as in a browser with scripting off. <code>&lt;meta http-equiv=refresh&gt;</code>
+  charsets: windows-1252, ISO-8859-1/15, UTF-16; the implied <code>&lt;tbody&gt;</code> and
+  <code>&lt;tr&gt;</code> of tables). <code>&lt;noscript&gt;</code> content is shown only with JavaScript off,
+  as in other browsers (1.3: with scripts on it is dropped, so its redirects
+  to "no JavaScript" versions are not followed). <code>&lt;meta http-equiv=refresh&gt;</code>
   redirects are followed.</li>
 <li><strong>CSS</strong>: style sheets, <code>@import</code>, <code>@media</code> (evaluated for a ~430 px wide,
   grayscale touch screen), <code>@supports</code>, selectors with combinators,
   attributes, structural pseudo-classes, <code>:not/:is/:where</code>, specificity and
-  <code>!important</code>, custom properties with <code>var()</code>, <code>calc/min/max/clamp</code>,
-  colours mapped to gray, fonts mapped to Noto Sans / Serif / Liberation Mono.</li>
+  <code>!important</code>, custom properties with <code>var()</code> (resolved together, in any
+  order, any number per rule; a missing one makes the property <code>unset</code>),
+  <code>calc/min/max/clamp</code>, <code>-webkit-line-clamp</code>, <code>text-overflow: ellipsis</code>,
+  <code>transform: translate()</code>, colours mapped to gray, fonts mapped to Noto Sans
+  / Serif / Liberation Mono. The engine's own defaults are a browser's (1.3:
+  no more extra line height or cell padding).</li>
 <li><strong>Layout</strong>: blocks with margin collapsing, floats, inline text with
-  justification, lists, tables (automatic column widths), flexbox (row,
-  column, wrap, grow/shrink), grids (with column spans, reduced to readable
-  column counts on this screen), absolute positioning, overflow clipping,
-  <code>::before/::after</code> text. Fixed and sticky bars (cookie banners, app
-  headers) are hidden by default.</li>
+  justification, lists, tables (automatic column widths, <code>border-spacing</code>,
+  <code>cellspacing</code>, <code>border-collapse</code>, row heights, <code>valign</code>, cells centred by
+  default), flexbox (row, column, wrap, grow/shrink with the spec's freezing
+  of items at their minimum, <code>align-self</code>, stretched items), grids (with
+  column spans, reduced to readable column counts on this screen), absolute
+  positioning, overflow clipping, <code>::before/::after</code> as boxes of their own
+  (1.4: size, spacing, borders, backgrounds, display; before only their text),
+  <code>order</code> of flex and grid items. <code>border-radius</code> (per corner) and
+  <code>box-shadow</code> (1.4; a shadow is drawn as a fine gray outline, what sets cards
+  apart on E Ink). Whatever is inside <code>opacity: 0</code> is not drawn, unless a CSS
+  animation (not run here) would fade it in. Pages made for
+  phones (<code>&lt;meta name=viewport content="width=device-width"&gt;</code>) are laid out
+  exactly as their CSS says; on desktop-only pages, flex rows that cannot fit
+  the screen are stacked so they stay readable. Fixed and sticky bars (cookie
+  banners, app headers) are hidden by default.</li>
 <li><strong>Images</strong>: JPEG, PNG, GIF, BMP, WebP and SVG (1.2: nanosvg, <code>native/svg.c</code>; <code>&lt;img&gt;</code>,
   <code>data:image/svg+xml</code> and inline <code>&lt;svg&gt;</code>, written back to markup with the
   names the HTML parser lowercased and <code>currentColor</code> as the element's colour),
@@ -110,9 +126,17 @@ package. Since 0.6.0 it runs JavaScript (below).</p>
   DOMContentLoaded), <code>innerHTML</code>, <code>querySelector</code>, styles and geometry,
   timers, <code>fetch</code> and <code>XMLHttpRequest</code> (with cookies, HttpOnly kept from
   scripts), <code>WebSocket</code>, <code>localStorage</code>/<code>sessionStorage</code>, <code>crypto.subtle.digest</code>,
-  <code>TextEncoder</code>, <code>URL</code>, <code>DOMParser</code>, <code>MutationObserver</code>, a 2D <code>&lt;canvas&gt;</code>
+  <code>TextEncoder</code>, <code>URL</code>, <code>DOMParser</code>, <code>MutationObserver</code> (1.4: real records,
+  from a log of the engine's DOM changes), custom elements (1.4: constructed,
+  upgraded, connected / disconnected / attributeChanged callbacks, as in
+  browsers), module scripts with import maps and <code>import.meta.url</code> (1.4),
+  a 2D <code>&lt;canvas&gt;</code>
   (drawn in software, <code>toDataURL</code>), <code>new Image()</code>. Scripts run in the page's
   loader task with a time budget, so a busy page never blocks the reader.
+  Big scripts are compiled once and kept as bytecode in the browser's cache
+  (<code>~/.cache/org.glyphex.browser/jscache</code>, at most 32 MB, never in private
+  browsing), as browsers keep a code cache: compiling is most of what a
+  megabyte of script costs on this processor.
   Settings &gt; JavaScript turns it off. The browser identifies itself truthfully
   (one CPU core, 0.5 GB, a touch screen, not automated) and does not spoof a
   fingerprint.</li>
@@ -167,7 +191,18 @@ HTML) and Bing.</p>
   offers reader view or an archived copy from the Wayback Machine.</li>
 <li><strong>Browser checks</strong> ("checking your browser"): simple JavaScript challenges
   (a computed answer, a cookie, a reload) can pass. Checks that rely on deep
-  fingerprinting (Cloudflare Turnstile, some others) may still refuse it.</li>
+  fingerprinting (Cloudflare Turnstile, some others) may still refuse it.
+  Cloudflare's "Just a moment…" page (Stack Overflow, 1.4 investigation): its
+  script needs <code>iframe.contentWindow</code> (a window of its own for a blank
+  iframe), which the engine does not have. With the main window in its place
+  (an experiment only, not shipped) the script ran its proof of work (2 s on a
+  PC, so tens of seconds on the reader), posted its answer, and then failed one
+  of its own checks inside 800 KB of code obfuscated anew for every visit.
+  Separate windows for iframes are the next step; passing may still depend on
+  the TLS fingerprint below.</li>
+<li><strong>HTML comments</strong> are kept as nodes when scripts run (1.4): React, Vue,
+  Svelte and others mark their server-rendered HTML with them, and without them
+  hydration failed and the page was built again (DuckDuckGo lost its lower half).</li>
 </ul>
 <h3 id="ddos-guard-eg-annas-archive-searches-from-the-061-device-logs">DDoS-Guard (e.g. Anna's Archive searches), from the 0.6.1 device logs</h3>
 <p>What happens: a search gets <code>403</code> and DDoS-Guard's JavaScript check
@@ -198,8 +233,9 @@ endpoints; not yet against the live site.</p>
 <ul>
 <li><strong>AVIF images</strong> are not decoded. SVG filters, text on paths and <code>&lt;use&gt;</code> of
   other files are not drawn (nanosvg's limits).</li>
-<li>No video, audio, web fonts, CSS transforms, animations or <code>position:
-  sticky</code> behaviour.</li>
+<li>No video, audio, web fonts, rotated or scaled elements (only
+  <code>translate</code> moves them), animations or <code>position: sticky</code> behaviour.
+  Rounded corners and shadows are not drawn.</li>
 </ul>
 <h2 id="testing-on-the-pc">Testing on the PC</h2>
 <p>The engine builds into gxsim with host sockets and the same mbedTLS, so real
@@ -208,8 +244,27 @@ sites can be loaded and screenshotted:</p>
 build/sim/gxsim build/sim/sysroot build/sim/sysroot/home/reader/Apps/browser.gxa script.txt shots/
 </code></pre>
 <p><code>GXWEB_DUMP=1</code> prints every display item (position, size, text) after each
-layout. <code>GXWEB_SAVE=file.html</code> saves the document as received. In gxsim,
-pages load synchronously.</p>
+layout. <code>GXWEB_SAVE=file.html</code> saves the document as received,
+<code>GXWEB_DOM=file.html</code> the document as its scripts left it,
+<code>GXWEB_BOXES=file.jsonl</code> every element's box, <code>GXWEB_WHY=name</code> the CSS
+declarations that reach elements with that id or class (and the <code>var()</code>s
+that are missing), <code>GXWEB_TRACE=text</code> the request headers of addresses
+containing <code>text</code>. In gxsim, pages load synchronously (<code>GXWEB_JS_MS</code>: how
+long scripts run first, 6000 ms).</p>
+<h3 id="how-well-it-shows-real-sites-toolswebtest">How well it shows real sites: <code>tools/webtest</code></h3>
+<p><code>tools/webtest/webtest.py</code> loads every site of <code>tools/webtest/sites.txt</code> in
+the engine (gxsim) and in a real Chromium the size of the reader's page
+(1072 device px wide at the Browser's zoom, Android Chrome's user agent), and
+compares every element's box:</p>
+<pre><code class="language-bash">tools/webtest/webtest.py                         # all sites: a score per site
+tools/webtest/webtest.py -v duckduckgo-search    # one site, its differences, causes first
+tools/webtest/webtest.py -v --url http://127.0.0.1:8000/test.html
+</code></pre>
+<p><code>shown</code> is the share of elements Chromium shows that the engine shows too,
+<code>boxes</code> the share of those at about the same size and place. Screenshots of
+both side by side are in <code>build/webtest/&lt;site&gt;/compare.png</code>. Needs <code>chromium</code>
+and Node 22 or newer. Small test pages for one feature (with a viewport
+<code>&lt;meta&gt;</code>, as real phone pages have) are the quickest way to fix a difference.</p>
 <h2 id="reading-the-device-log">Reading the device log</h2>
 <p>The engine logs as <code>web:</code>:</p>
 <ul>
