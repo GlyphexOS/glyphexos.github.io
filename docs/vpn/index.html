@@ -65,7 +65,21 @@ use it.</p>
 </tr>
 </tbody>
 </table>
-<p>It connects together with Wi-Fi, or, if only some apps use it, when one of them opens. Only IPv4, one peer, no more. <code>tools/tests/wg_test.py</code> runs the handshake and data
+<p>It connects together with Wi-Fi, or, if only some apps use it, when one of them opens,
+and closes a few seconds after the last of them closed (0.14; 0.13 kept it for three
+minutes). The tunnel is torn down in the order that is safe: the interface is removed
+(lwIP aborts the connections still bound to it and sends their resets through it) before
+the WireGuard device is freed; 0.13.1 freed it first and crashed when a reset was sent
+(data abort in <code>peer_lookup_by_allowed_ip</code>, task <code>vpn</code>).</p>
+<p><strong>Only the chosen apps.</strong> With <em>only the apps I choose</em> the tunnel is never the default
+route and the system's name server stays the one from Wi-Fi. A socket goes through the
+tunnel only when the task that opens it works for a chosen package (the owner slot, set
+for every app process and inherited by its worker threads); every other socket is
+unchanged. Tasks of the system that an app may start (update checks and downloads,
+updated background apps) clear the owner, so they never inherit an app's tunnel.
+<em>Settings › VPN</em> shows who used the tunnel and who went around it while it was up
+(<code>gx.vpn.users()</code>), and the log names every app the first time its connections go
+through it (<code>vpn: &lt;id&gt;: its connections go through the tunnel</code>). Only IPv4, one peer, no more. <code>tools/tests/wg_test.py</code> runs the handshake and data
 against an independent implementation.</p><p class="edit"><a href="https://github.com/GlyphexOS/GlyphexOS/edit/main/docs/vpn.md">Improve this page on GitHub</a></p></main></div>
 <footer><div class="bar wide">
 <p>GlyphexOS is free software under the GNU GPL v3, made with AI (<a href="/docs/ai/">what that means</a>) and by one person who reads on it every day.

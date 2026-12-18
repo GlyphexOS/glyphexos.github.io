@@ -48,7 +48,7 @@ plus the global table <strong><code>gx</code></strong>. Implementation:
 </tr>
 <tr>
 <td><code>gx.api</code></td>
-<td>API level (number), <code>8</code> (1: first release; 2: reading managers, <code>gx.doc</code>, <code>gx.reader</code>, TrueType fonts, time zones; 3 (0.8): <code>ui.set_fullscreen</code>, update notices; 4 (0.9): <code>gx.alarm</code>, <code>gx.users</code>, <code>gx.net.request</code>, <code>gx.time.zones</code>, <code>background = auto</code>; 5 (0.10): <code>gx.clipboard</code>; 6 (0.11): users' pictures, <code>gx.users.choose</code>/<code>lock_now</code>, <code>gx.system.screen</code>, <code>img:cover</code>/<code>fade</code>, <code>gx.screen.image_round</code>, the emoji and picture pickers, the configurable top bar; every app also gets the <code>wake</code> event when the reader wakes, background apps included; 7 (0.12): <code>gx.gray</code>; 8 (0.13): translations (<code>tr</code>, <code>trf</code>, <code>trn</code>, <code>gx.i18n</code>), text shaping and right-to-left, <code>gx.vpn</code>, headers in <code>gx.net.get</code> and of answers, the modules <code>http</code>, <code>flow</code>, <code>dates</code>, <code>game</code>)</td>
+<td>API level (number), <code>9</code> (1: first release; 2: reading managers, <code>gx.doc</code>, <code>gx.reader</code>, TrueType fonts, time zones; 3 (0.8): <code>ui.set_fullscreen</code>, update notices; 4 (0.9): <code>gx.alarm</code>, <code>gx.users</code>, <code>gx.net.request</code>, <code>gx.time.zones</code>, <code>background = auto</code>; 5 (0.10): <code>gx.clipboard</code>; 6 (0.11): users' pictures, <code>gx.users.choose</code>/<code>lock_now</code>, <code>gx.system.screen</code>, <code>img:cover</code>/<code>fade</code>, <code>gx.screen.image_round</code>, the emoji and picture pickers, the configurable top bar; every app also gets the <code>wake</code> event when the reader wakes, background apps included; 7 (0.12): <code>gx.gray</code>; 8 (0.13): translations (<code>tr</code>, <code>trf</code>, <code>trn</code>, <code>gx.i18n</code>), text shaping and right-to-left, <code>gx.vpn</code>, headers in <code>gx.net.get</code> and of answers, the modules <code>http</code>, <code>flow</code>, <code>dates</code>, <code>game</code>; 9 (0.14): <code>gx.power.usage</code>, <code>gx.system.processes</code>/<code>stop</code>/<code>set_background</code>, <code>gx.vpn.users</code>, tasks with their app in <code>gx.system.load</code>, header actions drawn by the app (<code>draw</code>))</td>
 </tr>
 <tr>
 <td><code>gx.log(msg)</code> / <code>gx.warn(msg)</code></td>
@@ -501,6 +501,14 @@ for book text, 40+ for titles. 1 pt = 4.17 px.</p>
 <td>what the system learned: <code>{ ready, minutes_left, learn_progress, health, health_progress, capacity_mah, design_mah, cycles, drain_pct_per_hour, standby_days, charge_minutes, awake_mw, asleep_mw }</code> (fields missing until known; <code>health</code> appears only when fully calculated)</td>
 </tr>
 <tr>
+<td><code>gx.power.usage()</code> (API 9)</td>
+<td>battery usage since the last charge (kernel/core/energy.c, docs/power.md "Battery usage"): <code>{ since, since_percent, on_battery_s, asleep_s, total_mwh, parts = { screen, light, wifi, cpu, touch, led, sleep, base } (mWh), who = { {id, name, system, mwh, cpu_mwh, screen_mwh, net_mwh, cpu_s, front_s, conns}, ... } (biggest first; ids of system parts start with "sys."), hours = { {hour, mwh, parts}, ... } (the last 24, oldest first) }</code></td>
+</tr>
+<tr>
+<td><code>gx.power.usage_reset()</code> (API 9)</td>
+<td>built-in packages and apps with <code>system</code> in <code>permissions</code>: start counting again</td>
+</tr>
+<tr>
 <td><code>gx.power.sleep()</code></td>
 <td>go to sleep now</td>
 </tr>
@@ -844,7 +852,19 @@ themselves.</p>
 </tr>
 <tr>
 <td><code>gx.system.load()</code></td>
-<td><code>{ cpu (% since the previous call), irq_per_s, tasks = { {name, cpu, stack_free}, ... } }</code></td>
+<td><code>{ cpu (% since the previous call), irq_per_s, tasks = { {name, cpu, stack_free, priority, cpu_s, state, app}, ... } }</code>; <code>app</code>: the package a task works for (API 9), <code>state</code>: <code>running</code>, <code>ready</code>, <code>blocked</code>, <code>suspended</code></td>
+</tr>
+<tr>
+<td><code>gx.system.processes()</code> (API 9)</td>
+<td>what runs: <code>{ {id, name, where = "front"|"behind"|"background", home, system, autostart, memory, memory_peak, running_s, cpu_ms, events}, ... }</code></td>
+</tr>
+<tr>
+<td><code>gx.system.stop(id)</code> (API 9)</td>
+<td>built-in packages and apps with <code>system</code> in <code>permissions</code>: stop a running package (never the home manager)</td>
+</tr>
+<tr>
+<td><code>gx.system.set_background(id, on)</code> (API 9)</td>
+<td>the same: an app with <code>background = auto</code> starts with the reader (on) or only when opened; applied at once</td>
 </tr>
 <tr>
 <td><code>gx.system.screen(which)</code> (API 6)</td>
@@ -1258,6 +1278,10 @@ http.save(url, path, { low = true }, function(path, err) end, function(done, tot
 <tr>
 <td><code>gx.vpn.status()</code></td>
 <td><code>{ state, config, endpoint, ip, error, connected_s, here }</code>; <code>here</code>: whether this app goes through the tunnel</td>
+</tr>
+<tr>
+<td><code>gx.vpn.users()</code> (API 9)</td>
+<td>who connected while the tunnel was up: <code>{ {id, tunnel, direct, ago_s}, ... }</code>; <code>id</code> is a package or <code>"system"</code>. With "only chosen apps" every other app shows up with <code>direct</code> only</td>
 </tr>
 </tbody>
 </table>

@@ -130,6 +130,48 @@ typical values:</p>
 <p>The model only splits the measured total. It does not replace it. When the
 battery is charging the current includes the charge current, so no breakdown
 is computed.</p>
+<h2 id="battery-usage-014">Battery usage (0.14)</h2>
+<p><em>Settings › Power &amp; battery › Battery usage</em> and the System Monitor's Battery tab
+(<code>kernel/core/energy.c</code>, <code>gx.power.usage()</code>, <code>/proc/battery_usage</code>). Every 15 s on
+battery the model of the parts (processor, display rails, front light, Wi-Fi, touch,
+LED) is scaled to what the fuel gauge measured in that time; what the model cannot
+explain is the <em>standby base</em> (memory, regulators, SoC idle). Then it is shared out:</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Counted for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>processor</td>
+<td>each task by its run time: a task counts for the package it works for (the owner slot of <code>vpn.c</code>, inherited by an app's threads), else for a system part by its name (<code>display</code>, <code>touch</code>, <code>wifi</code>/<code>tcpip</code>/<code>https</code>... = network, the rest = GlyphexOS)</td>
+</tr>
+<tr>
+<td>screen</td>
+<td>the package in front</td>
+</tr>
+<tr>
+<td>Wi-Fi</td>
+<td>the packages that opened connections in those 15 s, by their number; without any, <em>Wi-Fi (staying connected)</em></td>
+</tr>
+<tr>
+<td>front light, touch, LED, base</td>
+<td>themselves</td>
+</tr>
+<tr>
+<td>sleep</td>
+<td>measured over the whole sleep from the fuel gauge (<code>powermon_sleep_end</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Kept in <code>/var/lib/glyphex/battery-usage.txt</code> (every 10 minutes, before sleep and at
+shutdown), 24 hourly totals for the chart. It starts again when the reader is unplugged
+after charging (at least 5 points more, or 95 %), or with <em>Start counting again</em>.
+<em>Running now</em> (next to it) lists the open and background apps with their memory and share,
+the apps that start by themselves (switch: <code>apps.background.&lt;id&gt;</code>) and the system
+services that cost battery.</p>
 <h2 id="not-optimised-yet-list">"Not optimised yet" list</h2>
 <p>Each report checks the hardware state and lists what still wastes power,
 biggest first. On 0.1.x this is:</p>
